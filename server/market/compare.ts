@@ -2,6 +2,7 @@
 import type { ProductType } from '../types.js'
 import { falabella } from './falabella.js'
 import { MATCH_THRESHOLD, searchQueries, similarity, tokens } from './match.js'
+import { magento } from './magento.js'
 import { retail } from './retail.js'
 import { shopify } from './shopify.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
@@ -45,7 +46,7 @@ export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offe
 
 async function fromSearch(name: string, type: ProductType): Promise<Comparison> {
   const query = searchQueries(name)[0] ?? name
-  const sources = await Promise.allSettled([falabella.search(query, type), retail.search(query, type), shopify.search(query, type)])
+  const sources = await Promise.allSettled([falabella.search(query, type), retail.search(query, type), shopify.search(query, type), magento.search(query, type)])
   const found = sources.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
   const scored = bestPerSeller(name, found)
   return { offers: scored.map((entry) => entry.offer), scores: scored.map((entry) => entry.score), marketRef: '' }

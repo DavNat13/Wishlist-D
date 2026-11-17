@@ -38,48 +38,48 @@
 ## 🚀 Funcionalidades
 
 <table>
-  <tr>
-    <td width="50%" valign="top">
+<tr>
+<td width="50%" valign="top">
 
 ### 🔗 Autorrelleno inteligente
 Pega un link y listo: nombre, precio, precio normal, foto, marca y ficha técnica. Lectores específicos para Falabella y Shopify, más un lector genérico basado en JSON-LD, OpenGraph y microdatos.
 
-    </td>
-    <td width="50%" valign="top">
+</td>
+<td width="50%" valign="top">
 
 ### 📈 Seguimiento de precios
 Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibuja en un gráfico escalonado con mínimo, máximo y detalle al pasar el cursor.
 
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
+</td>
+</tr>
+<tr>
+<td valign="top">
 
 ### 🏪 Comparador de tiendas
 Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sparta y 15 tiendas Shopify. Muestra el vendedor y distingue tienda oficial de marketplace.
 
-    </td>
-    <td valign="top">
+</td>
+<td valign="top">
 
 ### 🔔 Avisos
 Campana en la app y resumen por correo cuando un precio baja, vuelve el stock, aparece una oferta mejor o alguien inicia sesión.
 
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
+</td>
+</tr>
+<tr>
+<td valign="top">
 
 ### 🧠 Coincidencia precisa
 Reconoce el mismo producto con nombres distintos usando códigos de modelo, capacidades, variantes (Ultra, Plus, Pro), género y accesorios. Si no está seguro, prefiere no comparar.
 
-    </td>
-    <td valign="top">
+</td>
+<td valign="top">
 
 ### 📱 Diseñada para todo dispositivo
 PWA instalable, modo claro y oscuro, diseño adaptado a celular, tablet y escritorio, fotos siempre completas y presupuesto mensual.
 
-    </td>
-  </tr>
+</td>
+</tr>
 </table>
 
 <br />

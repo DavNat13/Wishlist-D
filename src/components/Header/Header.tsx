@@ -1,6 +1,7 @@
 // src/components/Header/Header.tsx
 import type { RefObject } from 'react'
 import { Moon, Plus, Search, ShoppingBag, Sun } from 'lucide-react'
+import { AccountMenu } from '../Account/AccountMenu'
 import { NotificationBell } from '../Notifications/NotificationBell'
 import './Header.css'
 
@@ -43,6 +44,7 @@ export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, cou
             />
           </label>
           <NotificationBell onOpenItem={onOpenItem} />
+          <AccountMenu />
           <button className="icon-btn" onClick={onTheme} aria-label="Cambiar tema" title="Cambiar tema">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>

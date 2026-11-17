@@ -69,7 +69,7 @@ export interface PricePoint {
 export interface Notice {
   id: number
   itemId: string | null
-  kind: 'price_drop' | 'price_rise' | 'back_in_stock' | 'better_offer' | 'check_failed' | 'info'
+  kind: 'price_drop' | 'price_rise' | 'back_in_stock' | 'better_offer' | 'check_failed' | 'info' | 'login' | 'security'
   title: string
   body: string
   url: string

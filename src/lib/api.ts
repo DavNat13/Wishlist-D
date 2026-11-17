@@ -29,8 +29,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getState = () => request<State>('/api/state')
 
-export const login = (pin: string) =>
-  request<{ ok: boolean }>('/api/auth', { method: 'POST', body: JSON.stringify({ pin }) })
+export const login = (pin: string, code: string) =>
+  request<{ ok: boolean }>('/api/auth', { method: 'POST', body: JSON.stringify({ pin, code }) })
+
+export const getAuthConfig = () => request<{ totp: boolean }>('/api/auth/config')
+
+export interface SessionView {
+  id: string
+  createdAt: string
+  lastSeen: string
+  device: string
+  ip: string
+  current: boolean
+}
+
+export const getSessions = () => request<SessionView[]>('/api/sessions')
+
+export const revokeAllSessions = () => request<{ closed: number }>('/api/sessions/revoke-all', { method: 'POST' })
+
+export const logout = () => request<{ ok: boolean }>('/api/logout', { method: 'POST' })
 
 export const createItem = (item: ItemPayload) =>
   request<State>('/api/items', { method: 'POST', body: JSON.stringify(item) })

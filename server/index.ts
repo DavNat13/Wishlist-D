@@ -3,7 +3,7 @@ import { exec } from 'node:child_process'
 import { networkInterfaces } from 'node:os'
 import qrcode from 'qrcode-terminal'
 import { createApp } from './app.js'
-import { databaseUrl, openBrowser, pin, port, production } from './config.js'
+import { databaseUrl, openBrowser, pin, port, production, totpSecret } from './config.js'
 import { bootstrap } from './db/bootstrap.js'
 import { getDb } from './db/client.js'
 
@@ -16,8 +16,13 @@ function lanAddress(): string | null {
   return null
 }
 
-if (production && (pin === '1234' || pin.length < 8)) {
-  console.error('En producción WISHLIST_PIN debe tener al menos 8 caracteres. Configúralo y vuelve a iniciar.')
+if (production && pin.length < 12) {
+  console.error('En producción WISHLIST_PIN debe tener al menos 12 caracteres (mejor una frase con letras y números).')
+  process.exit(1)
+}
+
+if (production && !totpSecret) {
+  console.error('En producción falta TOTP_SECRET (segundo factor). Genéralo con: npm run 2fa')
   process.exit(1)
 }
 

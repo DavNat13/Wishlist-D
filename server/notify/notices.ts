@@ -61,7 +61,7 @@ export async function markRead(db: Db, ids: number[] | 'all'): Promise<void> {
 
 export async function pendingEmail(db: Db): Promise<Notice[]> {
   const rows = await db.query<NoticeRow>(
-    `select * from notifications where emailed_at is null and kind in ('price_drop', 'better_offer', 'back_in_stock')
+    `select * from notifications where emailed_at is null and kind in ('price_drop', 'better_offer', 'back_in_stock', 'login', 'security')
      and created_at > now() - interval '7 days' order by created_at`,
   )
   return rows.map(toNotice)

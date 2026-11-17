@@ -93,6 +93,19 @@ const STEPS: string[] = [
   create index offers_item on offers (item_id, price);`,
   `alter table offers add column seller text not null default '';
   alter table offers add column marketplace boolean not null default false;`,
+  `alter table sessions add column created_at timestamptz not null default now();
+  alter table sessions add column last_seen timestamptz not null default now();
+  alter table sessions add column user_agent text not null default '';
+  alter table sessions add column ip text not null default '';
+  create table login_attempts (
+    key text primary key,
+    count integer not null default 0,
+    until timestamptz not null
+  );
+  create table auth_state (
+    id integer primary key default 1 check (id = 1),
+    last_totp_step bigint not null default 0
+  );`,
 ]
 
 export async function migrate(db: Db): Promise<void> {

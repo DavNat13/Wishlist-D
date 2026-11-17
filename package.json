@@ -13,7 +13,8 @@
     "icons": "node scripts/make-icons.mjs",
     "imagenes": "tsx server/tools/cleanImages.ts",
     "bot": "tsx server/tools/bot.ts",
-    "db:copiar": "tsx server/tools/copyDb.ts"
+    "db:copiar": "tsx server/tools/copyDb.ts",
+    "2fa": "tsx server/tools/setup2fa.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",

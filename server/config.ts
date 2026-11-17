@@ -14,6 +14,7 @@ export const databaseUrl = env.DATABASE_URL ?? ''
 export const production = env.NODE_ENV === 'production'
 export const port = Number(env.PORT ?? 3001)
 export const pin = env.WISHLIST_PIN ?? '1234'
+export const totpSecret = (env.TOTP_SECRET ?? '').replace(/\s/g, '').toUpperCase()
 export const openBrowser = env.OPEN_BROWSER === '1'
 export const trustProxy = env.TRUST_PROXY ?? 'loopback'
 export const appUrl = (env.APP_URL ?? `http://localhost:${port}`).replace(/\/$/, '')

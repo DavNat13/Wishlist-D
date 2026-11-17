@@ -6,6 +6,7 @@ import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
 import { requireAuth } from './auth/session.js'
 import { distDir, trustProxy } from './config.js'
+import { sameOriginOnly, securityHeaders } from './security.js'
 import { authRouter } from './routes/auth.js'
 import { exportRouter } from './routes/export.js'
 import { itemsRouter } from './routes/items.js'
@@ -19,6 +20,8 @@ export function createApp() {
   const app = express()
   app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy)
   app.disable('x-powered-by')
+  app.use(securityHeaders)
+  app.use(sameOriginOnly)
   app.use(express.json({ limit: '1mb' }))
   app.use(cookieParser())
 

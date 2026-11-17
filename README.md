@@ -8,7 +8,14 @@ Lista personal de cosas que quiero comprar. React + TypeScript en el front, Expr
 2. `npm run dev` para desarrollar, o doble clic en `start.bat` para el uso diario.
 3. El servidor imprime la URL local, la de tu red y un QR para el móvil.
 
-PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`). En producción se exigen al menos 8 caracteres.
+## Seguridad
+
+- **Clave** en `.env` (`WISHLIST_PIN`): en producción, mínimo 12 caracteres (mejor una frase).
+- **Segundo factor**: `npm run 2fa` genera el código QR para Google Authenticator y la variable `TOTP_SECRET`. En producción es obligatorio. Cada código sirve una sola vez.
+- **Intentos**: 5 fallos por IP o 20 en total bloquean el acceso 15 minutos (se guarda en la base, sobrevive a reinicios).
+- **Avisos**: cada inicio de sesión y cada bloqueo crea un aviso en la campana y un correo.
+- **Sesiones**: el escudo de la cabecera muestra los dispositivos conectados y permite cerrar todas las sesiones.
+- Solo se aceptan acciones desde la propia página (cookie `SameSite=Strict` y verificación de origen), con cabeceras de seguridad (CSP, HSTS, anti-iframe).
 
 ## Base de datos
 
@@ -28,6 +35,8 @@ PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`). En producción se
 | `npm test` | Valida líneas y corre los tests |
 | `npm run lines` | Solo la guardia de 150 líneas |
 | `npm run icons` | Regenera los iconos PNG de la PWA |
+| `npm run 2fa` | Genera el segundo factor (QR para Google Authenticator) |
+| `npm run db:copiar` | Copia la base local a la de `DATABASE_URL` (Neon) |
 | `npm run imagenes` | Lista las fotos subidas que ya no usa ningún artículo (`-- --borrar` para borrarlas) |
 
 ## Estructura
@@ -49,7 +58,7 @@ PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`). En producción se
 
 1. **Base de datos – [Neon](https://neon.com)**: crea un proyecto y copia la *connection string* (`postgresql://…?sslmode=require`).
 2. **Pasar tus datos**: en tu PC, con `DATABASE_URL` apuntando a Neon en `.env`, ejecuta `npm start` una vez; importará `data/wishlist.json` automáticamente.
-3. **Página – [Render](https://render.com)**: *New → Blueprint* con este repositorio (usa `render.yaml`). Completa `DATABASE_URL`, `WISHLIST_PIN` (mínimo 8 caracteres) y `APP_URL` (la URL que te da Render).
+3. **Página – [Render](https://render.com)**: *New → Blueprint* con este repositorio (usa `render.yaml`). Completa `DATABASE_URL`, `WISHLIST_PIN` (mínimo 12 caracteres), `TOTP_SECRET` (de `npm run 2fa`) y `APP_URL` (la URL que te da Render).
 4. **Bot – GitHub Actions**: en *Settings → Secrets and variables → Actions* agrega `DATABASE_URL`, `APP_URL` y, para correo, `SMTP_USER`, `SMTP_PASS` y `NOTIFY_EMAIL`. El flujo `.github/workflows/bot.yml` corre cada 6 horas; también puedes lanzarlo a mano desde la pestaña *Actions*.
 5. **Correo con Gmail**: activa la verificación en dos pasos y crea una *contraseña de aplicación*; esa va en `SMTP_PASS`.
 

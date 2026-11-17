@@ -9,7 +9,9 @@ export interface Offer {
   url: string
   image: string
   available: boolean
-  source: 'solotodo' | 'falabella' | 'shopify' | 'pagina'
+  source: 'solotodo' | 'falabella' | 'shopify' | 'retail' | 'pagina'
+  seller?: string
+  marketplace?: boolean
   ean?: string
   ref?: string
 }

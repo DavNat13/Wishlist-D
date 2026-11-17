@@ -1,12 +1,15 @@
 // src/components/ItemMarket/OfferList.tsx
+import { useState } from 'react'
 import { ExternalLink, Trophy } from 'lucide-react'
 import { money } from '../../lib/format'
 import type { OfferView } from '../../types'
+import { SellerTag } from './SellerTag'
 
 interface Props {
   offers: OfferView[]
   price: number
   ownUrl: string
+  itemName: string
 }
 
 function host(url: string): string {
@@ -17,13 +20,15 @@ function host(url: string): string {
   }
 }
 
-export function OfferList({ offers, price, ownUrl }: Props) {
+export function OfferList({ offers, price, ownUrl, itemName }: Props) {
+  const [all, setAll] = useState(false)
   if (!offers.length) {
     return <p className="market__empty">Sin ofertas en otras tiendas todavía. Pulsa “Actualizar” para buscar.</p>
   }
   const mine = host(ownUrl)
-  const visible = offers.slice(0, 8)
+  const visible = all ? offers : offers.slice(0, 8)
   return (
+    <>
     <ul className="offers">
       {visible.map((offer, index) => {
         const own = host(offer.url) === mine
@@ -34,6 +39,7 @@ export function OfferList({ offers, price, ownUrl }: Props) {
               {index === 0 ? <Trophy size={14} aria-label="Mejor precio" /> : null}
               <span>{offer.store}{own ? ' · tu tienda' : ''}</span>
               <small title={offer.title}>{offer.title}</small>
+              <SellerTag offer={offer} itemName={itemName} />
             </div>
             <div className="offers__price">
               <b className="mono">{money(offer.price)}</b>
@@ -51,5 +57,11 @@ export function OfferList({ offers, price, ownUrl }: Props) {
         )
       })}
     </ul>
+    {offers.length > 8 ? (
+      <button className="btn btn--sm offers__more" type="button" onClick={() => setAll(!all)}>
+        {all ? 'Ver menos' : `Ver todas las tiendas (${offers.length})`}
+      </button>
+    ) : null}
+    </>
   )
 }

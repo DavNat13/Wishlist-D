@@ -91,6 +91,8 @@ const STEPS: string[] = [
     unique (item_id, url)
   );
   create index offers_item on offers (item_id, price);`,
+  `alter table offers add column seller text not null default '';
+  alter table offers add column marketplace boolean not null default false;`,
 ]
 
 export async function migrate(db: Db): Promise<void> {

@@ -28,6 +28,7 @@ interface Entity {
   condition: string
   cell_plan: unknown
   ean: string | null
+  seller: string | null
   active_registry: { is_available: boolean; offer_price: string; normal_price: string } | null
 }
 
@@ -85,6 +86,8 @@ export async function offersFor(productId: number): Promise<Offer[]> {
       source: 'solotodo',
       ean: entity.ean ?? undefined,
       ref: `solotodo:${productId}`,
+      seller: entity.seller || (names.get(entity.store_id) ?? ''),
+      marketplace: Boolean(entity.seller) || /mercado libre|marketplace/i.test(names.get(entity.store_id) ?? ''),
     }
     const previous = offers.get(offer.url)
     if (!previous || offer.price < previous.price) offers.set(offer.url, offer)

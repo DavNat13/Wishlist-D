@@ -58,9 +58,9 @@ export async function replaceOffers(db: Db, itemId: string, offers: Offer[], sco
     await tx.query('delete from offers where item_id = $1', [itemId])
     for (const [index, offer] of offers.entries()) {
       await tx.query(
-        `insert into offers (item_id, store, title, price, normal_price, url, image, source, score, available)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) on conflict (item_id, url) do nothing`,
-        [itemId, offer.store, offer.title.slice(0, 200), offer.price, offer.normalPrice, offer.url, offer.image, offer.source, scores[index] ?? 0, offer.available],
+        `insert into offers (item_id, store, title, price, normal_price, url, image, source, score, available, seller, marketplace)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) on conflict (item_id, url) do nothing`,
+        [itemId, offer.store, offer.title.slice(0, 200), offer.price, offer.normalPrice, offer.url, offer.image, offer.source, scores[index] ?? 0, offer.available, (offer.seller ?? '').slice(0, 80), offer.marketplace ?? false],
       )
     }
   })
@@ -75,6 +75,8 @@ export interface OfferRow {
   image: string
   source: string
   score: number
+  seller: string
+  marketplace: boolean
   seen_at: Date | string
 }
 

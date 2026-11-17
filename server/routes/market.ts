@@ -26,6 +26,8 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
     image: row.image,
     source: row.source,
     score: Number(row.score),
+    seller: row.seller,
+    marketplace: row.marketplace,
     seenAt: new Date(row.seen_at).toISOString(),
   })))
 })

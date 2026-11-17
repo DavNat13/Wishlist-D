@@ -1,10 +1,12 @@
 // server/market/compare.ts
 import type { ProductType } from '../types.js'
 import { falabella } from './falabella.js'
-import { MATCH_THRESHOLD, similarity } from './match.js'
+import { MATCH_THRESHOLD, searchQueries, similarity, tokens } from './match.js'
+import { retail } from './retail.js'
 import { shopify } from './shopify.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
 import type { Offer } from './types.js'
+import { COLORS } from './vocab.js'
 
 export interface Comparison {
   offers: Offer[]
@@ -21,14 +23,31 @@ async function fromSoloTodo(name: string, type: ProductType, ref: string): Promi
   return { offers, scores: offers.map(() => product.score), marketRef: `solotodo:${product.id}` }
 }
 
+function colorBonus(name: string, title: string): number {
+  const wanted = tokens(name).filter((token) => COLORS.has(token.value)).map((token) => token.value)
+  if (!wanted.length) return 0
+  const other = new Set(tokens(title).map((token) => token.value))
+  return wanted.some((color) => other.has(color)) ? 0.05 : 0
+}
+
+export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offer; score: number }> {
+  const best = new Map<string, { offer: Offer; score: number; rank: number }>()
+  for (const offer of found) {
+    const score = similarity(name, offer.title)
+    if (score < MATCH_THRESHOLD) continue
+    const rank = score + colorBonus(name, offer.title)
+    const key = `${offer.store}|${offer.seller ?? ''}`.toLowerCase()
+    const current = best.get(key)
+    if (!current || rank > current.rank || (rank === current.rank && offer.price < current.offer.price)) best.set(key, { offer, score, rank })
+  }
+  return [...best.values()].sort((a, b) => a.offer.price - b.offer.price).slice(0, 20)
+}
+
 async function fromSearch(name: string, type: ProductType): Promise<Comparison> {
-  const sources = await Promise.allSettled([falabella.search(name, type), shopify.search(name, type)])
+  const query = searchQueries(name)[0] ?? name
+  const sources = await Promise.allSettled([falabella.search(query, type), retail.search(query, type), shopify.search(query, type)])
   const found = sources.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-  const scored = found
-    .map((offer) => ({ offer, score: similarity(name, offer.title) }))
-    .filter((entry) => entry.score >= MATCH_THRESHOLD)
-    .sort((a, b) => a.offer.price - b.offer.price)
-    .slice(0, 15)
+  const scored = bestPerSeller(name, found)
   return { offers: scored.map((entry) => entry.offer), scores: scored.map((entry) => entry.score), marketRef: '' }
 }
 

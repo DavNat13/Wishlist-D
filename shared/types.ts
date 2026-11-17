@@ -54,6 +54,8 @@ export interface OfferView extends BestOffer {
   image: string
   source: string
   score: number
+  seller: string
+  marketplace: boolean
   seenAt: string
 }
 

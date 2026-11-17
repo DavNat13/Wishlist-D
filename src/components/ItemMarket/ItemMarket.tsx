@@ -70,7 +70,7 @@ export function ItemMarket({ item, onState }: Props) {
       ) : null}
       <PriceChart points={history} current={item.price} />
       <h4 className="market__sub">Otras tiendas</h4>
-      <OfferList offers={offers} price={item.price} ownUrl={item.url} />
+      <OfferList offers={offers} price={item.price} ownUrl={item.url} itemName={item.name} />
     </section>
   )
 }

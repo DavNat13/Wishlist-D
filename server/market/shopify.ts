@@ -79,6 +79,8 @@ async function searchStore(store: (typeof SHOPIFY_STORES)[number], query: string
       image: hit.image ?? '',
       available: hit.available !== false,
       source: 'shopify',
+      seller: store.name,
+      marketplace: false,
     }]
   })
 }

@@ -17,6 +17,8 @@ interface Result {
   url: string
   mediaUrls?: string[]
   prices?: Price[]
+  sellerId?: string
+  sellerName?: string
 }
 
 function pickPrices(prices: Price[] = []): { price: number | null; normal: number | null } {
@@ -67,6 +69,8 @@ export const falabella: Searcher = {
         image: result.mediaUrls?.[0] ?? '',
         available: true,
         source: 'falabella',
+        seller: result.sellerName || 'Falabella',
+        marketplace: Boolean(result.sellerId && !/^FALABELLA/i.test(result.sellerId)),
       }]
     })
   },

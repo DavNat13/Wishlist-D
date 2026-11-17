@@ -5,6 +5,7 @@ import { networkInterfaces } from 'node:os'
 import path from 'node:path'
 import cookieParser from 'cookie-parser'
 import express from 'express'
+import type { NextFunction, Request, Response } from 'express'
 import qrcode from 'qrcode-terminal'
 import { requireAuth } from './auth/session.js'
 import { distDir, openBrowser, pin, port, uploadsDir } from './config.js'
@@ -46,6 +47,12 @@ if (existsSync(distDir)) {
     res.sendFile(path.join(distDir, 'index.html'))
   })
 }
+
+app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(error)
+  const message = error instanceof Error ? error.message : 'server_error'
+  res.status(500).json({ error: message === 'state_corrupt' ? message : 'server_error' })
+})
 
 function lanAddress(): string | null {
   for (const list of Object.values(networkInterfaces())) {

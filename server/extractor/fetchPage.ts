@@ -1,29 +1,21 @@
 // server/extractor/fetchPage.ts
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { resolvePublic } from './guard.js'
+import type { Target } from './guard.js'
 
 const run = promisify(execFile)
+const MAX_HOPS = 5
+const MARK = '\n__WL_META__'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+const ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+const LANGUAGE = 'es-CL,es;q=0.9,en;q=0.8'
 
-const BLOCKED = [
-  /^localhost$/i,
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^169\.254\./,
-  /^0\./,
-  /^\[?::1\]?$/,
-]
-
-export function assertPublicUrl(raw: string): URL {
-  const url = new URL(raw)
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('protocol_not_allowed')
-  if (url.port && url.port !== '80' && url.port !== '443') throw new Error('port_not_allowed')
-  if (url.hostname.endsWith('.local')) throw new Error('host_not_allowed')
-  if (BLOCKED.some((pattern) => pattern.test(url.hostname))) throw new Error('host_not_allowed')
-  return url
+interface Hop {
+  status: number
+  location: string
+  html: string
 }
 
 function isChallenge(html: string): boolean {
@@ -31,64 +23,64 @@ function isChallenge(html: string): boolean {
   return ['cloudflare', 'just a moment', 'access denied', 'attention required', 'captcha'].some((word) => title.includes(word))
 }
 
-async function fetchWithBrowser(url: URL): Promise<string> {
-  const response = await fetch(url, {
-    redirect: 'follow',
+async function hopWithFetch(target: Target): Promise<Hop> {
+  const response = await fetch(target.url, {
+    redirect: 'manual',
     signal: AbortSignal.timeout(7000),
-    headers: {
-      'User-Agent': UA,
-      'Accept-Language': 'es-CL,es;q=0.9,en;q=0.8',
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    },
+    headers: { 'User-Agent': UA, 'Accept-Language': LANGUAGE, Accept: ACCEPT },
   })
+  const location = response.headers.get('location') ?? ''
+  if (response.status >= 300 && response.status < 400) return { status: response.status, location, html: '' }
   if (!response.ok) throw new Error(`status_${response.status}`)
-  const type = response.headers.get('content-type') ?? ''
-  if (!type.includes('text/html')) throw new Error('not_html')
-  return response.text()
+  if (!(response.headers.get('content-type') ?? '').includes('text/html')) throw new Error('not_html')
+  return { status: response.status, location: '', html: await response.text() }
 }
 
-async function fetchWithCurl(url: URL): Promise<string> {
+async function hopWithCurl(target: Target): Promise<Hop> {
+  const pinned = target.address.includes(':') ? `[${target.address}]` : target.address
   const { stdout } = await run('curl', [
-    '-sL',
-    '--compressed',
-    '--max-time',
-    '10',
-    '--max-filesize',
-    '5000000',
-    '-A',
-    UA,
-    '-H',
-    'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-    '-H',
-    'Accept-Language: es-CL,es;q=0.9,en;q=0.8',
-    url.toString(),
-  ], {
-    encoding: 'utf8',
-    maxBuffer: 6 * 1024 * 1024,
-    timeout: 14000,
-    windowsHide: true,
-  })
-  return stdout
+    '-s', '--compressed', '--max-time', '10', '--max-filesize', '5000000', '--proto', '=http,https',
+    '--resolve', `${target.host}:${target.port}:${pinned}`,
+    '-A', UA, '-H', `Accept: ${ACCEPT}`, '-H', `Accept-Language: ${LANGUAGE}`,
+    '-w', `${MARK}%{http_code} %{redirect_url}`,
+    target.url.toString(),
+  ], { encoding: 'utf8', maxBuffer: 6 * 1024 * 1024, timeout: 14000, windowsHide: true })
+  const cut = stdout.lastIndexOf(MARK)
+  const [code = '0', location = ''] = stdout.slice(cut + MARK.length).trim().split(' ')
+  return { status: Number(code), location, html: cut >= 0 ? stdout.slice(0, cut) : stdout }
+}
+
+async function follow(raw: string, hop: (target: Target) => Promise<Hop>): Promise<{ html: string; finalUrl: string }> {
+  let current = raw
+  for (let step = 0; step <= MAX_HOPS; step += 1) {
+    const target = await resolvePublic(current)
+    const result = await hop(target)
+    if (result.status >= 300 && result.status < 400 && result.location) {
+      current = new URL(result.location, target.url).toString()
+      continue
+    }
+    if (result.status >= 400) throw new Error(`status_${result.status}`)
+    return { html: result.html, finalUrl: target.url.toString() }
+  }
+  throw new Error('too_many_redirects')
 }
 
 export async function fetchPage(raw: string): Promise<{ html: string; finalUrl: string }> {
-  const url = assertPublicUrl(raw)
-  let html = ''
-
+  await resolvePublic(raw)
+  let page = { html: '', finalUrl: raw }
   try {
-    html = await fetchWithBrowser(url)
-  } catch {
-    html = ''
+    page = await follow(raw, hopWithFetch)
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith('_not_allowed')) throw error
   }
-
-  if (!html || isChallenge(html)) {
+  if (!page.html || isChallenge(page.html)) {
     try {
-      html = await fetchWithCurl(url)
-    } catch {
+      page = await follow(raw, hopWithCurl)
+    } catch (error) {
+      if (error instanceof Error && error.message.endsWith('_not_allowed')) throw error
       throw new Error('blocked')
     }
   }
-
-  if (!html || isChallenge(html)) throw new Error('blocked')
-  return { html: html.slice(0, 2000000), finalUrl: url.toString() }
+  if (!page.html || isChallenge(page.html)) throw new Error('blocked')
+  return { html: page.html.slice(0, 2000000), finalUrl: page.finalUrl }
 }

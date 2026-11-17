@@ -7,4 +7,5 @@ data/uploads/*
 cookies.txt
 *.tmp
 data/backups
+data/sessions.json
 data/*.corrupt-*.json

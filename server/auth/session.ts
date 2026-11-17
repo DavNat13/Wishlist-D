@@ -1,24 +1,61 @@
 // server/auth/session.ts
-import { createHmac } from 'node:crypto'
-import type { RequestHandler, Response } from 'express'
-import { secret } from '../config.js'
+import { createHash, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { rename, writeFile } from 'node:fs/promises'
+import type { Request, RequestHandler, Response } from 'express'
+import { sessionsFile } from '../config.js'
 
 const COOKIE = 'wl_session'
+const MAX_AGE = 30 * 24 * 60 * 60 * 1000
 
-export function sessionToken(): string {
-  return createHmac('sha256', secret).update('wishlist-de-david').digest('hex')
+function load(): Map<string, number> {
+  try {
+    const raw = JSON.parse(readFileSync(sessionsFile, 'utf8')) as Record<string, number>
+    return new Map(Object.entries(raw).filter(([, expires]) => expires > Date.now()))
+  } catch {
+    return new Map()
+  }
 }
 
-export function grantSession(res: Response): void {
-  res.cookie(COOKIE, sessionToken(), {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-  })
+const sessions = load()
+let saving: Promise<void> = Promise.resolve()
+
+function hash(token: string): string {
+  return createHash('sha256').update(token).digest('hex')
+}
+
+function save(): Promise<void> {
+  const snapshot = JSON.stringify(Object.fromEntries(sessions))
+  saving = saving.then(async () => {
+    const temp = `${sessionsFile}.tmp`
+    await writeFile(temp, snapshot, 'utf8')
+    await rename(temp, sessionsFile)
+  }).catch((error: unknown) => console.error(error))
+  return saving
+}
+
+function valid(token: unknown): token is string {
+  if (typeof token !== 'string' || !token) return false
+  const expires = sessions.get(hash(token))
+  return expires !== undefined && expires > Date.now()
+}
+
+export async function grantSession(req: Request, res: Response): Promise<void> {
+  const token = randomBytes(32).toString('hex')
+  for (const [key, expires] of sessions) if (expires <= Date.now()) sessions.delete(key)
+  sessions.set(hash(token), Date.now() + MAX_AGE)
+  await save()
+  res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: MAX_AGE })
+}
+
+export async function revokeSession(req: Request, res: Response): Promise<void> {
+  const token: unknown = req.cookies?.[COOKIE]
+  if (typeof token === 'string' && sessions.delete(hash(token))) await save()
+  res.clearCookie(COOKIE)
 }
 
 export const requireAuth: RequestHandler = (req, res, next) => {
-  if (req.cookies?.[COOKIE] === sessionToken()) {
+  if (valid(req.cookies?.[COOKIE])) {
     next()
     return
   }

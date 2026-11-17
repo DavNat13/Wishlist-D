@@ -8,7 +8,9 @@ Lista personal de cosas que quiero comprar. React + TypeScript en el front, Expr
 2. `npm run dev` para desarrollar, o doble clic en `start.bat` para el uso diario.
 3. El servidor imprime la URL local, la de tu red y un QR para el móvil.
 
-PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`) y cambia también `WISHLIST_SECRET`.
+PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`), idealmente por uno de 6 dígitos o más. Las sesiones se guardan en `data/sessions.json` y **Cerrar sesión** las invalida.
+
+Cada hora se guarda un respaldo automático en `data/backups/` (se conservan los últimos 48). Si `wishlist.json` se daña, el servidor lo restaura solo desde el respaldo más reciente.
 
 ## Scripts
 

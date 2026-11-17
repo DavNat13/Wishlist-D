@@ -19,7 +19,7 @@ import { uploadRouter } from './routes/upload.js'
 import { ensureData } from './store/read.js'
 
 const app = express()
-app.set('trust proxy', true)
+app.set('trust proxy', 'loopback')
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 app.use('/uploads', requireAuth, express.static(uploadsDir))
@@ -74,5 +74,6 @@ app.listen(port, '0.0.0.0', () => {
     qrcode.generate(`http://${lan}:${port}`, { small: true })
   }
   if (pin === '1234') console.log('PIN por defecto: 1234 (cámbialo en .env)')
+  else if (pin.length < 6) console.log('Aviso: tu PIN tiene menos de 6 dígitos. Usa uno más largo en .env (WISHLIST_PIN).')
   if (openBrowser) exec(`start "" "${local}"`)
 })

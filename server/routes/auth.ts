@@ -1,11 +1,11 @@
 // server/routes/auth.ts
 import { Router } from 'express'
-import { checkPin, isLocked, registerFail } from '../auth/pin.js'
-import { grantSession } from '../auth/session.js'
+import { checkPin, clearFails, isLocked, registerFail } from '../auth/pin.js'
+import { grantSession, revokeSession } from '../auth/session.js'
 
 export const authRouter = Router()
 
-authRouter.post('/auth', (req, res) => {
+authRouter.post('/auth', async (req, res) => {
   const ip = req.ip ?? 'local'
   if (isLocked(ip)) {
     res.status(429).json({ error: 'too_many_attempts' })
@@ -17,11 +17,12 @@ authRouter.post('/auth', (req, res) => {
     res.status(401).json({ error: 'bad_pin' })
     return
   }
-  grantSession(res)
+  clearFails(ip)
+  await grantSession(req, res)
   res.json({ ok: true })
 })
 
-authRouter.post('/logout', (_req, res) => {
-  res.clearCookie('wl_session')
+authRouter.post('/logout', async (req, res) => {
+  await revokeSession(req, res)
   res.json({ ok: true })
 })

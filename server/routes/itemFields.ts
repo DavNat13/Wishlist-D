@@ -13,6 +13,18 @@ export function num(value: unknown, fallback = 0): number {
   return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : fallback
 }
 
+export function safeUrl(value: unknown, allowUploads = false): string {
+  const raw = text(value).trim().slice(0, 600)
+  if (!raw) return ''
+  if (allowUploads && /^\/uploads\/[\w.-]+$/.test(raw)) return raw
+  try {
+    const url = new URL(raw.startsWith('//') ? `https:${raw}` : raw)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : ''
+  } catch {
+    return ''
+  }
+}
+
 export function cleanSpecs(value: unknown): Spec[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
@@ -38,8 +50,8 @@ export function buildItem(input: Record<string, unknown>): Omit<Item, 'id' | 'cr
     name: text(input.name).trim().slice(0, 120),
     price: num(input.price),
     quantity: Math.max(1, num(input.quantity, 1)),
-    url: text(input.url).slice(0, 600),
-    image: text(input.image).slice(0, 600),
+    url: safeUrl(input.url),
+    image: safeUrl(input.image, true),
     store: text(input.store).slice(0, 80),
     categoryId: text(input.categoryId, 'otros'),
     favorite: Boolean(input.favorite),

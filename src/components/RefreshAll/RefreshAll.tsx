@@ -7,9 +7,12 @@ import { useToast } from '../../hooks/useToast'
 import { useWishlist } from '../../hooks/useWishlist'
 import './RefreshAll.css'
 
+const OUTDATED = 'El servidor tiene una versión anterior. Reinícialo (cierra start.bat y ábrelo de nuevo).'
+
 function result(status: RefreshStatus): string {
   const summary = status.summary
-  if (status.error || !summary) return 'No se pudieron actualizar los precios'
+  if (status.error) return `No se pudieron actualizar los precios: ${status.error}`
+  if (!summary) return 'La actualización se interrumpió (¿se reinició el servidor?). Inténtalo de nuevo.'
   const parts = [`${summary.checked} revisados`]
   if (summary.changed) parts.push(`${summary.changed} con precio nuevo`)
   if (summary.notices) parts.push(`${summary.notices} avisos`)
@@ -37,11 +40,16 @@ export function RefreshAll() {
         setStatus(next)
         if (next.running) poll()
         else await finish(next)
-      } catch {
+      } catch (error) {
+        if (error instanceof Error && error.message === 'http_404') {
+          setStatus(null)
+          toast.push(OUTDATED, 'error')
+          return
+        }
         poll()
       }
     }, 2000)
-  }, [finish])
+  }, [finish, toast])
 
   useEffect(() => {
     getRefreshAll().then((current) => {
@@ -57,8 +65,9 @@ export function RefreshAll() {
     try {
       setStatus(await startRefreshAll())
       poll()
-    } catch {
-      toast.push('No se pudo iniciar la actualización', 'error')
+    } catch (error) {
+      const outdated = error instanceof Error && error.message === 'outdated_server'
+      toast.push(outdated ? OUTDATED : 'No se pudo iniciar la actualización. Revisa tu conexión.', 'error')
     }
   }
 

@@ -78,6 +78,8 @@ export const getRefreshAll = () => request<RefreshStatus>('/api/refresh-all')
 export async function startRefreshAll(): Promise<RefreshStatus> {
   const response = await fetch('/api/refresh-all', { method: 'POST' })
   if (response.status === 401) throw new AuthError()
+  if (response.status === 404) throw new Error('outdated_server')
+  if (!response.ok && response.status !== 409) throw new Error(`http_${response.status}`)
   return (await response.json()) as RefreshStatus
 }
 

@@ -1,82 +1,278 @@
-# Wishlist de David
+<div align="center">
 
-Lista personal de cosas que quiero comprar. React + TypeScript en el front, Express en el servidor y PostgreSQL como base de datos.
+<img src="docs/banner.svg" alt="Wishlist-D — Tu lista de deseos que sigue precios y compara tiendas por ti" width="100%" />
 
-## Arranque rápido
+<br />
 
-1. `npm install` (solo la primera vez).
-2. `npm run dev` para desarrollar, o doble clic en `start.bat` para el uso diario.
-3. El servidor imprime la URL local, la de tu red y un QR para el móvil.
+[![Verificación](https://github.com/DavNat13/Wishlist-D/actions/workflows/ci.yml/badge.svg)](https://github.com/DavNat13/Wishlist-D/actions/workflows/ci.yml)
+[![Bot de precios](https://github.com/DavNat13/Wishlist-D/actions/workflows/bot.yml/badge.svg)](https://github.com/DavNat13/Wishlist-D/actions/workflows/bot.yml)
+[![Respaldo semanal](https://github.com/DavNat13/Wishlist-D/actions/workflows/backup.yml/badge.svg)](https://github.com/DavNat13/Wishlist-D/actions/workflows/backup.yml)
 
-## Seguridad
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)
+![Licencia](https://img.shields.io/badge/licencia-todos%20los%20derechos%20reservados-B91C1C)
 
-- **Clave** en `.env` (`WISHLIST_PIN`): en producción, mínimo 12 caracteres (mejor una frase).
-- **Segundo factor**: `npm run 2fa` genera el código QR para Google Authenticator y la variable `TOTP_SECRET`. En producción es obligatorio. Cada código sirve una sola vez.
-- **Intentos**: 5 fallos por IP o 20 en total bloquean el acceso 15 minutos (se guarda en la base, sobrevive a reinicios).
-- **Avisos**: cada inicio de sesión y cada bloqueo crea un aviso en la campana y un correo.
-- **Sesiones**: el escudo de la cabecera muestra los dispositivos conectados y permite cerrar todas las sesiones.
-- Solo se aceptan acciones desde la propia página (cookie `SameSite=Strict` y verificación de origen), con cabeceras de seguridad (CSP, HSTS, anti-iframe).
+**[Funcionalidades](#-funcionalidades)** ·
+**[Cómo funciona](#-cómo-funciona)** ·
+**[Arquitectura](#-arquitectura)** ·
+**[Seguridad](#-seguridad)** ·
+**[Empezar](#-empezar-en-local)** ·
+**[Despliegue](#-despliegue)** ·
+**[Licencia](#-licencia)**
 
-## Base de datos
+</div>
 
-- **En tu PC** (sin `DATABASE_URL`): usa PostgreSQL embebido (PGlite) en `data/pglite/`. No hay que instalar nada.
-- **En la nube**: define `DATABASE_URL` con la cadena de conexión de Neon (u otro PostgreSQL).
-- La primera vez que arranca con la base vacía, importa automáticamente `data/wishlist.json` (si existe) y sus fotos de `data/uploads/`. Si no hay nada, carga artículos de ejemplo.
-- Las tablas se crean y actualizan solas al arrancar (`server/db/migrations.ts`).
-- Se guarda el historial de precios de cada artículo. Las fotos y las sesiones también viven en la base de datos.
+---
 
-## Scripts
+## ✨ Qué es Wishlist-D
 
-| Script | Qué hace |
+**Wishlist-D** es una lista de deseos personal que trabaja por ti: pegas el link de un producto y la app completa sola el nombre, el precio, la foto y las características; desde ese momento un bot sigue su precio, lo compara con otras tiendas chilenas y te avisa cuando conviene comprar.
+
+> Pensada para una sola persona, protegida con clave y segundo factor, y desplegada 100 % en servicios gratuitos.
+
+<br />
+
+## 🚀 Funcionalidades
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+
+### 🔗 Autorrelleno inteligente
+Pega un link y listo: nombre, precio, precio normal, foto, marca y ficha técnica. Lectores específicos para Falabella y Shopify, más un lector genérico basado en JSON-LD, OpenGraph y microdatos.
+
+    </td>
+    <td width="50%" valign="top">
+
+### 📈 Seguimiento de precios
+Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibuja en un gráfico escalonado con mínimo, máximo y detalle al pasar el cursor.
+
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+
+### 🏪 Comparador de tiendas
+Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sparta y 15 tiendas Shopify. Muestra el vendedor y distingue tienda oficial de marketplace.
+
+    </td>
+    <td valign="top">
+
+### 🔔 Avisos
+Campana en la app y resumen por correo cuando un precio baja, vuelve el stock, aparece una oferta mejor o alguien inicia sesión.
+
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+
+### 🧠 Coincidencia precisa
+Reconoce el mismo producto con nombres distintos usando códigos de modelo, capacidades, variantes (Ultra, Plus, Pro), género y accesorios. Si no está seguro, prefiere no comparar.
+
+    </td>
+    <td valign="top">
+
+### 📱 Diseñada para todo dispositivo
+PWA instalable, modo claro y oscuro, diseño adaptado a celular, tablet y escritorio, fotos siempre completas y presupuesto mensual.
+
+    </td>
+  </tr>
+</table>
+
+<br />
+
+## 🔍 Cómo funciona
+
+```mermaid
+flowchart LR
+    A([Pegas un link]) --> B{¿Qué tienda?}
+    B -->|Falabella| C[Datos de la página]
+    B -->|Shopify| D[API pública de la tienda]
+    B -->|Otra| E[JSON-LD · OpenGraph · microdatos]
+    C & D & E --> F[Ficha del producto]
+    F --> G{¿Tecnología, electro o perfume?}
+    G -->|Sí| H[(SoloTodo · 370+ tiendas)]
+    G -->|No| I[Falabella · Paris · Hites · Sparta · Shopify]
+    H & I --> J[Coincidencia por modelo y variante]
+    J --> K[Mejor oferta por tienda y vendedor]
+    K --> L([Gráfico · comparación · avisos])
+```
+
+<br />
+
+## 🏗️ Arquitectura
+
+```mermaid
+flowchart TB
+    subgraph Usuario
+        U[Navegador o PWA]
+    end
+    subgraph Render
+        W[Express 5 + React 19]
+    end
+    subgraph Neon
+        DB[(PostgreSQL 18)]
+    end
+    subgraph GitHub Actions
+        BOT[Bot de precios · cada 6 h]
+        BK[Respaldo cifrado · semanal]
+        CI[Verificación · cada cambio]
+    end
+    T[Tiendas y SoloTodo]
+    M[Gmail SMTP]
+
+    U -- HTTPS + 2FA --> W
+    W --> DB
+    BOT --> T
+    BOT --> DB
+    BOT --> M
+    W --> M
+    BK --> DB
+```
+
+| Capa | Tecnología |
 | --- | --- |
-| `npm run dev` | API en `:3001` + Vite en `:5173` con hot reload |
-| `npm run build` | Valida líneas, tipos y compila a `dist/` |
-| `npm start` | Sirve `dist/` y la API en `:3001` |
-| `npm test` | Valida líneas y corre los tests |
-| `npm run lines` | Solo la guardia de 150 líneas |
-| `npm run icons` | Regenera los iconos PNG de la PWA |
-| `npm run 2fa` | Genera el segundo factor (QR para Google Authenticator) |
-| `npm run db:copiar` | Copia la base local a la de `DATABASE_URL` (Neon) |
-| `npm run imagenes` | Lista las fotos subidas que ya no usa ningún artículo (`-- --borrar` para borrarlas) |
+| **Interfaz** | React 19, TypeScript estricto, Vite 6, PWA, CSS por componente, `lucide-react` |
+| **Servidor** | Node.js 22, Express 5, `tsx` |
+| **Base de datos** | PostgreSQL 18 en Neon · PGlite (Postgres embebido) para desarrollo y pruebas |
+| **Automatización** | GitHub Actions: bot de precios, respaldos y verificación continua |
+| **Correo** | Nodemailer con Gmail SMTP |
+| **Pruebas** | Vitest: base de datos, seguridad, comparador, extractor y respaldos |
 
-## Estructura
+<br />
 
-- `server/` API, extractor de productos, clasificador de tallas y almacenamiento.
-- `src/` interfaz React, estilos por componente y tests.
-- `server/db/` conexión, migraciones y consultas a PostgreSQL.
-- `data/pglite/` la base de datos local (solo en tu PC).
+## 🔐 Seguridad
 
-## Bot de precios y comparador
+| Protección | Detalle |
+| --- | --- |
+| **Segundo factor** | Código TOTP de 6 dígitos (Google Authenticator), obligatorio en producción y de un solo uso |
+| **Clave fuerte** | Mínimo 12 caracteres en producción, comparación en tiempo constante |
+| **Bloqueo por intentos** | 5 fallos por IP o 20 en total bloquean 15 minutos; persistente en la base |
+| **Sesiones** | Token aleatorio de 256 bits, cookie `HttpOnly` · `Secure` · `SameSite=Strict`, cierre de todas las sesiones |
+| **Avisos de acceso** | Cada inicio de sesión y cada bloqueo genera un aviso y un correo |
+| **Solo mismo origen** | Toda acción que modifica datos verifica el origen de la petición |
+| **Cabeceras** | CSP estricta, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` |
+| **SSRF** | El lector de páginas valida la IP real (DNS, IPv6, IP decimal) y cada redirección |
+| **Respaldos** | AES-256-GCM con clave derivada por scrypt; inútiles sin `BACKUP_KEY` |
 
-- **Autorrelleno**: al pegar el link de un producto se leen solos el nombre, el precio, la foto y las características.
-- **Seguimiento**: `npm run bot` revisa cada artículo pendiente, guarda el historial de precios y crea avisos cuando baja el precio, vuelve el stock o aparece más barato en otra tienda.
-- **Comparador**: tecnología, electro y perfumes usan la API pública de [SoloTodo](https://publicapi.solotodo.com/) (más de 300 tiendas chilenas). Ropa y outdoor se buscan en Falabella y en tiendas Shopify (Under Armour, Doite, Lippi, Patagonia, Merrell, Salomon, etc.).
-- **Avisos**: campana en la app y un correo resumen (si configuras SMTP).
-- El bot es respetuoso: espera entre consultas a una misma tienda y reintenta cuando una tienda pide esperar.
+Consulta [`SECURITY.md`](SECURITY.md) para reportar vulnerabilidades.
 
-## Publicar en la nube (gratis)
+<br />
 
-1. **Base de datos – [Neon](https://neon.com)**: crea un proyecto y copia la *connection string* (`postgresql://…?sslmode=require`).
-2. **Pasar tus datos**: en tu PC, con `DATABASE_URL` apuntando a Neon en `.env`, ejecuta `npm start` una vez; importará `data/wishlist.json` automáticamente.
-3. **Página – [Render](https://render.com)**: *New → Blueprint* con este repositorio (usa `render.yaml`). Completa `DATABASE_URL`, `WISHLIST_PIN` (mínimo 12 caracteres), `TOTP_SECRET` (de `npm run 2fa`) y `APP_URL` (la URL que te da Render).
-4. **Bot – GitHub Actions**: en *Settings → Secrets and variables → Actions* agrega `DATABASE_URL`, `APP_URL` y, para correo, `SMTP_USER`, `SMTP_PASS` y `NOTIFY_EMAIL`. El flujo `.github/workflows/bot.yml` corre cada 6 horas; también puedes lanzarlo a mano desde la pestaña *Actions*.
-5. **Correo con Gmail**: activa la verificación en dos pasos y crea una *contraseña de aplicación*; esa va en `SMTP_PASS`.
+## 💻 Empezar en local
 
-En el plan gratis de Render la página se duerme tras 15 minutos sin uso y tarda cerca de un minuto en despertar. El bot no depende de eso.
+**Requisitos:** Node.js 22 o superior.
 
-## Auto-relleno (lector genérico)
+```bash
+git clone https://github.com/DavNat13/Wishlist-D.git
+cd Wishlist-D
+npm install
+cp .env.example .env      # completa tus valores
+npm run dev               # API en :3001 · interfaz en :5173
+```
 
-Pega el link de un producto y pulsa **Auto-rellenar**. El servidor descarga la página y lee JSON-LD, OpenGraph y microdatos. Funciona bien en Decathlon, MercadoLibre y retail chileno. Amazon, Nike y Adidas suelen bloquear bots: en ese caso rellena a mano.
+Sin `DATABASE_URL`, la app usa PostgreSQL embebido en `data/pglite/`; no hay que instalar nada. En Windows, `start.bat` compila solo si hubo cambios y abre la app.
 
-## Reglas del proyecto
+### Variables de entorno
 
-- Ningún archivo supera las 150 líneas físicas.
-- La línea 1 de cada archivo es su ruta.
-- Sin comentarios en el resto del archivo.
-- Los estilos viven en archivos `.css`, nunca dentro de `.ts`/`.tsx`.
+| Variable | Para qué sirve | Obligatoria |
+| --- | --- | :---: |
+| `WISHLIST_PIN` | Clave de acceso (12+ caracteres en producción) | ✅ |
+| `TOTP_SECRET` | Segundo factor; se genera con `npm run 2fa` | ✅ en producción |
+| `DATABASE_URL` | Conexión a PostgreSQL (Neon) | ✅ en producción |
+| `APP_URL` | Dirección pública, usada en los correos | Recomendada |
+| `SMTP_USER` · `SMTP_PASS` · `NOTIFY_EMAIL` | Correo de avisos (Gmail con contraseña de aplicación) | Opcional |
+| `BACKUP_KEY` | Clave para cifrar respaldos (16+ caracteres) | Para respaldos |
+| `TRUST_PROXY` | Saltos de proxy de confianza (`1` en Render) | En la nube |
+| `BOT_BATCH` · `MARKET_GAP_MS` | Artículos por pasada y pausa entre consultas a una tienda | Opcional |
 
-`npm run lines` hace cumplir las tres primeras reglas.
+### Comandos
 
-## PWA
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Desarrollo con recarga automática |
+| `npm run build` | Valida reglas, tipos y compila |
+| `npm start` | Sirve la app compilada |
+| `npm test` | Reglas del proyecto + todas las pruebas |
+| `npm run bot` | Revisa precios, compara tiendas y envía avisos |
+| `npm run 2fa` | Configura el segundo factor con un QR |
+| `npm run correo:prueba` | Envía un correo de prueba |
+| `npm run db:copiar` | Copia la base local a `DATABASE_URL` |
+| `npm run db:respaldar` | Crea un respaldo cifrado |
+| `npm run db:restaurar -- archivo.wld` | Restaura un respaldo (pide confirmación) |
+| `npm run imagenes` | Lista y borra fotos que ya no usa ningún artículo |
 
-En `localhost` la PWA se instala y funciona offline. Desde el móvil por IP local en HTTP el navegador no registra el service worker: usa un túnel HTTPS (`cloudflared tunnel --url http://localhost:3001`) o instálala como acceso directo.
+<br />
+
+## ☁️ Despliegue
+
+Todo funciona con planes gratuitos.
+
+1. **Base de datos · [Neon](https://neon.com)** — proyecto en *AWS US East 1*; su cadena de conexión va en `DATABASE_URL`. Para traer tus datos locales: `npm run db:copiar`.
+2. **Página · [Render](https://render.com)** — *New → Blueprint* con este repositorio; `render.yaml` define el servicio. Completa las variables de la tabla anterior.
+3. **Bot y respaldos · GitHub Actions** — en *Settings → Secrets and variables → Actions* agrega `DATABASE_URL`, `APP_URL`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL` y `BACKUP_KEY`.
+
+| Tarea | Frecuencia (hora de Chile, verano) |
+| --- | --- |
+| Bot de precios | 03:17 · 09:17 · 15:17 · 21:17 |
+| Respaldo cifrado | Domingos 03:43 · se conservan 90 días |
+| Verificación | En cada cambio subido |
+
+> En el plan gratuito de Render la página se suspende tras 15 minutos sin uso y tarda cerca de un minuto en despertar. El bot no depende de ella.
+
+<br />
+
+## 🗂️ Estructura
+
+```text
+Wishlist-D/
+├── server/
+│   ├── auth/         Clave, segundo factor, sesiones y dispositivos
+│   ├── db/           Conexión, migraciones, consultas, respaldos y transferencia
+│   ├── extractor/    Lector genérico de páginas y protección SSRF
+│   ├── market/       Lectores por tienda, comparador, coincidencia y bot
+│   ├── notify/       Avisos y correo
+│   ├── routes/       API REST
+│   ├── tools/        Comandos de línea (bot, 2FA, respaldos…)
+│   ├── app.ts        Aplicación Express
+│   └── security.ts   Cabeceras y verificación de origen
+├── shared/           Tipos y lógica compartida entre servidor e interfaz
+├── src/
+│   ├── components/   Interfaz por componente, cada uno con su CSS
+│   ├── hooks/        Lógica reutilizable de React
+│   ├── lib/          Cliente de la API y utilidades
+│   └── tests/        Pruebas automatizadas
+├── .github/          Flujos de GitHub Actions y Dependabot
+└── docs/             Recursos del README
+```
+
+<br />
+
+## 🧪 Calidad
+
+- **TypeScript estricto** en servidor e interfaz, sin `any` implícitos.
+- **Pruebas automatizadas** de base de datos, seguridad (incluido el vector oficial RFC 6238), comparador con casos reales, extractor, listas de tiendas y respaldos.
+- **Reglas del proyecto** verificadas en cada compilación: ningún archivo supera las 150 líneas, la primera línea indica su ruta, sin comentarios y los estilos viven en `.css`.
+- **Verificación continua** en GitHub Actions y dependencias revisadas por Dependabot.
+
+<br />
+
+## 🤝 Uso responsable de datos
+
+El comparador usa APIs públicas (SoloTodo, Shopify, Magento) y páginas públicas de producto, con pausas entre consultas, reintentos moderados y sin eludir protecciones anti-bots. Las tiendas que bloquean el acceso automatizado no se consultan.
+
+<br />
+
+## 📄 Licencia
+
+**Copyright © 2026 DavNat13 — Todos los derechos reservados.**
+
+Este proyecto se publica solo para exhibición. Queda prohibido copiarlo, distribuirlo, modificarlo o usarlo sin autorización escrita del autor. Lee los términos completos en [`LICENSE.md`](LICENSE.md).
+
+<div align="center">
+<br />
+<sub>Hecho con dedicación en Chile 🇨🇱 por <a href="https://github.com/DavNat13">DavNat13</a></sub>
+</div>

@@ -25,7 +25,7 @@ export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, cou
             <ShoppingBag size={21} strokeWidth={1.9} />
           </span>
           <div>
-            <h1 className="header__title">Wishlist de David</h1>
+            <h1 className="header__title">Wishlist-D</h1>
             <p className="header__meta">
               {count} {count === 1 ? 'pendiente' : 'pendientes'} · CLP
             </p>

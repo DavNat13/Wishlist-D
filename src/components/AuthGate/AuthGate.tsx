@@ -42,7 +42,7 @@ export function AuthGate({ onDone }: { onDone: () => Promise<void> }) {
           <ShoppingBag size={23} strokeWidth={1.9} />
         </span>
         <div className="gate__head">
-          <h1 className="gate__title">Wishlist de David</h1>
+          <h1 className="gate__title">Wishlist-D</h1>
           <p className="gate__text">
             {totp ? 'Escribe tu clave y el código de 6 dígitos de tu app de autenticación.' : 'Escribe tu clave para entrar desde este dispositivo.'}
           </p>

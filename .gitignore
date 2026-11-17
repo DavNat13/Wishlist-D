@@ -10,3 +10,5 @@ data/backups
 data/sessions.json
 data/pglite
 data/*.corrupt-*.json
+respaldos/
+*.wld

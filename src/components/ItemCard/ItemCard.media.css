@@ -3,16 +3,29 @@
   position: relative;
   min-height: 0;
   aspect-ratio: 1 / 1;
-  background: linear-gradient(135deg, var(--surface-2), var(--bg-soft));
+  overflow: hidden;
+  background: #ffffff;
   border-bottom: 1px solid var(--border);
 }
 
 .card__media img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  top: 14px;
+  left: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 50px);
+  object-fit: contain;
+  object-position: center;
+}
+
+.card__media:has(.card__fallback) {
+  background: linear-gradient(135deg, var(--surface-2), var(--bg-soft));
+}
+
+@media (max-width: 640px) {
+  .card__media {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 .card__fallback {

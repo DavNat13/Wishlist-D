@@ -75,10 +75,11 @@
 @media (max-width: 640px) {
   .account__panel {
     position: fixed;
-    top: 64px;
+    top: var(--panel-top, 120px);
     right: 16px;
     left: 16px;
     width: auto;
+    max-height: calc(100dvh - var(--panel-top, 120px) - 16px);
   }
 
   .account__actions {

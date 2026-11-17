@@ -27,7 +27,7 @@ function svgFor(text: string): string {
 
 function page(secret: string): string {
   const grouped = secret.replace(/(.{4})/g, '$1 ').trim()
-  return `<!doctype html><meta charset="utf-8"><title>Segundo factor</title><body style="font-family:system-ui;background:#fff;color:#111;display:grid;place-items:center;min-height:100vh;margin:0"><div style="text-align:center;max-width:420px;padding:24px"><h1 style="font-size:20px">Escanea con Google Authenticator</h1>${svgFor(otpauthUrl(secret, 'Wishlist'))}<p>¿No lo lee? En la app toca <b>+</b> → <b>Ingresar clave de configuración</b>:<br>Nombre: <b>Wishlist</b> · Tipo: <b>Basada en tiempo</b><br>Clave: <code style="font-size:18px">${grouped}</code></p><p style="color:#666">Esta página se borra sola al terminar.</p></div></body>`
+  return `<!doctype html><meta charset="utf-8"><title>Segundo factor</title><body style="font-family:system-ui;background:#fff;color:#111;display:grid;place-items:center;min-height:100vh;margin:0"><div style="text-align:center;max-width:420px;padding:24px"><h1 style="font-size:20px">Escanea con Google Authenticator</h1>${svgFor(otpauthUrl(secret, 'Wishlist-D'))}<p>¿No lo lee? En la app toca <b>+</b> → <b>Ingresar clave de configuración</b>:<br>Nombre: <b>Wishlist-D</b> · Tipo: <b>Basada en tiempo</b><br>Clave: <code style="font-size:18px">${grouped}</code></p><p style="color:#666">Esta página se borra sola al terminar.</p></div></body>`
 }
 
 function saveToEnv(secret: string): void {

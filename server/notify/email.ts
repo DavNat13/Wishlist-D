@@ -22,10 +22,10 @@ function render(notices: Notice[]): { text: string; html: string } {
       ${notice.url ? `<br><a href="${escape(notice.url)}">Ver oferta</a>` : ''}
     </td></tr>`).join('')
   const html = `<div style="font-family:system-ui,sans-serif;max-width:560px">
-    <h2 style="margin:0 0 8px">Novedades de tu wishlist</h2>
+    <h2 style="margin:0 0 8px">Novedades de tu Wishlist-D</h2>
     <table style="width:100%;border-collapse:collapse">${rows}</table>
-    <p style="margin-top:16px"><a href="${escape(appUrl)}">Abrir la wishlist</a></p></div>`
-  return { text: `${text}\n\nAbrir la wishlist: ${appUrl}`, html }
+    <p style="margin-top:16px"><a href="${escape(appUrl)}">Abrir Wishlist-D</a></p></div>`
+  return { text: `${text}\n\nAbrir Wishlist-D: ${appUrl}`, html }
 }
 
 export async function sendDigest(db: Db): Promise<number> {
@@ -39,8 +39,8 @@ export async function sendDigest(db: Db): Promise<number> {
     auth: { user: smtp.user, pass: smtp.pass },
   })
   const { text, html } = render(notices)
-  const subject = notices.length === 1 ? notices[0].title : `${notices.length} novedades en tu wishlist`
-  await transport.sendMail({ from: `Wishlist <${smtp.user}>`, to: smtp.to, subject, text, html })
+  const subject = notices.length === 1 ? notices[0].title : `${notices.length} novedades en tu Wishlist-D`
+  await transport.sendMail({ from: `Wishlist-D <${smtp.user}>`, to: smtp.to, subject, text, html })
   await markEmailed(db, notices.map((notice) => notice.id))
   return notices.length
 }

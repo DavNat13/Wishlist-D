@@ -65,7 +65,7 @@ export function matchStep(secretBase32: string, code: string, now = Date.now()):
   return null
 }
 
-export function otpauthUrl(secretBase32: string, label = 'Wishlist'): string {
-  const params = new URLSearchParams({ secret: secretBase32, issuer: 'Wishlist', algorithm: 'SHA1', digits: String(DIGITS), period: String(STEP) })
+export function otpauthUrl(secretBase32: string, label = 'Wishlist-D'): string {
+  const params = new URLSearchParams({ secret: secretBase32, issuer: 'Wishlist-D', algorithm: 'SHA1', digits: String(DIGITS), period: String(STEP) })
   return `otpauth://totp/${encodeURIComponent(label)}?${params}`
 }

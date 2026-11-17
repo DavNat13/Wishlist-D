@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'Wishlist de David',
-        short_name: 'Wishlist',
+        name: 'Wishlist-D',
+        short_name: 'Wishlist-D',
         description: 'Las cosas que quiero comprar, ordenadas.',
         theme_color: '#F5F7FB',
         background_color: '#F5F7FB',

@@ -128,3 +128,23 @@
   font-size: 11px;
   color: var(--muted);
 }
+
+@media (max-width: 640px) {
+  .bell__panel {
+    position: fixed;
+    top: var(--panel-top, 120px);
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: calc(100dvh - var(--panel-top, 120px) - 16px);
+    overscroll-behavior: contain;
+  }
+
+  .bell__item {
+    padding: 10px 8px;
+  }
+
+  .bell__text {
+    overflow-wrap: anywhere;
+  }
+}

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { getNotices, readNotices } from '../../lib/api'
 import type { NoticeList } from '../../lib/api'
+import { usePanelTop } from '../../hooks/usePanelTop'
 import { NotificationPanel } from './NotificationPanel'
 import './Notifications.css'
 
@@ -12,6 +13,7 @@ export function NotificationBell({ onOpenItem }: { onOpenItem: (id: string) => v
   const [data, setData] = useState<NoticeList>({ notices: [], unread: 0 })
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const panelTop = usePanelTop(box, open)
 
   const load = useCallback(() => {
     getNotices().then(setData).catch(() => undefined)
@@ -57,7 +59,7 @@ export function NotificationBell({ onOpenItem }: { onOpenItem: (id: string) => v
 
   const label = data.unread ? `Avisos: ${data.unread} sin leer` : 'Avisos'
   return (
-    <div className="bell" ref={box}>
+    <div className="bell" ref={box} style={panelTop}>
       <button
         className="icon-btn bell__btn"
         onClick={() => {

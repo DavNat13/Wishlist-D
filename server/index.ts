@@ -30,7 +30,7 @@ await bootstrap(await getDb())
 
 createApp().listen(port, '0.0.0.0', () => {
   const local = `http://localhost:${port}`
-  console.log(`Wishlist de David: ${local}`)
+  console.log(`Wishlist-D: ${local}`)
   console.log(databaseUrl ? 'Base de datos: PostgreSQL remoto' : 'Base de datos: local (data/pglite)')
   const lan = production ? null : lanAddress()
   if (lan) {

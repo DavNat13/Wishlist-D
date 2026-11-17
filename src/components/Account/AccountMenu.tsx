@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LogOut, MonitorSmartphone, ShieldCheck, ShieldOff } from 'lucide-react'
 import { getSessions, logout, revokeAllSessions } from '../../lib/api'
 import type { SessionView } from '../../lib/api'
+import { usePanelTop } from '../../hooks/usePanelTop'
 import { useWishlist } from '../../hooks/useWishlist'
 import './AccountMenu.css'
 
@@ -16,6 +17,7 @@ export function AccountMenu() {
   const [sessions, setSessions] = useState<SessionView[]>([])
   const [busy, setBusy] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const panelTop = usePanelTop(box, open)
 
   useEffect(() => {
     if (!open) return
@@ -47,7 +49,7 @@ export function AccountMenu() {
   }
 
   return (
-    <div className="account" ref={box}>
+    <div className="account" ref={box} style={panelTop}>
       <button className="icon-btn" onClick={() => setOpen(!open)} aria-label="Seguridad y sesiones" aria-expanded={open} title="Seguridad y sesiones">
         <ShieldCheck size={18} />
       </button>

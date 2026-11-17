@@ -17,10 +17,10 @@ const transport = nodemailer.createTransport({
 try {
   await transport.verify()
   await transport.sendMail({
-    from: `Wishlist <${smtp.user}>`,
+    from: `Wishlist-D <${smtp.user}>`,
     to: smtp.to,
-    subject: 'Prueba de correo de tu wishlist',
-    text: `Si lees esto, los avisos por correo funcionan.\n\nAbrir la wishlist: ${appUrl}`,
+    subject: 'Prueba de correo de Wishlist-D',
+    text: `Si lees esto, los avisos por correo funcionan.\n\nAbrir Wishlist-D: ${appUrl}`,
   })
   console.log(`Correo de prueba enviado a ${smtp.to.replace(/^(.{2}).*(@.*)$/, '$1***$2')}. Revisa tu bandeja (y la carpeta de spam).`)
 } catch (error) {

@@ -10,7 +10,7 @@
   background: #ffffff;
 }
 
-[data-theme='dark'] .detail__media {
+.detail__media:has(.detail__fallback) {
   background: linear-gradient(135deg, var(--surface-2), var(--bg-soft));
 }
 

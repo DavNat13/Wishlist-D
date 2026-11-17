@@ -1,0 +1,106 @@
+// src/components/WishlistView/WishlistView.tsx
+import { useMemo } from 'react'
+import type { RefObject } from 'react'
+import { BudgetBar } from '../BudgetBar/BudgetBar'
+import { EmptyState } from '../EmptyState/EmptyState'
+import { FilterBar } from '../FilterBar/FilterBar'
+import { Header } from '../Header/Header'
+import { ItemGrid } from '../ItemGrid/ItemGrid'
+import { Tabs } from '../Tabs/Tabs'
+import { filterItems, totals } from '../../lib/selectors'
+import type { Filters } from '../../lib/selectors'
+import type { Item, Settings, State } from '../../types'
+
+interface Props {
+  data: State
+  sums: ReturnType<typeof totals>
+  filters: Filters
+  searchRef: RefObject<HTMLInputElement | null>
+  onFilters: (patch: Partial<Filters>) => void
+  onSettings: (patch: Partial<Settings>) => void
+  onAdd: () => void
+  onOpen: (item: Item) => void
+  onEdit: (item: Item) => void
+  onDelete: (item: Item) => void
+  onToggleFavorite: (item: Item) => void
+  onToggleBought: (item: Item) => void
+  onManage: () => void
+}
+
+export function WishlistView({
+  data,
+  sums,
+  filters,
+  searchRef,
+  onFilters,
+  onSettings,
+  onAdd,
+  onOpen,
+  onEdit,
+  onDelete,
+  onToggleFavorite,
+  onToggleBought,
+  onManage,
+}: Props) {
+  const filtered = useMemo(() => filterItems(data.items, filters), [data.items, filters])
+  const categories = data.settings.categories
+  const isFiltered = Boolean(
+    filters.search || filters.categoryId !== 'all' || filters.type !== 'all' || filters.favoritesOnly,
+  )
+
+  function changeTheme() {
+    const theme = data.settings.theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('wl-theme', theme)
+    onSettings({ theme })
+  }
+
+  return (
+    <>
+      <Header
+        search={filters.search}
+        onSearch={(value) => onFilters({ search: value })}
+        theme={data.settings.theme}
+        onTheme={changeTheme}
+        onAdd={onAdd}
+        searchRef={searchRef}
+        count={sums.pendingCount}
+      />
+      <main className="shell page stack">
+        <div className="row between wrap">
+          <Tabs
+            tab={filters.tab}
+            pending={sums.pendingCount}
+            bought={sums.boughtCount}
+            onChange={(tab) => onFilters({ tab })}
+          />
+          <BudgetBar
+            pending={sums.pendingTotal}
+            limit={data.settings.monthlyBudget}
+            spentThisMonth={sums.spentThisMonth}
+            onLimit={(value) => onSettings({ monthlyBudget: value })}
+          />
+        </div>
+        <FilterBar
+          categories={categories}
+          filters={filters}
+          onChange={onFilters}
+          onManage={onManage}
+        />
+        {filtered.length === 0 ? (
+          <EmptyState tab={filters.tab} filtered={isFiltered} onAdd={onAdd} />
+        ) : (
+          <ItemGrid
+            items={filtered}
+            categories={categories}
+            onOpen={onOpen}
+            onToggleFavorite={onToggleFavorite}
+            onToggleBought={onToggleBought}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        )}
+      </main>
+    </>
+  )
+}

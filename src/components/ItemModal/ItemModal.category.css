@@ -1,0 +1,144 @@
+/* src/components/ItemModal/ItemModal.category.css */
+.catpick {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.catpick .select {
+  flex: 1;
+}
+
+.catpick__add {
+  white-space: nowrap;
+}
+
+.catpick__hint {
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+.catnew {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.catnew__colors {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.catnew__dot {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.catnew__dot:hover {
+  transform: scale(1.08);
+}
+
+.catnew__dot.is-on {
+  border-color: var(--text);
+}
+
+.catnew__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.catnew__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spec__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec--row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 130px 1fr 32px;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.spec__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+}
+
+.spec__remove:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.specs__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.specs__size {
+  width: 240px;
+}
+
+@media (max-width: 640px) {
+  .specs {
+    grid-template-columns: 1fr;
+  }
+
+  .specs__foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .specs__size {
+    width: 100%;
+  }
+
+  .spec--row {
+    grid-template-columns: 1fr 32px;
+  }
+
+  .spec--row .spec__key {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+data/wishlist.json
+data/uploads/*
+!data/uploads/.gitkeep
+cookies.txt
+*.tmp
+data/backups
+data/*.corrupt-*.json

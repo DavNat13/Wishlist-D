@@ -1,0 +1,36 @@
+/* src/styles/app.css */
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+  display: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(91, 141, 239, 0.4);
+}
+
+.fab:hover {
+  background: var(--accent-hover);
+}
+
+@media (max-width: 640px) {
+  .fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

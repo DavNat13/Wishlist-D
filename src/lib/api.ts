@@ -1,0 +1,57 @@
+// src/lib/api.ts
+import type { Item, PreviewResult, Settings, State } from '../types'
+
+export class AuthError extends Error {
+  constructor() {
+    super('unauthorized')
+  }
+}
+
+export interface NewCategory {
+  name: string
+  color: string
+}
+
+export type ItemPayload = Partial<Item> & { newCategory?: NewCategory }
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  })
+  if (response.status === 401) throw new AuthError()
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as { error?: string }
+    throw new Error(data.error ?? `http_${response.status}`)
+  }
+  return response.json() as Promise<T>
+}
+
+export const getState = () => request<State>('/api/state')
+
+export const login = (pin: string) =>
+  request<{ ok: boolean }>('/api/auth', { method: 'POST', body: JSON.stringify({ pin }) })
+
+export const createItem = (item: ItemPayload) =>
+  request<State>('/api/items', { method: 'POST', body: JSON.stringify(item) })
+
+export const updateItem = (id: string, patch: ItemPayload) =>
+  request<State>(`/api/items/${id}`, { method: 'PUT', body: JSON.stringify(patch) })
+
+export const deleteItem = (id: string) =>
+  request<State>(`/api/items/${id}`, { method: 'DELETE' })
+
+export const saveSettings = (patch: Partial<Settings>) =>
+  request<State>('/api/settings', { method: 'PUT', body: JSON.stringify(patch) })
+
+export const preview = (url: string) =>
+  request<PreviewResult>('/api/preview', { method: 'POST', body: JSON.stringify({ url }) })
+
+export async function uploadImage(file: File): Promise<string> {
+  const form = new FormData()
+  form.append('image', file)
+  const response = await fetch('/api/upload', { method: 'POST', body: form })
+  if (!response.ok) throw new Error('upload_failed')
+  const data = (await response.json()) as { path: string }
+  return data.path
+}

@@ -1,0 +1,37 @@
+// src/lib/specs.ts
+import { schemaFor } from '../../shared/productTypes'
+import type { ProductType, Spec } from '../types'
+
+export function specValue(specs: Spec[], label: string): string {
+  return specs.find((spec) => spec.label === label)?.value ?? ''
+}
+
+export function withSpec(specs: Spec[], label: string, value: string): Spec[] {
+  const next = specs.filter((spec) => spec.label !== label)
+  if (value.trim()) next.push({ label, value: value.trim() })
+  return next
+}
+
+export function fieldsFor(type: ProductType, specs: Spec[]): string[] {
+  const base = schemaFor(type)
+  const extra = specs.map((spec) => spec.label).filter((label) => !base.includes(label))
+  return [...base, ...extra]
+}
+
+export function mergeSpecs(existing: Spec[], incoming: Spec[]): Spec[] {
+  const map = new Map(existing.map((spec) => [spec.label, spec.value]))
+  for (const spec of incoming) {
+    if (spec.label && spec.value) map.set(spec.label, spec.value)
+  }
+  return Array.from(map, ([label, value]) => ({ label, value }))
+}
+
+export function summarySpecs(specs: Spec[], limit = 3): Spec[] {
+  return specs.filter((spec) => spec.value.trim()).slice(0, limit)
+}
+
+export function cleanSpecs(specs: Spec[]): Spec[] {
+  return specs
+    .map((spec) => ({ label: spec.label.trim(), value: spec.value.trim() }))
+    .filter((spec) => spec.label && spec.value)
+}

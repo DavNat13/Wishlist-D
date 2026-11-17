@@ -1,0 +1,85 @@
+// src/components/ItemModal/draft.ts
+import type { Item, ProductType, SizeSystem, Spec } from '../../types'
+import { cleanSpecs } from '../../lib/specs'
+
+export const NEW_CATEGORY = '__nueva__'
+
+export interface Draft {
+  id?: string
+  name: string
+  price: number
+  quantity: number
+  url: string
+  image: string
+  store: string
+  categoryId: string
+  favorite: boolean
+  bought: boolean
+  targetDate: string
+  notes: string
+  sizeSystem: SizeSystem
+  size: string
+  productType: ProductType
+  specs: Spec[]
+}
+
+export function emptyDraft(categoryId: string): Draft {
+  return {
+    name: '',
+    price: 0,
+    quantity: 1,
+    url: '',
+    image: '',
+    store: '',
+    categoryId,
+    favorite: false,
+    bought: false,
+    targetDate: '',
+    notes: '',
+    sizeSystem: 'none',
+    size: '',
+    productType: 'other',
+    specs: [],
+  }
+}
+
+export function draftFrom(item: Item): Draft {
+  return {
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    quantity: item.quantity,
+    url: item.url,
+    image: item.image,
+    store: item.store,
+    categoryId: item.categoryId,
+    favorite: item.favorite,
+    bought: item.bought,
+    targetDate: item.targetDate ?? '',
+    notes: item.notes,
+    sizeSystem: item.sizeSystem,
+    size: item.size,
+    productType: item.productType,
+    specs: item.specs,
+  }
+}
+
+export function draftPayload(draft: Draft) {
+  return {
+    name: draft.name.trim(),
+    price: Math.max(0, Math.round(draft.price)),
+    quantity: Math.max(1, Math.round(draft.quantity)),
+    url: draft.url.trim(),
+    image: draft.image.trim(),
+    store: draft.store.trim(),
+    categoryId: draft.categoryId,
+    favorite: draft.favorite,
+    bought: draft.bought,
+    targetDate: draft.targetDate || null,
+    notes: draft.notes.trim(),
+    sizeSystem: draft.sizeSystem,
+    size: draft.size,
+    productType: draft.productType,
+    specs: cleanSpecs(draft.specs),
+  }
+}

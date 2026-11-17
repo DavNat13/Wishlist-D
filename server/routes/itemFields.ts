@@ -1,0 +1,55 @@
+// server/routes/itemFields.ts
+import { PRODUCT_TYPES } from '../../shared/productTypes.js'
+import type { Item, ProductType, Spec, SizeSystem } from '../types.js'
+
+const SYSTEMS: SizeSystem[] = ['top', 'pants', 'shoe', 'accessory', 'none']
+
+export function text(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback
+}
+
+export function num(value: unknown, fallback = 0): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : fallback
+}
+
+export function cleanSpecs(value: unknown): Spec[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const specs: Spec[] = []
+  for (const raw of value.slice(0, 30)) {
+    const item = (raw ?? {}) as Partial<Spec>
+    const label = text(item.label).trim().slice(0, 40)
+    const entry = text(item.value).trim().slice(0, 120)
+    const key = label.toLowerCase()
+    if (!label || !entry || seen.has(key)) continue
+    seen.add(key)
+    specs.push({ label, value: entry })
+  }
+  return specs
+}
+
+export function buildItem(input: Record<string, unknown>): Omit<Item, 'id' | 'createdAt' | 'updatedAt'> {
+  const system = SYSTEMS.includes(input.sizeSystem as SizeSystem) ? (input.sizeSystem as SizeSystem) : 'none'
+  const productType = PRODUCT_TYPES.includes(input.productType as ProductType)
+    ? (input.productType as ProductType)
+    : 'other'
+  return {
+    name: text(input.name).trim().slice(0, 120),
+    price: num(input.price),
+    quantity: Math.max(1, num(input.quantity, 1)),
+    url: text(input.url).slice(0, 600),
+    image: text(input.image).slice(0, 600),
+    store: text(input.store).slice(0, 80),
+    categoryId: text(input.categoryId, 'otros'),
+    favorite: Boolean(input.favorite),
+    bought: Boolean(input.bought),
+    boughtAt: typeof input.boughtAt === 'string' ? input.boughtAt : null,
+    targetDate: typeof input.targetDate === 'string' && input.targetDate ? input.targetDate : null,
+    notes: text(input.notes).slice(0, 800),
+    sizeSystem: system,
+    size: text(input.size).slice(0, 20),
+    productType,
+    specs: cleanSpecs(input.specs),
+  }
+}

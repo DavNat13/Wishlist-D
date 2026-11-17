@@ -59,7 +59,8 @@ export async function openDb(url = databaseUrl): Promise<Db> {
   let db: Db
   if (url && /^postgres(ql)?:\/\//.test(url)) {
     const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url)
-    db = fromPool(new pg.Pool({ connectionString: url, max: 5, ssl: local ? undefined : { rejectUnauthorized: true } }))
+    const connectionString = local ? url : url.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full')
+    db = fromPool(new pg.Pool({ connectionString, max: 5, ssl: local ? undefined : { rejectUnauthorized: true } }))
   } else {
     db = fromPglite(new PGlite(url === 'memory://' ? undefined : localDbDir))
   }

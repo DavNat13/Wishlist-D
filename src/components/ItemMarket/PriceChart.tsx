@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { money } from '../../lib/format'
 import type { PricePoint } from '../../types'
+import './PriceChart.css'
 
 const W = 480
 const H = 130
-const PAD = { top: 12, right: 10, bottom: 20, left: 10 }
+const PAD = { top: 12, right: 10, bottom: 8, left: 10 }
 
 function shortDate(iso: string): string {
   return new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short' }).format(new Date(iso))
@@ -68,9 +69,11 @@ export function PriceChart({ points, current }: { points: PricePoint[]; current:
           <circle key={point.at} className="chart__dot" cx={x(point.t)} cy={y(point.price)} r={index === hover ? 5 : 3.5} />
         ))}
         {active ? <line className="chart__cross" x1={x(active.t)} x2={x(active.t)} y1={PAD.top} y2={H - PAD.bottom} /> : null}
-        <text className="chart__axis" x={PAD.left} y={H - 4}>{shortDate(series[0].at)}</text>
-        <text className="chart__axis" x={W - PAD.right} y={H - 4} textAnchor="end">Hoy</text>
       </svg>
+      <div className="chart__axis">
+        <span>{shortDate(series[0].at)}</span>
+        <span>Hoy</span>
+      </div>
       <figcaption className="chart__caption">
         {active ? (
           <><b className="mono">{money(active.price)}</b> desde el {shortDate(active.at)}</>

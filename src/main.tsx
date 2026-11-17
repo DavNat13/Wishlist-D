@@ -9,6 +9,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
 import './styles/ui.css'
+import './styles/motion.css'
 import './styles/app.css'
 
 const saved = localStorage.getItem('wl-theme')

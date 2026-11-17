@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { Category } from '../../types'
+import { useScrollLock } from '../../hooks/useScrollLock'
 import { CategoryRow } from './CategoryRow'
 import './CategoryManager.css'
 
@@ -18,6 +19,7 @@ export function CategoryManager({ categories, usage, onClose, onSave }: Props) {
   const [draft, setDraft] = useState<Category[]>(() => [...categories].sort((a, b) => a.order - b.order))
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  useScrollLock()
 
   function patch(id: string, change: Partial<Category>) {
     setDraft((current) => current.map((category) => (
@@ -74,7 +76,7 @@ export function CategoryManager({ categories, usage, onClose, onSave }: Props) {
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Categorías">
-      <button className="modal__backdrop" onClick={onClose} aria-label="Cerrar" />
+      <div className="modal__backdrop" aria-hidden="true" />
       <div className="modal__panel">
         <header className="modal__head">
           <h2 className="modal__title">Categorías</h2>

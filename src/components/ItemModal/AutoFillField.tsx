@@ -55,9 +55,9 @@ export function AutoFillField({ url, onUrl, onResult, onError }: Props) {
           placeholder="Pega el link y se rellena solo"
           inputMode="url"
         />
-        <button className="btn btn--sm" type="button" onClick={() => void fill()} disabled={busy || !url}>
+        <button className="btn btn--sm autofill__btn" type="button" onClick={() => void fill()} disabled={busy || !url} aria-label="Volver a leer el link">
           {busy ? <LoaderCircle size={15} className="spin" /> : <Sparkles size={15} />}
-          {busy ? 'Leyendo…' : 'Volver a leer'}
+          <span className="autofill__text">{busy ? 'Leyendo…' : 'Volver a leer'}</span>
         </button>
       </div>
       <span className="field__hint">

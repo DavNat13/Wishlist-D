@@ -117,7 +117,7 @@
     width: 100%;
   }
 
-  .header__add {
-    padding-inline: var(--space-3);
+  .header__tools .header__add {
+    display: none;
   }
 }

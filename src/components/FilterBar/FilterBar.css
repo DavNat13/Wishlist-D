@@ -5,12 +5,15 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chip {
@@ -102,11 +105,14 @@
 
   .filters__right > .chip {
     justify-content: center;
+    height: 40px;
   }
 
   .filters__select {
     width: 100%;
     min-width: 0;
+    height: 40px;
+    font-size: 16px;
   }
 
   .filters__select:first-of-type {

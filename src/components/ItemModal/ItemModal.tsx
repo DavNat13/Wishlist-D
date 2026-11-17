@@ -1,9 +1,10 @@
 // src/components/ItemModal/ItemModal.tsx
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { X } from 'lucide-react'
 import type { NewCategory } from '../../lib/api'
 import type { Category } from '../../types'
+import { useScrollLock } from '../../hooks/useScrollLock'
 import { AutoFillField } from './AutoFillField'
 import { DetailsFields } from './DetailsFields'
 import type { Draft } from './draft'
@@ -11,6 +12,7 @@ import { ImageField } from './ImageField'
 import './ItemModal.css'
 import './ItemModal.form.css'
 import './ItemModal.category.css'
+import './ItemModal.mobile.css'
 import { SpecFields } from './SpecFields'
 import { useItemDraft } from './useItemDraft'
 
@@ -26,13 +28,7 @@ export function ItemModal({ initial, categories, onClose, onSave }: Props) {
   const [busy, setBusy] = useState(false)
   const { draft } = state
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useScrollLock()
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -52,7 +48,7 @@ export function ItemModal({ initial, categories, onClose, onSave }: Props) {
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Artículo">
-      <button className="modal__backdrop" onClick={onClose} aria-label="Cerrar" />
+      <div className="modal__backdrop" aria-hidden="true" />
       <form className="modal__panel" onSubmit={submit}>
         <header className="modal__head">
           <h2 className="modal__title">{draft.id ? 'Editar artículo' : 'Nuevo artículo'}</h2>

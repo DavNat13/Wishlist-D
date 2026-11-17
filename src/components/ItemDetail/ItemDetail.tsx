@@ -1,9 +1,9 @@
 // src/components/ItemDetail/ItemDetail.tsx
-import { useEffect } from 'react'
 import { CalendarDays, Check, RotateCcw, Store, Tag, X } from 'lucide-react'
 import { typeLabel } from '../../../shared/productTypes'
 import { dateLabel, daysUntil, money } from '../../lib/format'
 import type { Category, Item, State } from '../../types'
+import { useScrollLock } from '../../hooks/useScrollLock'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ItemMarket } from '../ItemMarket/ItemMarket'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
@@ -36,17 +36,11 @@ export function ItemDetail({
   const days = daysUntil(item.targetDate)
   const color = category?.color ?? 'var(--accent)'
 
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useScrollLock()
 
   return (
     <div className="detail" role="dialog" aria-modal="true" aria-label={item.name}>
-      <button className="detail__backdrop" onClick={onClose} aria-label="Cerrar" />
+      <div className="detail__backdrop" aria-hidden="true" />
       <div className="detail__panel">
         <button className="detail__close" onClick={onClose} aria-label="Cerrar">
           <X size={17} />

@@ -6,6 +6,7 @@ import { EmptyState } from '../EmptyState/EmptyState'
 import { FilterBar } from '../FilterBar/FilterBar'
 import { Header } from '../Header/Header'
 import { ItemGrid } from '../ItemGrid/ItemGrid'
+import { RefreshAll } from '../RefreshAll/RefreshAll'
 import { Tabs } from '../Tabs/Tabs'
 import { filterItems, totals } from '../../lib/selectors'
 import type { Filters } from '../../lib/selectors'
@@ -71,12 +72,15 @@ export function WishlistView({
       />
       <main className="shell page stack">
         <div className="row between wrap">
-          <Tabs
-            tab={filters.tab}
-            pending={sums.pendingCount}
-            bought={sums.boughtCount}
-            onChange={(tab) => onFilters({ tab })}
-          />
+          <div className="view-top">
+            <Tabs
+              tab={filters.tab}
+              pending={sums.pendingCount}
+              bought={sums.boughtCount}
+              onChange={(tab) => onFilters({ tab })}
+            />
+            <RefreshAll />
+          </div>
           <BudgetBar
             pending={sums.pendingTotal}
             limit={data.settings.monthlyBudget}

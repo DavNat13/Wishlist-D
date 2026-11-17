@@ -4,6 +4,7 @@ import { getDb } from '../db/client.js'
 import { getItem, isUuid } from '../db/items.js'
 import { loadState } from '../db/state.js'
 import { offersOf } from '../db/tracking.js'
+import { refreshStatus, startRefreshAll } from '../market/refreshAll.js'
 import { runTracker } from '../market/tracker.js'
 import { listNotices, markRead } from '../notify/notices.js'
 
@@ -59,4 +60,13 @@ marketRouter.post('/notifications/read', async (req, res) => {
   const db = await getDb()
   await markRead(db, ids)
   res.json(await listNotices(db))
+})
+
+marketRouter.get('/refresh-all', (_req, res) => {
+  res.json(refreshStatus())
+})
+
+marketRouter.post('/refresh-all', async (_req, res) => {
+  const started = startRefreshAll(await getDb())
+  res.status(started ? 202 : 409).json(refreshStatus())
 })

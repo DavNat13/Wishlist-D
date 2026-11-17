@@ -64,6 +64,23 @@ export const getNotices = () => request<NoticeList>('/api/notifications')
 export const readNotices = (ids: number[] | 'all') =>
   request<NoticeList>('/api/notifications/read', { method: 'POST', body: JSON.stringify({ ids }) })
 
+export interface RefreshStatus {
+  running: boolean
+  done: number
+  total: number
+  finishedAt: string | null
+  summary: { checked: number; changed: number; failed: number; notices: number } | null
+  error: string
+}
+
+export const getRefreshAll = () => request<RefreshStatus>('/api/refresh-all')
+
+export async function startRefreshAll(): Promise<RefreshStatus> {
+  const response = await fetch('/api/refresh-all', { method: 'POST' })
+  if (response.status === 401) throw new AuthError()
+  return (await response.json()) as RefreshStatus
+}
+
 export async function uploadImage(file: File): Promise<string> {
   const form = new FormData()
   form.append('image', file)

@@ -78,9 +78,16 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
   }
 }
 
-export async function runTracker(db: Db, onlyId?: string, log: (line: string) => void = () => undefined): Promise<RunSummary> {
+export async function runTracker(
+  db: Db,
+  onlyId?: string,
+  log: (line: string) => void = () => undefined,
+  progress: (done: number, total: number) => void = () => undefined,
+): Promise<RunSummary> {
   const summary: RunSummary = { checked: 0, changed: 0, failed: 0, notices: 0 }
-  for (const item of await trackedItems(db, onlyId)) {
+  const items = await trackedItems(db, onlyId)
+  progress(0, items.length)
+  for (const item of items) {
     summary.checked += 1
     try {
       await checkItem(db, item, summary)
@@ -91,6 +98,7 @@ export async function runTracker(db: Db, onlyId?: string, log: (line: string) =>
       await saveError(db, item.id, message)
       log(`error ${item.name.slice(0, 60)}: ${message}`)
     }
+    progress(summary.checked, items.length)
   }
   return summary
 }

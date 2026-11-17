@@ -24,9 +24,11 @@ export function NotificationBell({ onOpenItem }: { onOpenItem: (id: string) => v
       if (document.visibilityState === 'visible') load()
     }
     document.addEventListener('visibilitychange', onFocus)
+    window.addEventListener('wl:notices', load)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onFocus)
+      window.removeEventListener('wl:notices', load)
     }
   }, [load])
 

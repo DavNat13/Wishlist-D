@@ -3,7 +3,7 @@ services:
     name: wishlist
     runtime: node
     plan: free
-    region: oregon
+    region: virginia
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health

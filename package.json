@@ -12,7 +12,8 @@
     "lines": "node scripts/check-lines.mjs",
     "icons": "node scripts/make-icons.mjs",
     "imagenes": "tsx server/tools/cleanImages.ts",
-    "bot": "tsx server/tools/bot.ts"
+    "bot": "tsx server/tools/bot.ts",
+    "db:copiar": "tsx server/tools/copyDb.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",

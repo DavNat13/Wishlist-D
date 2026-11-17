@@ -10,7 +10,8 @@
     "test": "node scripts/check-lines.mjs && vitest run",
     "lint": "node scripts/check-lines.mjs && tsc --noEmit",
     "lines": "node scripts/check-lines.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "imagenes": "node scripts/clean-uploads.mjs"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

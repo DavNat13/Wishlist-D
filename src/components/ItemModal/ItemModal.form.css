@@ -33,6 +33,20 @@
   color: var(--muted);
 }
 
+.drop__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.drop__row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.drop__row .btn {
+  flex-shrink: 0;
+}
+
 .check {
   display: inline-flex;
   align-items: center;

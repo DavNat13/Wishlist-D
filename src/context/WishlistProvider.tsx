@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import * as api from '../lib/api'
 import type { ItemPayload } from '../lib/api'
 import type { Filters } from '../lib/selectors'
-import type { Settings } from '../types'
+import type { Settings, State } from '../types'
 import type { AppState } from './reducer'
 import { initialState, reducer } from './reducer'
 
@@ -36,12 +36,21 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     void load()
   }, [])
 
+  async function apply(call: Promise<State>) {
+    try {
+      dispatch({ type: 'setData', data: await call })
+    } catch (error) {
+      if (error instanceof api.AuthError) dispatch({ type: 'authRequired' })
+      throw error
+    }
+  }
+
   const value = useMemo<WishlistApi>(() => ({
     state,
-    create: async (item) => dispatch({ type: 'setData', data: await api.createItem(item) }),
-    update: async (id, patch) => dispatch({ type: 'setData', data: await api.updateItem(id, patch) }),
-    remove: async (id) => dispatch({ type: 'setData', data: await api.deleteItem(id) }),
-    saveSettings: async (patch) => dispatch({ type: 'setData', data: await api.saveSettings(patch) }),
+    create: (item) => apply(api.createItem(item)),
+    update: (id, patch) => apply(api.updateItem(id, patch)),
+    remove: (id) => apply(api.deleteItem(id)),
+    saveSettings: (patch) => apply(api.saveSettings(patch)),
     setFilters: (patch) => dispatch({ type: 'filters', patch }),
     reload: load,
   }), [state])

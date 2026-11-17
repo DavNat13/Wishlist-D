@@ -22,6 +22,7 @@ Cada hora se guarda un respaldo automático en `data/backups/` (se conservan los
 | `npm test` | Valida líneas y corre los tests |
 | `npm run lines` | Solo la guardia de 150 líneas |
 | `npm run icons` | Regenera los iconos PNG de la PWA |
+| `npm run imagenes` | Lista las imágenes subidas que ya no usa ningún artículo (`-- --borrar` para borrarlas) |
 
 ## Estructura
 

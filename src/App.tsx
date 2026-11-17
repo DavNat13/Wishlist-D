@@ -80,7 +80,9 @@ export default function App() {
         filters={state.filters}
         searchRef={searchRef}
         onFilters={setFilters}
-        onSettings={(patch) => void saveSettings(patch)}
+        onSettings={(patch) => {
+          saveSettings(patch).catch(() => toast.push('No se pudo guardar el ajuste', 'error'))
+        }}
         onAdd={openNew}
         onOpen={(item) => setDetailId(item.id)}
         onEdit={edit}
@@ -114,9 +116,13 @@ export default function App() {
           usage={usage}
           onClose={() => setManaging(false)}
           onSave={async (next) => {
-            await saveSettings({ categories: next })
-            setManaging(false)
-            toast.push('Categorías actualizadas')
+            try {
+              await saveSettings({ categories: next })
+              setManaging(false)
+              toast.push('Categorías actualizadas')
+            } catch {
+              toast.push('No se pudieron guardar las categorías', 'error')
+            }
           }}
         />
       ) : null}

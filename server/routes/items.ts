@@ -27,9 +27,13 @@ itemsRouter.post('/items', async (req, res) => {
 itemsRouter.put('/items/:id', async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>
   let missing = false
+  let notFound = false
   const state = await mutateState((current) => {
     const item = current.items.find((entry) => entry.id === req.params.id)
-    if (!item) return
+    if (!item) {
+      notFound = true
+      return
+    }
     const patch = buildItem({ ...item, ...body })
     if (!patch.name) {
       missing = true
@@ -43,6 +47,10 @@ itemsRouter.put('/items/:id', async (req, res) => {
       item.boughtAt = null
     }
   })
+  if (notFound) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
   if (missing) {
     res.status(400).json({ error: 'name_required' })
     return
@@ -51,8 +59,14 @@ itemsRouter.put('/items/:id', async (req, res) => {
 })
 
 itemsRouter.delete('/items/:id', async (req, res) => {
+  let found = false
   const state = await mutateState((current) => {
+    found = current.items.some((entry) => entry.id === req.params.id)
     current.items = current.items.filter((entry) => entry.id !== req.params.id)
   })
+  if (!found) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
   res.json(state)
 })

@@ -43,8 +43,12 @@ function sortItems(items: Item[], sort: SortKey): Item[] {
 export function totals(items: Item[]) {
   const pending = items.filter((item) => !item.bought)
   const bought = items.filter((item) => item.bought)
-  const month = new Date().toISOString().slice(0, 7)
-  const monthBought = bought.filter((item) => (item.boughtAt ?? '').startsWith(month))
+  const now = new Date()
+  const monthBought = bought.filter((item) => {
+    if (!item.boughtAt) return false
+    const date = new Date(item.boughtAt)
+    return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()
+  })
   return {
     pendingCount: pending.length,
     boughtCount: bought.length,

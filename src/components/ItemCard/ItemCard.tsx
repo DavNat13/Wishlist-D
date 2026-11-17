@@ -7,6 +7,7 @@ import { summarySpecs } from '../../lib/specs'
 import type { Category, Item } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
+import { CardDeal } from './CardDeal'
 import { ItemCardActions } from './ItemCardActions'
 import './ItemCard.css'
 import './ItemCard.media.css'
@@ -113,6 +114,7 @@ export function ItemCard({
             <span className={`card__date mono ${soon ? 'is-soon' : ''}`}>{dateLabel(item.targetDate)}</span>
           ) : null}
         </div>
+        <CardDeal item={item} />
       </div>
       <div className="card__actions">
         <span className="card__open">

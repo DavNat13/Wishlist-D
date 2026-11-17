@@ -17,7 +17,7 @@ import { totals } from './lib/selectors'
 import type { Item } from './types'
 
 export default function App() {
-  const { state, saveSettings, setFilters, reload } = useWishlist()
+  const { state, saveSettings, setFilters, reload, replace } = useWishlist()
   const toast = useToast()
   const actions = useItemActions()
   const [modal, setModal] = useState<Draft | null>(null)
@@ -90,6 +90,7 @@ export default function App() {
         onToggleFavorite={actions.toggleFavorite}
         onToggleBought={actions.toggleBought}
         onManage={() => setManaging(true)}
+        onOpenItem={setDetailId}
       />
       {detail ? (
         <ItemDetail
@@ -100,6 +101,7 @@ export default function App() {
           onToggleFavorite={actions.toggleFavorite}
           onToggleBought={actions.toggleBought}
           onDelete={erase}
+          onState={replace}
         />
       ) : null}
       {modal ? (

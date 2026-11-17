@@ -25,6 +25,7 @@ interface Props {
   onToggleFavorite: (item: Item) => void
   onToggleBought: (item: Item) => void
   onManage: () => void
+  onOpenItem: (id: string) => void
 }
 
 export function WishlistView({
@@ -41,6 +42,7 @@ export function WishlistView({
   onToggleFavorite,
   onToggleBought,
   onManage,
+  onOpenItem,
 }: Props) {
   const filtered = useMemo(() => filterItems(data.items, filters), [data.items, filters])
   const categories = data.settings.categories
@@ -65,6 +67,7 @@ export function WishlistView({
         onAdd={onAdd}
         searchRef={searchRef}
         count={sums.pendingCount}
+        onOpenItem={onOpenItem}
       />
       <main className="shell page stack">
         <div className="row between wrap">

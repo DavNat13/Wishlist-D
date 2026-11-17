@@ -1,0 +1,35 @@
+/* src/components/ItemCard/CardDeal.css */
+.deal {
+  display: grid;
+  gap: 4px;
+  margin-top: var(--space-2);
+  font-size: 12px;
+}
+
+.deal__was {
+  color: var(--muted);
+}
+
+.deal__better {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-text);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deal__better:hover {
+  text-decoration: underline;
+}
+
+.deal__better b {
+  font-weight: 700;
+}

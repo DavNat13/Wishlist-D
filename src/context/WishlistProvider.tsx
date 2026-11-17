@@ -16,6 +16,7 @@ export interface WishlistApi {
   saveSettings: (patch: Partial<Settings>) => Promise<void>
   setFilters: (patch: Partial<Filters>) => void
   reload: () => Promise<void>
+  replace: (data: State) => void
 }
 
 export const WishlistContext = createContext<WishlistApi | null>(null)
@@ -53,6 +54,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     saveSettings: (patch) => apply(api.saveSettings(patch)),
     setFilters: (patch) => dispatch({ type: 'filters', patch }),
     reload: load,
+    replace: (data) => dispatch({ type: 'setData', data }),
   }), [state])
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>

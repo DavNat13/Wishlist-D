@@ -14,7 +14,15 @@ export async function loadCategories(db: Db): Promise<Category[]> {
 export async function loadState(db: Db): Promise<State> {
   const [settings] = await db.query<SettingsRow>('select * from settings where id = 1')
   const categories = await loadCategories(db)
-  const items = await db.query<ItemRow>('select * from items order by created_at desc')
+  const items = await db.query<ItemRow>(
+    `select i.*, b.store as best_store, b.price as best_price, b.url as best_url
+     from items i left join lateral (
+       select o.store, o.price, o.url from offers o
+       where o.item_id = i.id and o.available and split_part(o.url, '/', 3) <> split_part(i.url, '/', 3)
+       order by o.price asc limit 1
+     ) b on true
+     order by i.created_at desc`,
+  )
   return {
     version: STATE_VERSION,
     settings: {

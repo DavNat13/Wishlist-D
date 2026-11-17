@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import type { Item, PreviewResult, Settings, State } from '../types'
+import type { Item, Notice, OfferView, PreviewResult, PricePoint, Settings, State } from '../types'
 
 export class AuthError extends Error {
   constructor() {
@@ -46,6 +46,23 @@ export const saveSettings = (patch: Partial<Settings>) =>
 
 export const preview = (url: string) =>
   request<PreviewResult>('/api/preview', { method: 'POST', body: JSON.stringify({ url }) })
+
+export const getHistory = (id: string) => request<PricePoint[]>(`/api/items/${id}/history`)
+
+export const getOffers = (id: string) => request<OfferView[]>(`/api/items/${id}/offers`)
+
+export const refreshItem = (id: string) =>
+  request<{ summary: { changed: number; notices: number; failed: number }; state: State }>(`/api/items/${id}/refresh`, { method: 'POST' })
+
+export interface NoticeList {
+  notices: Notice[]
+  unread: number
+}
+
+export const getNotices = () => request<NoticeList>('/api/notifications')
+
+export const readNotices = (ids: number[] | 'all') =>
+  request<NoticeList>('/api/notifications/read', { method: 'POST', body: JSON.stringify({ ids }) })
 
 export async function uploadImage(file: File): Promise<string> {
   const form = new FormData()

@@ -21,6 +21,7 @@ export interface Draft {
   size: string
   productType: ProductType
   specs: Spec[]
+  marketRef: string
 }
 
 export function emptyDraft(categoryId: string): Draft {
@@ -40,6 +41,7 @@ export function emptyDraft(categoryId: string): Draft {
     size: '',
     productType: 'other',
     specs: [],
+    marketRef: '',
   }
 }
 
@@ -61,6 +63,7 @@ export function draftFrom(item: Item): Draft {
     size: item.size,
     productType: item.productType,
     specs: item.specs,
+    marketRef: item.marketRef ?? '',
   }
 }
 
@@ -81,5 +84,6 @@ export function draftPayload(draft: Draft) {
     size: draft.size,
     productType: draft.productType,
     specs: cleanSpecs(draft.specs),
+    marketRef: draft.marketRef,
   }
 }

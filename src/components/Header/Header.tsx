@@ -1,6 +1,7 @@
 // src/components/Header/Header.tsx
 import type { RefObject } from 'react'
 import { Moon, Plus, Search, ShoppingBag, Sun } from 'lucide-react'
+import { NotificationBell } from '../Notifications/NotificationBell'
 import './Header.css'
 
 interface Props {
@@ -11,9 +12,10 @@ interface Props {
   onAdd: () => void
   searchRef: RefObject<HTMLInputElement | null>
   count: number
+  onOpenItem: (id: string) => void
 }
 
-export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, count }: Props) {
+export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, count, onOpenItem }: Props) {
   return (
     <header className="header">
       <div className="shell header__inner">
@@ -40,6 +42,7 @@ export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, cou
               type="search"
             />
           </label>
+          <NotificationBell onOpenItem={onOpenItem} />
           <button className="icon-btn" onClick={onTheme} aria-label="Cambiar tema" title="Cambiar tema">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>

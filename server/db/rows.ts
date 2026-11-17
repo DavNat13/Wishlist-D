@@ -22,6 +22,12 @@ export interface ItemRow {
   tracking: boolean
   checked_at: Date | string | null
   check_error: string
+  normal_price?: number | null
+  available?: boolean | null
+  market_ref?: string
+  best_store?: string | null
+  best_price?: number | null
+  best_url?: string | null
   created_at: Date | string
   updated_at: Date | string
 }
@@ -67,6 +73,10 @@ export function toItem(row: ItemRow): Item {
     tracking: row.tracking,
     checkedAt: iso(row.checked_at),
     checkError: row.check_error,
+    normalPrice: row.normal_price === null || row.normal_price === undefined ? null : Number(row.normal_price),
+    available: row.available ?? null,
+    marketRef: row.market_ref ?? '',
+    bestOffer: row.best_store && row.best_price && row.best_url ? { store: row.best_store, price: Number(row.best_price), url: row.best_url } : null,
     createdAt: iso(row.created_at) ?? '',
     updatedAt: iso(row.updated_at) ?? '',
   }

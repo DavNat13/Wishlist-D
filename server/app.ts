@@ -9,6 +9,7 @@ import { distDir, trustProxy } from './config.js'
 import { authRouter } from './routes/auth.js'
 import { exportRouter } from './routes/export.js'
 import { itemsRouter } from './routes/items.js'
+import { marketRouter } from './routes/market.js'
 import { previewRouter } from './routes/preview.js'
 import { settingsRouter } from './routes/settings.js'
 import { stateRouter } from './routes/state.js'
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api', requireAuth)
   app.use('/api', stateRouter)
   app.use('/api', itemsRouter)
+  app.use('/api', marketRouter)
   app.use('/api', settingsRouter)
   app.use('/api', previewRouter)
   app.use('/api', exportRouter)

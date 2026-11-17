@@ -11,7 +11,8 @@
     "lint": "node scripts/check-lines.mjs && tsc --noEmit",
     "lines": "node scripts/check-lines.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "imagenes": "tsx server/tools/cleanImages.ts"
+    "imagenes": "tsx server/tools/cleanImages.ts",
+    "bot": "tsx server/tools/bot.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.14",

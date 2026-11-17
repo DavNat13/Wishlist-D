@@ -34,8 +34,27 @@ export interface Item {
   tracking: boolean
   checkedAt: string | null
   checkError: string
+  normalPrice?: number | null
+  available?: boolean | null
+  marketRef?: string
+  bestOffer?: BestOffer | null
   createdAt: string
   updatedAt: string
+}
+
+export interface BestOffer {
+  store: string
+  price: number
+  url: string
+}
+
+export interface OfferView extends BestOffer {
+  title: string
+  normalPrice: number | null
+  image: string
+  source: string
+  score: number
+  seenAt: string
 }
 
 export interface PricePoint {
@@ -80,4 +99,8 @@ export interface PreviewResult {
   specs: Spec[]
   source: string
   partial: boolean
+  normalPrice?: number | null
+  available?: boolean | null
+  brand?: string
+  marketRef?: string
 }

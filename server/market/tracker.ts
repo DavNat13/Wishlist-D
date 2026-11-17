@@ -1,0 +1,96 @@
+// server/market/tracker.ts
+import type { Db } from '../db/client.js'
+import { recordPrice } from '../db/items.js'
+import { replaceOffers, saveError, saveReading, trackedItems } from '../db/tracking.js'
+import type { TrackedRow } from '../db/tracking.js'
+import { money } from '../notify/format.js'
+import { addNotice } from '../notify/notices.js'
+import type { ProductType, Spec } from '../types.js'
+import { compare, hostOf } from './compare.js'
+import { readProduct } from './reader.js'
+import type { Offer } from './types.js'
+
+const BETTER_BY = 0.03
+
+export interface RunSummary {
+  checked: number
+  changed: number
+  failed: number
+  notices: number
+}
+
+function mergeSpecs(current: Spec[], found: Spec[]): Spec[] {
+  const labels = new Set(current.map((spec) => spec.label))
+  return [...current, ...found.filter((spec) => !labels.has(spec.label))].slice(0, 30)
+}
+
+async function ownReading(item: TrackedRow, offers: Offer[]) {
+  const own = offers.find((offer) => hostOf(offer.url) === hostOf(item.url))
+  if (!item.url) return { price: null, normalPrice: null, available: null, image: '', specs: [] as Spec[], marketRef: '' }
+  try {
+    const read = await readProduct(item.url, item.name)
+    const trusted = read.source === 'tienda' ? read.price : null
+    const price = trusted ?? own?.price ?? (read.partial ? null : read.price)
+    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef }
+  } catch {
+    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, available: own ? true : null, image: '', specs: [], marketRef: '' }
+  }
+}
+
+async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise<void> {
+  const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref).catch(() => null)
+  const offers = comparison?.offers ?? []
+  const reading = await ownReading(item, offers)
+  const price = reading.price
+  await saveReading(db, item.id, {
+    ...reading,
+    specs: mergeSpecs(item.specs, reading.specs),
+    marketRef: reading.marketRef || comparison?.marketRef || '',
+  })
+  if (comparison) await replaceOffers(db, item.id, offers, comparison.scores)
+  if (price && price !== item.price) {
+    summary.changed += 1
+    await recordPrice(db, item.id, price, hostOf(item.url), 'bot')
+    const drop = price < item.price
+    const diff = Math.abs(item.price - price)
+    if (await addNotice(db, {
+      itemId: item.id,
+      kind: drop ? 'price_drop' : 'price_rise',
+      title: `${item.name.slice(0, 80)} ${drop ? 'bajó' : 'subió'} a ${money(price)}`,
+      body: `Antes ${money(item.price)} (${drop ? '-' : '+'}${money(diff)}, ${Math.round((diff / item.price) * 100)}%).`,
+      url: item.url,
+    }, 1)) summary.notices += 1
+  }
+  if (item.available === false && reading.available === true) {
+    if (await addNotice(db, { itemId: item.id, kind: 'back_in_stock', title: `${item.name.slice(0, 80)} volvió a tener stock`, body: '', url: item.url })) summary.notices += 1
+  }
+  const reference = price ?? item.price
+  const best = offers.find((offer) => offer.available && hostOf(offer.url) !== hostOf(item.url))
+  if (best && reference && best.price < reference * (1 - BETTER_BY)) {
+    const saved = reference - best.price
+    if (await addNotice(db, {
+      itemId: item.id,
+      kind: 'better_offer',
+      title: `${item.name.slice(0, 70)}: ${money(best.price)} en ${best.store}`,
+      body: `Ahorras ${money(saved)} frente a tu precio actual de ${money(reference)}.`,
+      url: best.url,
+    })) summary.notices += 1
+  }
+}
+
+export async function runTracker(db: Db, onlyId?: string, log: (line: string) => void = () => undefined): Promise<RunSummary> {
+  const summary: RunSummary = { checked: 0, changed: 0, failed: 0, notices: 0 }
+  for (const item of await trackedItems(db, onlyId)) {
+    summary.checked += 1
+    try {
+      await checkItem(db, item, summary)
+      log(`ok    ${item.name.slice(0, 60)}`)
+    } catch (error) {
+      summary.failed += 1
+      const message = error instanceof Error ? error.message : 'error'
+      await saveError(db, item.id, message)
+      log(`error ${item.name.slice(0, 60)}: ${message}`)
+    }
+  }
+  return summary
+}

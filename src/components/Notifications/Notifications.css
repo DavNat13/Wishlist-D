@@ -1,0 +1,130 @@
+/* src/components/Notifications/Notifications.css */
+.bell {
+  position: relative;
+}
+
+.bell__btn {
+  position: relative;
+}
+
+.bell__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.bell__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.bell__head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bell__link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.bell__empty {
+  padding: 18px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bell__list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.bell__item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bell__item:hover {
+  background: var(--bg-soft);
+}
+
+.bell__item.is-unread {
+  background: var(--accent-soft);
+}
+
+.bell__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--muted);
+}
+
+.kind-price_drop .bell__icon,
+.kind-better_offer .bell__icon,
+.kind-back_in_stock .bell__icon {
+  color: var(--success-text);
+}
+
+.kind-price_rise .bell__icon,
+.kind-check_failed .bell__icon {
+  color: var(--warning);
+}
+
+.bell__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.bell__text span {
+  color: var(--muted);
+}
+
+.bell__text small {
+  font-size: 11px;
+  color: var(--muted);
+}

@@ -11,7 +11,9 @@
   --accent: #5b8def;
   --accent-hover: #3f79e8;
   --accent-soft: #eaf1fe;
+  --chart-line: #5b8def;
   --success: #22c55e;
+  --success-text: #15803d;
   --warning: #d97706;
   --danger: #ef4444;
   --danger-soft: #feecec;
@@ -44,7 +46,9 @@
   --accent: #7aa7ff;
   --accent-hover: #a3c3ff;
   --accent-soft: rgba(122, 167, 255, 0.14);
+  --chart-line: #5f8ff0;
   --success: #4ade80;
+  --success-text: #4ade80;
   --warning: #fbbf24;
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);

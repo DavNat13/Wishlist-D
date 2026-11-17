@@ -1,0 +1,62 @@
+// server/routes/market.ts
+import { Router } from 'express'
+import { getDb } from '../db/client.js'
+import { getItem, isUuid } from '../db/items.js'
+import { loadState } from '../db/state.js'
+import { offersOf } from '../db/tracking.js'
+import { runTracker } from '../market/tracker.js'
+import { listNotices, markRead } from '../notify/notices.js'
+
+export const marketRouter = Router()
+const running = new Set<string>()
+
+marketRouter.get('/items/:id/offers', async (req, res) => {
+  if (!isUuid(req.params.id)) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+  const rows = await offersOf(await getDb(), req.params.id)
+  res.json(rows.map((row) => ({
+    store: row.store,
+    title: row.title,
+    price: Number(row.price),
+    normalPrice: row.normal_price === null ? null : Number(row.normal_price),
+    url: row.url,
+    image: row.image,
+    source: row.source,
+    score: Number(row.score),
+    seenAt: new Date(row.seen_at).toISOString(),
+  })))
+})
+
+marketRouter.post('/items/:id/refresh', async (req, res) => {
+  const db = await getDb()
+  const item = await getItem(db, req.params.id)
+  if (!item) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+  if (running.has(item.id)) {
+    res.status(409).json({ error: 'already_running' })
+    return
+  }
+  running.add(item.id)
+  try {
+    const summary = await runTracker(db, item.id)
+    res.json({ summary, state: await loadState(db) })
+  } finally {
+    running.delete(item.id)
+  }
+})
+
+marketRouter.get('/notifications', async (_req, res) => {
+  res.json(await listNotices(await getDb()))
+})
+
+marketRouter.post('/notifications/read', async (req, res) => {
+  const raw: unknown = req.body?.ids
+  const ids = raw === 'all' ? 'all' : Array.isArray(raw) ? raw.map(Number).filter(Number.isInteger) : []
+  const db = await getDb()
+  await markRead(db, ids)
+  res.json(await listNotices(db))
+})

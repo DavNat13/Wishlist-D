@@ -1,5 +1,6 @@
 // src/components/ItemModal/AutoFillField.tsx
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { LoaderCircle, Sparkles } from 'lucide-react'
 import { preview } from '../../lib/api'
 import type { PreviewResult } from '../../types'
 
@@ -10,23 +11,37 @@ interface Props {
   onError: (message: string) => void
 }
 
+const VALID = /^https?:\/\/[^\s/]+\.[^\s/]+/i
+
 export function AutoFillField({ url, onUrl, onResult, onError }: Props) {
   const [busy, setBusy] = useState(false)
+  const lastRead = useRef(url.trim())
+  const latest = useRef(0)
 
-  async function fill() {
-    if (!/^https?:\/\//i.test(url)) {
+  async function fill(target = url.trim()) {
+    if (!VALID.test(target)) {
       onError('Pega un link que empiece con http')
       return
     }
+    const ticket = ++latest.current
+    lastRead.current = target
     setBusy(true)
     try {
-      onResult(await preview(url))
+      const result = await preview(target)
+      if (ticket === latest.current) onResult(result)
     } catch {
-      onError('No pude leer esa página. Rellena a mano o prueba con otra tienda.')
+      if (ticket === latest.current) onError('No pude leer esa página. Rellena a mano o prueba con otra tienda.')
     } finally {
-      setBusy(false)
+      if (ticket === latest.current) setBusy(false)
     }
   }
+
+  useEffect(() => {
+    const target = url.trim()
+    if (!VALID.test(target) || target === lastRead.current) return
+    const timer = setTimeout(() => void fill(target), 700)
+    return () => clearTimeout(timer)
+  }, [url])
 
   return (
     <div className="field field--wide">
@@ -37,12 +52,17 @@ export function AutoFillField({ url, onUrl, onResult, onError }: Props) {
           className="input"
           value={url}
           onChange={(event) => onUrl(event.target.value)}
-          placeholder="https://…"
+          placeholder="Pega el link y se rellena solo"
+          inputMode="url"
         />
-        <button className="btn btn--sm" type="button" onClick={fill} disabled={busy || !url}>
-          {busy ? 'Leyendo…' : 'Auto-rellenar'}
+        <button className="btn btn--sm" type="button" onClick={() => void fill()} disabled={busy || !url}>
+          {busy ? <LoaderCircle size={15} className="spin" /> : <Sparkles size={15} />}
+          {busy ? 'Leyendo…' : 'Volver a leer'}
         </button>
       </div>
+      <span className="field__hint">
+        {busy ? 'Buscando nombre, precio, foto y características…' : 'Lee la tienda y la compara con SoloTodo, Falabella y más.'}
+      </span>
     </div>
   )
 }

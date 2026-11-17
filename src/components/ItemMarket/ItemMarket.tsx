@@ -1,0 +1,76 @@
+// src/components/ItemMarket/ItemMarket.tsx
+import { useCallback, useEffect, useState } from 'react'
+import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { getHistory, getOffers, refreshItem } from '../../lib/api'
+import { useToast } from '../../hooks/useToast'
+import type { Item, OfferView, PricePoint, State } from '../../types'
+import { OfferList } from './OfferList'
+import { PriceChart } from './PriceChart'
+import './ItemMarket.css'
+
+interface Props {
+  item: Item
+  onState: (state: State) => void
+}
+
+function ago(iso: string | null): string {
+  if (!iso) return 'nunca'
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (minutes < 1) return 'recién'
+  if (minutes < 60) return `hace ${minutes} min`
+  const hours = Math.round(minutes / 60)
+  return hours < 48 ? `hace ${hours} h` : `hace ${Math.round(hours / 24)} días`
+}
+
+export function ItemMarket({ item, onState }: Props) {
+  const toast = useToast()
+  const [history, setHistory] = useState<PricePoint[]>([])
+  const [offers, setOffers] = useState<OfferView[]>([])
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const [nextHistory, nextOffers] = await Promise.all([getHistory(item.id), getOffers(item.id)])
+    setHistory(nextHistory)
+    setOffers(nextOffers)
+  }, [item.id])
+
+  useEffect(() => {
+    load().catch(() => undefined)
+  }, [load])
+
+  async function refresh() {
+    setBusy(true)
+    try {
+      const { summary, state } = await refreshItem(item.id)
+      onState(state)
+      await load()
+      toast.push(summary.failed ? 'No pude leer la tienda esta vez' : summary.changed ? 'Precio actualizado' : 'Sin cambios de precio', summary.failed ? 'error' : 'success')
+    } catch {
+      toast.push('No se pudo actualizar ahora', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="detail__section market">
+      <div className="market__head">
+        <h3 className="detail__label">Precio y comparación</h3>
+        <button className="btn btn--sm" onClick={() => void refresh()} disabled={busy}>
+          <RefreshCw size={14} className={busy ? 'spin' : ''} />
+          {busy ? 'Buscando…' : 'Actualizar'}
+        </button>
+      </div>
+      <p className="market__status">
+        {item.tracking ? `Seguimiento activo · revisado ${ago(item.checkedAt)}` : 'Seguimiento pausado'}
+        {item.available === false ? ' · sin stock' : ''}
+      </p>
+      {item.checkError ? (
+        <p className="market__warn"><AlertTriangle size={14} /> La última revisión falló: {item.checkError}</p>
+      ) : null}
+      <PriceChart points={history} current={item.price} />
+      <h4 className="market__sub">Otras tiendas</h4>
+      <OfferList offers={offers} price={item.price} ownUrl={item.url} />
+    </section>
+  )
+}

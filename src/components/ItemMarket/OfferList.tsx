@@ -1,0 +1,55 @@
+// src/components/ItemMarket/OfferList.tsx
+import { ExternalLink, Trophy } from 'lucide-react'
+import { money } from '../../lib/format'
+import type { OfferView } from '../../types'
+
+interface Props {
+  offers: OfferView[]
+  price: number
+  ownUrl: string
+}
+
+function host(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^(www\d?|simple)\./, '')
+  } catch {
+    return ''
+  }
+}
+
+export function OfferList({ offers, price, ownUrl }: Props) {
+  if (!offers.length) {
+    return <p className="market__empty">Sin ofertas en otras tiendas todavía. Pulsa “Actualizar” para buscar.</p>
+  }
+  const mine = host(ownUrl)
+  const visible = offers.slice(0, 8)
+  return (
+    <ul className="offers">
+      {visible.map((offer, index) => {
+        const own = host(offer.url) === mine
+        const diff = price ? offer.price - price : 0
+        return (
+          <li className={`offers__row ${index === 0 ? 'is-best' : ''} ${own ? 'is-own' : ''}`} key={offer.url}>
+            <div className="offers__store">
+              {index === 0 ? <Trophy size={14} aria-label="Mejor precio" /> : null}
+              <span>{offer.store}{own ? ' · tu tienda' : ''}</span>
+              <small title={offer.title}>{offer.title}</small>
+            </div>
+            <div className="offers__price">
+              <b className="mono">{money(offer.price)}</b>
+              {offer.normalPrice && offer.normalPrice > offer.price ? <s className="mono">{money(offer.normalPrice)}</s> : null}
+              {!own && price && diff !== 0 ? (
+                <span className={`offers__diff ${diff < 0 ? 'is-cheaper' : ''}`}>
+                  {diff < 0 ? '−' : '+'}{money(Math.abs(diff))}
+                </span>
+              ) : null}
+            </div>
+            <a className="icon-btn offers__go" href={offer.url} target="_blank" rel="noreferrer" aria-label={`Abrir en ${offer.store}`}>
+              <ExternalLink size={15} />
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

@@ -1,0 +1,101 @@
+// server/market/solotodo.ts
+import type { ProductType } from '../types.js'
+import { getJson, toPrice } from './http.js'
+import { MATCH_THRESHOLD, searchQueries, similarity } from './match.js'
+import type { Offer, Searcher } from './types.js'
+
+const API = 'https://publicapi.solotodo.com'
+
+const CATEGORIES: Partial<Record<ProductType, string[]>> = {
+  phone: ['Celulares'],
+  laptop: ['Notebooks'],
+  desktop: ['All-in-One', 'Monitores', 'Teclados', 'Mouse', 'Combos Teclado Mouse'],
+  tablet: ['Tablets'],
+  tv: ['Televisores'],
+  audio: ['Audífonos y Headsets', 'Equipos de audio'],
+  console: ['Consolas'],
+  smartwatch: ['Wearables'],
+  appliance: ['Refrigeradores', 'Lavadoras y Secadoras', 'Hornos y Microondas', 'Aspiradoras', 'Lavavajillas', 'Air fryers', 'Hervidores'],
+  accessory: ['Perfumes, Colonias y Fragancias', 'Accesorios'],
+}
+
+interface Named { id: number; name: string }
+interface ProductHit extends Named { picture_url: string }
+interface Entity {
+  store_id: number
+  external_url: string
+  name: string
+  condition: string
+  cell_plan: unknown
+  ean: string | null
+  active_registry: { is_available: boolean; offer_price: string; normal_price: string } | null
+}
+
+let stores: Promise<Map<number, string>> | null = null
+let categories: Promise<Map<string, number>> | null = null
+
+function storeNames(): Promise<Map<number, string>> {
+  stores ??= getJson<Named[]>(`${API}/stores/?page_size=1000`).then((list) => new Map(list.map((s) => [s.id, s.name])))
+  return stores
+}
+
+function categoryIds(): Promise<Map<string, number>> {
+  categories ??= getJson<Named[]>(`${API}/categories/`).then((list) => new Map(list.map((c) => [c.name, c.id])))
+  return categories
+}
+
+export function supports(type: ProductType): boolean {
+  return Boolean(CATEGORIES[type])
+}
+
+export async function findProduct(query: string, type: ProductType): Promise<{ id: number; name: string; image: string; score: number } | null> {
+  const names = CATEGORIES[type]
+  if (!names) return null
+  const ids = await categoryIds()
+  const filter = names.map((name) => ids.get(name)).filter(Boolean).map((id) => `&categories=${id}`).join('')
+  for (const search of searchQueries(query)) {
+    const url = `${API}/products/?search=${encodeURIComponent(search)}&page_size=12${filter}`
+    const { results } = await getJson<{ results: ProductHit[] }>(url)
+    const ranked = results.map((hit) => ({ hit, score: similarity(query, hit.name) })).sort((a, b) => b.score - a.score)
+    const best = ranked[0]
+    if (best && best.score >= MATCH_THRESHOLD) return { id: best.hit.id, name: best.hit.name, image: best.hit.picture_url, score: best.score }
+  }
+  return null
+}
+
+export async function offersFor(productId: number): Promise<Offer[]> {
+  const [{ results }, names] = await Promise.all([
+    getJson<{ results: Array<{ entities: Entity[] }> }>(`${API}/products/available_entities/?ids=${productId}`),
+    storeNames(),
+  ])
+  const offers = new Map<string, Offer>()
+  for (const entity of results[0]?.entities ?? []) {
+    const registry = entity.active_registry
+    if (entity.cell_plan || !registry?.is_available || !entity.condition.includes('NewCondition')) continue
+    const price = toPrice(registry.offer_price)
+    if (!price) continue
+    const offer: Offer = {
+      store: names.get(entity.store_id) ?? 'Tienda',
+      title: entity.name,
+      price,
+      normalPrice: toPrice(registry.normal_price),
+      url: entity.external_url,
+      image: '',
+      available: true,
+      source: 'solotodo',
+      ean: entity.ean ?? undefined,
+      ref: `solotodo:${productId}`,
+    }
+    const previous = offers.get(offer.url)
+    if (!previous || offer.price < previous.price) offers.set(offer.url, offer)
+  }
+  return [...offers.values()].sort((a, b) => a.price - b.price)
+}
+
+export const solotodo: Searcher = {
+  name: 'SoloTodo',
+  async search(query, type) {
+    const product = await findProduct(query, type)
+    return product ? offersFor(product.id) : []
+  },
+}

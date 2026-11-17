@@ -62,6 +62,7 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
         sizeSystem: system,
         size: system === 'accessory' && !current.size ? 'Única' : current.size,
         specs: mergeSpecs(current.specs, result.specs),
+        marketRef: result.marketRef || current.marketRef,
         categoryId: canChange && found ? found : current.categoryId,
       }
     })

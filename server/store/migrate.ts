@@ -23,6 +23,11 @@ function ensureCategories(state: State): void {
   }
 }
 
+export function isState(value: unknown): value is State {
+  const state = value as State | null
+  return Boolean(state && Array.isArray(state.items) && state.settings && typeof state.settings === 'object')
+}
+
 export function migrateState(state: State): State {
   const previous = state.version ?? 1
   state.version = 2

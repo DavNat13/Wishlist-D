@@ -25,7 +25,7 @@ export function ImageField({ image, onChange, onError }: Props) {
     try {
       onChange(await uploadImage(file))
     } catch {
-      onError('No pude subir la imagen (máx. 50 MB)')
+      onError('No pude subir la imagen (máx. 8 MB)')
     } finally {
       setBusy(false)
     }

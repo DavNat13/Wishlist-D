@@ -13,7 +13,7 @@ function item(partial: Partial<Item> & Pick<Item, 'name' | 'price' | 'categoryId
   return {
     id: crypto.randomUUID(), quantity: 1, url: '', image: '', store: '',
     favorite: false, bought: false, boughtAt: null, targetDate: null, notes: '',
-    sizeSystem: 'none', size: '', productType: 'other', specs: [],
+    sizeSystem: 'none', size: '', productType: 'other', specs: [], tracking: true, checkedAt: null, checkError: '',
     createdAt: daysAgo(0), updatedAt: daysAgo(0),
     ...partial,
   }

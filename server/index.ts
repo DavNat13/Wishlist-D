@@ -1,58 +1,11 @@
 // server/index.ts
 import { exec } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { networkInterfaces } from 'node:os'
-import path from 'node:path'
-import cookieParser from 'cookie-parser'
-import express from 'express'
-import type { NextFunction, Request, Response } from 'express'
 import qrcode from 'qrcode-terminal'
-import { requireAuth } from './auth/session.js'
-import { distDir, openBrowser, pin, port, uploadsDir } from './config.js'
-import { authRouter } from './routes/auth.js'
-import { exportRouter } from './routes/export.js'
-import { itemsRouter } from './routes/items.js'
-import { previewRouter } from './routes/preview.js'
-import { settingsRouter } from './routes/settings.js'
-import { stateRouter } from './routes/state.js'
-import { uploadRouter } from './routes/upload.js'
-import { ensureData } from './store/read.js'
-
-const app = express()
-app.set('trust proxy', 'loopback')
-app.use(express.json({ limit: '1mb' }))
-app.use(cookieParser())
-app.use('/uploads', requireAuth, express.static(uploadsDir))
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true })
-})
-
-app.use('/api', authRouter)
-app.use('/api', requireAuth)
-app.use('/api', stateRouter)
-app.use('/api', itemsRouter)
-app.use('/api', settingsRouter)
-app.use('/api', previewRouter)
-app.use('/api', exportRouter)
-app.use('/api', uploadRouter)
-
-if (existsSync(distDir)) {
-  app.use(express.static(distDir))
-  app.use((req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
-      next()
-      return
-    }
-    res.sendFile(path.join(distDir, 'index.html'))
-  })
-}
-
-app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(error)
-  const message = error instanceof Error ? error.message : 'server_error'
-  res.status(500).json({ error: message === 'state_corrupt' ? message : 'server_error' })
-})
+import { createApp } from './app.js'
+import { databaseUrl, openBrowser, pin, port, production } from './config.js'
+import { bootstrap } from './db/bootstrap.js'
+import { getDb } from './db/client.js'
 
 function lanAddress(): string | null {
   for (const list of Object.values(networkInterfaces())) {
@@ -63,12 +16,18 @@ function lanAddress(): string | null {
   return null
 }
 
-await ensureData()
+if (production && (pin === '1234' || pin.length < 8)) {
+  console.error('En producción WISHLIST_PIN debe tener al menos 8 caracteres. Configúralo y vuelve a iniciar.')
+  process.exit(1)
+}
 
-app.listen(port, '0.0.0.0', () => {
+await bootstrap(await getDb())
+
+createApp().listen(port, '0.0.0.0', () => {
   const local = `http://localhost:${port}`
-  const lan = lanAddress()
   console.log(`Wishlist de David: ${local}`)
+  console.log(databaseUrl ? 'Base de datos: PostgreSQL remoto' : 'Base de datos: local (data/pglite)')
+  const lan = production ? null : lanAddress()
   if (lan) {
     console.log(`Desde el móvil: http://${lan}:${port}`)
     qrcode.generate(`http://${lan}:${port}`, { small: true })

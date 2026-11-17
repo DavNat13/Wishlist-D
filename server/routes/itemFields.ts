@@ -41,7 +41,9 @@ export function cleanSpecs(value: unknown): Spec[] {
   return specs
 }
 
-export function buildItem(input: Record<string, unknown>): Omit<Item, 'id' | 'createdAt' | 'updatedAt'> {
+export type ItemInput = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'checkedAt' | 'checkError'>
+
+export function buildItem(input: Record<string, unknown>): ItemInput {
   const system = SYSTEMS.includes(input.sizeSystem as SizeSystem) ? (input.sizeSystem as SizeSystem) : 'none'
   const productType = PRODUCT_TYPES.includes(input.productType as ProductType)
     ? (input.productType as ProductType)
@@ -63,5 +65,6 @@ export function buildItem(input: Record<string, unknown>): Omit<Item, 'id' | 'cr
     size: text(input.size).slice(0, 20),
     productType,
     specs: cleanSpecs(input.specs),
+    tracking: input.tracking === undefined ? true : Boolean(input.tracking),
   }
 }

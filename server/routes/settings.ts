@@ -1,6 +1,7 @@
 // server/routes/settings.ts
 import { Router } from 'express'
-import { mutateState } from '../store/read.js'
+import { getDb } from '../db/client.js'
+import { loadState, replaceCategories, updateSettings } from '../db/state.js'
 import type { Category, Theme } from '../types.js'
 
 export const settingsRouter = Router()
@@ -21,15 +22,11 @@ function cleanCategories(value: unknown): Category[] | null {
 
 settingsRouter.put('/settings', async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>
-  const state = await mutateState((current) => {
-    if (typeof body.monthlyBudget === 'number' && body.monthlyBudget >= 0) {
-      current.settings.monthlyBudget = Math.round(body.monthlyBudget)
-    }
-    if (body.theme === 'dark' || body.theme === 'light') {
-      current.settings.theme = body.theme as Theme
-    }
-    const categories = cleanCategories(body.categories)
-    if (categories && categories.length > 0) current.settings.categories = categories
-  })
-  res.json(state)
+  const db = await getDb()
+  const budget = typeof body.monthlyBudget === 'number' && body.monthlyBudget >= 0 ? Math.round(body.monthlyBudget) : undefined
+  const theme = body.theme === 'dark' || body.theme === 'light' ? (body.theme as Theme) : undefined
+  await updateSettings(db, { monthlyBudget: budget, theme })
+  const categories = cleanCategories(body.categories)
+  if (categories && categories.length > 0) await replaceCategories(db, categories)
+  res.json(await loadState(db))
 })

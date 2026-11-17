@@ -1,6 +1,7 @@
 // server/routes/export.ts
 import { Router } from 'express'
-import { readState } from '../store/read.js'
+import { getDb } from '../db/client.js'
+import { loadState } from '../db/state.js'
 
 export const exportRouter = Router()
 
@@ -11,7 +12,7 @@ function cell(value: unknown): string {
 }
 
 exportRouter.get('/export.csv', async (_req, res) => {
-  const state = await readState()
+  const state = await loadState(await getDb())
   const names = new Map(state.settings.categories.map((category) => [category.id, category.name]))
   const rows = state.items.map((item) => [
     item.name,

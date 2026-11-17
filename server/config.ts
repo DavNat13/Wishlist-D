@@ -2,13 +2,26 @@
 import 'dotenv/config'
 import path from 'node:path'
 
+const env = process.env
+
 export const rootDir = process.cwd()
 export const dataDir = path.join(rootDir, 'data')
 export const uploadsDir = path.join(dataDir, 'uploads')
-export const backupsDir = path.join(dataDir, 'backups')
+export const localDbDir = path.join(dataDir, 'pglite')
 export const distDir = path.join(rootDir, 'dist')
 export const stateFile = path.join(dataDir, 'wishlist.json')
-export const sessionsFile = path.join(dataDir, 'sessions.json')
-export const port = Number(process.env.PORT ?? 3001)
-export const pin = process.env.WISHLIST_PIN ?? '1234'
-export const openBrowser = process.env.OPEN_BROWSER === '1'
+export const databaseUrl = env.DATABASE_URL ?? ''
+export const production = env.NODE_ENV === 'production'
+export const port = Number(env.PORT ?? 3001)
+export const pin = env.WISHLIST_PIN ?? '1234'
+export const openBrowser = env.OPEN_BROWSER === '1'
+export const trustProxy = env.TRUST_PROXY ?? 'loopback'
+export const appUrl = (env.APP_URL ?? `http://localhost:${port}`).replace(/\/$/, '')
+
+export const smtp = {
+  host: env.SMTP_HOST ?? 'smtp.gmail.com',
+  port: Number(env.SMTP_PORT ?? 465),
+  user: env.SMTP_USER ?? '',
+  pass: env.SMTP_PASS ?? '',
+  to: env.NOTIFY_EMAIL ?? env.SMTP_USER ?? '',
+}

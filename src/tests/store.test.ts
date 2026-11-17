@@ -1,82 +1,82 @@
 // src/tests/store.test.ts
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { importState } from '../../server/db/bootstrap'
+import { openDb } from '../../server/db/client'
+import type { Db } from '../../server/db/client'
+import { deleteItem, getItem, insertItem, recordPrice, updateItem } from '../../server/db/items'
+import { loadState, replaceCategories } from '../../server/db/state'
+import { buildItem } from '../../server/routes/itemFields'
+import { createSeed } from '../../server/store/seed'
+import type { State } from '../../server/types'
 
-const root = mkdtempSync(path.join(tmpdir(), 'wishlist-test-'))
-const dataDir = path.join(root, 'data')
-const stateFile = path.join(dataDir, 'wishlist.json')
-const backupsDir = path.join(dataDir, 'backups')
+let db: Db
 
-vi.mock('../../server/config', () => ({
-  dataDir,
-  stateFile,
-  backupsDir,
-  uploadsDir: path.join(dataDir, 'uploads'),
-}))
+beforeEach(async () => {
+  db = await openDb('memory://')
+})
 
-const { mutateState, readState } = await import('../../server/store/read')
+afterEach(async () => {
+  await db.close()
+})
 
-function silence() {
-  return vi.spyOn(console, 'error').mockImplementation(() => undefined)
-}
-
-describe('store', () => {
-  beforeEach(() => rmSync(dataDir, { recursive: true, force: true }))
-  afterAll(() => rmSync(root, { recursive: true, force: true }))
-
-  it('crea datos de ejemplo solo si el archivo no existe', async () => {
-    const state = await readState()
-    expect(state.items.length).toBeGreaterThan(0)
-    expect(JSON.parse(readFileSync(stateFile, 'utf8')).version).toBe(2)
+describe('base de datos', () => {
+  it('importa los datos de ejemplo y los devuelve como antes', async () => {
+    const seed = createSeed()
+    await importState(db, seed)
+    const state = await loadState(db)
+    expect(state.items).toHaveLength(seed.items.length)
+    expect(state.settings.monthlyBudget).toBe(seed.settings.monthlyBudget)
+    expect(state.settings.categories.map((category) => category.id)).toContain('otros')
   })
 
-  it('no pierde cambios hechos en paralelo', async () => {
-    const { items } = await readState()
-    await Promise.all(items.map((item) => mutateState((state) => {
-      const target = state.items.find((entry) => entry.id === item.id)
-      if (target) target.notes = 'tocado'
-    })))
-    const after = await readState()
-    expect(after.items.every((item) => item.notes === 'tocado')).toBe(true)
-  })
-
-  it('restaura desde el respaldo si el JSON se daña', async () => {
-    const before = await readState()
-    await mutateState((state) => {
-      state.settings.monthlyBudget = 9999
-    })
-    expect(readdirSync(backupsDir)).toHaveLength(1)
-    writeFileSync(stateFile, '{ roto')
-    const spy = silence()
-    const state = await readState()
-    spy.mockRestore()
-    expect(state.settings.monthlyBudget).toBe(before.settings.monthlyBudget)
-    expect(state.items).toHaveLength(before.items.length)
-    expect(readdirSync(dataDir).some((name) => name.includes('.corrupt-'))).toBe(true)
-  })
-
-  it('sin respaldo falla en vez de sobrescribir con ejemplos', async () => {
-    await import('node:fs/promises').then((fs) => fs.mkdir(dataDir, { recursive: true }))
-    writeFileSync(stateFile, '{ roto')
-    const spy = silence()
-    await expect(readState()).rejects.toThrow('state_corrupt')
-    spy.mockRestore()
-    expect(readFileSync(stateFile, 'utf8')).toBe('{ roto')
-  })
-
-  it('migra la versión 1', async () => {
-    await import('node:fs/promises').then((fs) => fs.mkdir(dataDir, { recursive: true }))
+  it('migra un JSON de la versión 1 y no duplica al reimportar', async () => {
     const legacy = {
       settings: { currency: 'CLP', monthlyBudget: 0, theme: 'dark', categories: [] },
-      items: [{ id: 'a', name: 'Zapatillas trail', url: '', categoryId: 'otros' }],
-    }
-    writeFileSync(stateFile, JSON.stringify(legacy))
-    const state = await readState()
-    expect(state.version).toBe(2)
-    expect(state.items[0].productType).toBe('shoes')
-    expect(state.items[0].sizeSystem).toBe('shoe')
+      items: [{ id: '0f9020f5-4f69-4992-976f-4f3d800f76a6', name: 'Zapatillas trail', url: '', categoryId: 'otros', price: 50000 }],
+    } as unknown as State
+    await importState(db, structuredClone(legacy))
+    await importState(db, structuredClone(legacy))
+    const state = await loadState(db)
+    expect(state.items).toHaveLength(1)
+    expect(state.items[0]).toMatchObject({ productType: 'shoes', sizeSystem: 'shoe', tracking: true })
     expect(state.settings.categories.map((category) => category.name)).toContain('Calzado')
+  })
+
+  it('guarda, actualiza y borra artículos con sus especificaciones', async () => {
+    await importState(db, createSeed())
+    const id = crypto.randomUUID()
+    await insertItem(db, id, buildItem({ name: 'Notebook', price: 999990, specs: [{ label: 'RAM', value: '16 GB' }] }))
+    await updateItem(db, id, buildItem({ ...(await getItem(db, id)), price: 899990, favorite: true }))
+    expect(await getItem(db, id)).toMatchObject({ price: 899990, favorite: true, specs: [{ label: 'RAM', value: '16 GB' }] })
+    expect(await deleteItem(db, id)).toBe(true)
+    expect(await getItem(db, id)).toBeNull()
+    expect(await getItem(db, 'no-es-uuid')).toBeNull()
+  })
+
+  it('solo guarda en el historial los precios que cambian', async () => {
+    const id = crypto.randomUUID()
+    await insertItem(db, id, buildItem({ name: 'Audífonos', price: 30000 }))
+    expect(await recordPrice(db, id, 30000, 'Falabella', 'manual')).toBe(true)
+    expect(await recordPrice(db, id, 30000, 'Falabella', 'bot')).toBe(false)
+    expect(await recordPrice(db, id, 25000, 'Falabella', 'bot')).toBe(true)
+    const rows = await db.query<{ price: number }>('select price from price_history where item_id = $1 order by id', [id])
+    expect(rows.map((row) => row.price)).toEqual([30000, 25000])
+  })
+
+  it('no borra categorías que siguen en uso', async () => {
+    await importState(db, createSeed())
+    await replaceCategories(db, [{ id: 'nueva', name: 'Nueva', color: '#123456', favorite: false, order: 0 }])
+    const ids = (await loadState(db)).settings.categories.map((category) => category.id)
+    expect(ids).toContain('nueva')
+    expect(ids).toContain('tecnologia')
+  })
+
+  it('las transacciones fallidas no dejan datos a medias', async () => {
+    const id = crypto.randomUUID()
+    await expect(db.tx(async (tx) => {
+      await insertItem(tx, id, buildItem({ name: 'Temporal' }))
+      throw new Error('falla')
+    })).rejects.toThrow('falla')
+    expect(await getItem(db, id)).toBeNull()
   })
 })

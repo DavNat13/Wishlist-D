@@ -1,6 +1,6 @@
 # Wishlist de David
 
-Lista personal de cosas que quiero comprar. React + TypeScript en el front, Express en el servidor y un JSON local como base de datos.
+Lista personal de cosas que quiero comprar. React + TypeScript en el front, Express en el servidor y PostgreSQL como base de datos.
 
 ## Arranque rápido
 
@@ -8,9 +8,15 @@ Lista personal de cosas que quiero comprar. React + TypeScript en el front, Expr
 2. `npm run dev` para desarrollar, o doble clic en `start.bat` para el uso diario.
 3. El servidor imprime la URL local, la de tu red y un QR para el móvil.
 
-PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`), idealmente por uno de 6 dígitos o más. Las sesiones se guardan en `data/sessions.json` y **Cerrar sesión** las invalida.
+PIN por defecto: `1234`. Cámbialo en `.env` (`WISHLIST_PIN`). En producción se exigen al menos 8 caracteres.
 
-Cada hora se guarda un respaldo automático en `data/backups/` (se conservan los últimos 48). Si `wishlist.json` se daña, el servidor lo restaura solo desde el respaldo más reciente.
+## Base de datos
+
+- **En tu PC** (sin `DATABASE_URL`): usa PostgreSQL embebido (PGlite) en `data/pglite/`. No hay que instalar nada.
+- **En la nube**: define `DATABASE_URL` con la cadena de conexión de Neon (u otro PostgreSQL).
+- La primera vez que arranca con la base vacía, importa automáticamente `data/wishlist.json` (si existe) y sus fotos de `data/uploads/`. Si no hay nada, carga artículos de ejemplo.
+- Las tablas se crean y actualizan solas al arrancar (`server/db/migrations.ts`).
+- Se guarda el historial de precios de cada artículo. Las fotos y las sesiones también viven en la base de datos.
 
 ## Scripts
 
@@ -22,14 +28,14 @@ Cada hora se guarda un respaldo automático en `data/backups/` (se conservan los
 | `npm test` | Valida líneas y corre los tests |
 | `npm run lines` | Solo la guardia de 150 líneas |
 | `npm run icons` | Regenera los iconos PNG de la PWA |
-| `npm run imagenes` | Lista las imágenes subidas que ya no usa ningún artículo (`-- --borrar` para borrarlas) |
+| `npm run imagenes` | Lista las fotos subidas que ya no usa ningún artículo (`-- --borrar` para borrarlas) |
 
 ## Estructura
 
 - `server/` API, extractor de productos, clasificador de tallas y almacenamiento.
 - `src/` interfaz React, estilos por componente y tests.
-- `data/wishlist.json` tu lista (se crea con ejemplos la primera vez).
-- `data/uploads/` imágenes que arrastras al formulario.
+- `server/db/` conexión, migraciones y consultas a PostgreSQL.
+- `data/pglite/` la base de datos local (solo en tu PC).
 
 ## Auto-relleno
 

@@ -1,0 +1,92 @@
+// server/db/migrations.ts
+import type { Db } from './client.js'
+
+const STEPS: string[] = [
+  `create table settings (
+    id integer primary key default 1 check (id = 1),
+    currency text not null default 'CLP',
+    monthly_budget integer not null default 0,
+    theme text not null default 'light',
+    notify_email text not null default '',
+    updated_at timestamptz not null default now()
+  );
+  create table categories (
+    id text primary key,
+    name text not null,
+    color text not null,
+    favorite boolean not null default false,
+    position integer not null default 0
+  );
+  create table items (
+    id uuid primary key,
+    name text not null,
+    price integer not null default 0,
+    quantity integer not null default 1,
+    url text not null default '',
+    image text not null default '',
+    store text not null default '',
+    category_id text not null default 'otros',
+    favorite boolean not null default false,
+    bought boolean not null default false,
+    bought_at timestamptz,
+    target_date text,
+    notes text not null default '',
+    size_system text not null default 'none',
+    size text not null default '',
+    product_type text not null default 'other',
+    specs jsonb not null default '[]'::jsonb,
+    tracking boolean not null default true,
+    checked_at timestamptz,
+    check_error text not null default '',
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+  );
+  create table price_history (
+    id bigserial primary key,
+    item_id uuid not null references items(id) on delete cascade,
+    price integer not null,
+    store text not null default '',
+    source text not null default 'manual',
+    recorded_at timestamptz not null default now()
+  );
+  create index price_history_item on price_history (item_id, recorded_at);
+  create table notifications (
+    id bigserial primary key,
+    item_id uuid references items(id) on delete set null,
+    kind text not null,
+    title text not null,
+    body text not null default '',
+    url text not null default '',
+    read_at timestamptz,
+    emailed_at timestamptz,
+    created_at timestamptz not null default now()
+  );
+  create index notifications_recent on notifications (created_at desc);
+  create table sessions (
+    token_hash text primary key,
+    expires_at timestamptz not null
+  );
+  create table images (
+    id text primary key,
+    mime text not null,
+    data bytea not null,
+    created_at timestamptz not null default now()
+  );`,
+]
+
+export async function migrate(db: Db): Promise<void> {
+  await db.query('create table if not exists schema_migrations (version integer primary key, applied_at timestamptz not null default now())')
+  await db.tx(async (tx) => {
+    await tx.query('lock table schema_migrations in exclusive mode')
+    const rows = await tx.query<{ version: number }>('select version from schema_migrations')
+    const done = new Set(rows.map((row) => Number(row.version)))
+    for (const [index, sql] of STEPS.entries()) {
+      const version = index + 1
+      if (done.has(version)) continue
+      for (const statement of sql.split(/;\s*\n/).map((part) => part.trim()).filter(Boolean)) {
+        await tx.query(statement)
+      }
+      await tx.query('insert into schema_migrations (version) values ($1)', [version])
+    }
+  })
+}

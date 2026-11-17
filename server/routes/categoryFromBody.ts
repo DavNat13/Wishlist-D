@@ -1,7 +1,8 @@
 // server/routes/categoryFromBody.ts
 import { randomUUID } from 'node:crypto'
 import { normalizeName } from '../../shared/categories.js'
-import type { State } from '../types.js'
+import type { Db } from '../db/client.js'
+import { insertCategory, loadCategories } from '../db/state.js'
 import { text } from './itemFields.js'
 
 interface NewCategory {
@@ -19,19 +20,20 @@ function read(body: Record<string, unknown>): NewCategory | null {
   return { name, color }
 }
 
-export function assignCategory(state: State, body: Record<string, unknown>, current: string): string {
+export async function assignCategory(db: Db, body: Record<string, unknown>, current: string): Promise<string> {
   const request = read(body)
   if (!request) return current || 'otros'
   const key = normalizeName(request.name)
-  const existing = state.settings.categories.find((category) => normalizeName(category.name) === key)
+  const categories = await loadCategories(db)
+  const existing = categories.find((category) => normalizeName(category.name) === key)
   if (existing) return existing.id
   const category = {
     id: `cat-${randomUUID().slice(0, 8)}`,
     name: request.name,
     color: request.color,
     favorite: false,
-    order: state.settings.categories.length,
+    order: categories.length,
   }
-  state.settings.categories.push(category)
+  await insertCategory(db, category)
   return category.id
 }

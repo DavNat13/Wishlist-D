@@ -11,14 +11,17 @@
     "lint": "node scripts/check-lines.mjs && tsc --noEmit",
     "lines": "node scripts/check-lines.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "imagenes": "node scripts/clean-uploads.mjs"
+    "imagenes": "tsx server/tools/cleanImages.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.5.14",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "express": "^5.3.0",
     "lucide-react": "^1.66.0",
     "multer": "^2.0.1",
+    "nodemailer": "^10.3.1",
+    "pg": "^8.23.1",
     "qrcode-terminal": "^0.12.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
@@ -28,6 +31,8 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^1.4.12",
     "@types/node": "^22.15.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/qrcode-terminal": "^0.12.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

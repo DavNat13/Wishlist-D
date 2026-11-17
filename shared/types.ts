@@ -31,8 +31,29 @@ export interface Item {
   size: string
   productType: ProductType
   specs: Spec[]
+  tracking: boolean
+  checkedAt: string | null
+  checkError: string
   createdAt: string
   updatedAt: string
+}
+
+export interface PricePoint {
+  price: number
+  store: string
+  source: string
+  recordedAt: string
+}
+
+export interface Notice {
+  id: number
+  itemId: string | null
+  kind: 'price_drop' | 'price_rise' | 'back_in_stock' | 'better_offer' | 'check_failed' | 'info'
+  title: string
+  body: string
+  url: string
+  read: boolean
+  createdAt: string
 }
 
 export interface Settings {

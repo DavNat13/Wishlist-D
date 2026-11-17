@@ -1,7 +1,6 @@
 // shared/categories.ts
 import type { ProductType } from './productTypes'
-
-const SPORT = ['running', 'training', 'futbol', 'trekking', 'trail', 'ciclismo', 'gym', 'gimnasio', 'deportivo', 'deportiva', 'natacion', 'yoga', 'crossfit']
+import { isSport, normalize } from './text'
 
 const CANDIDATES: Record<ProductType, string[]> = {
   phone: ['Tecnología', 'Informática'],
@@ -20,22 +19,11 @@ const CANDIDATES: Record<ProductType, string[]> = {
   other: ['Otros'],
 }
 
-export function normalizeName(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-}
-
-function sporty(input: string): boolean {
-  const text = normalizeName(input)
-  return SPORT.some((word) => text.includes(word))
-}
+export const normalizeName = normalize
 
 export function categoryCandidates(type: ProductType, name: string): string[] {
   const base = CANDIDATES[type] ?? ['Otros']
-  if (sporty(name) && (type === 'clothing' || type === 'shoes' || type === 'accessory')) {
+  if (isSport(name) && (type === 'clothing' || type === 'shoes' || type === 'accessory')) {
     return ['Deporte', ...base]
   }
   return base

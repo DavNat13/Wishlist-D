@@ -1,7 +1,10 @@
 // shared/classifyProduct.ts
 import type { ProductType } from './productTypes'
+import { normalize } from './text'
+import type { SizeSystem } from './types'
 
-export type SizeSystem = 'top' | 'pants' | 'shoe' | 'accessory' | 'none'
+export { isSport, normalize } from './text'
+export type { SizeSystem } from './types'
 
 interface Rule {
   type: ProductType
@@ -26,17 +29,6 @@ const RULES: Rule[] = [
   { type: 'shoes', weight: 1, words: ['running', 'trail', 'tenis'] },
 ]
 
-const SPORT = ['running', 'training', 'futbol', 'trekking', 'trail', 'ciclismo', 'gym', 'gimnasio', 'deportivo', 'deportiva', 'natacion', 'yoga', 'crossfit']
-
-export function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 function escape(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
@@ -58,11 +50,6 @@ export function classifyProduct(input: string): ProductType {
     }
   }
   return bestScore >= 2 ? best : 'other'
-}
-
-export function isSport(input: string): boolean {
-  const text = normalize(input)
-  return SPORT.some((word) => hasWord(text, word))
 }
 
 export function sizeSystemFor(type: ProductType, input: string): SizeSystem {

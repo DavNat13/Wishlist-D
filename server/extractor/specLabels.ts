@@ -1,4 +1,6 @@
 // server/extractor/specLabels.ts
+import { normalize } from '../../shared/text.js'
+
 const ALIASES: Record<string, string> = {
   marca: 'Marca',
   brand: 'Marca',
@@ -65,18 +67,12 @@ const ALIASES: Record<string, string> = {
   gps: 'GPS',
 }
 
-function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+function normalizeLabel(value: string): string {
+  return normalize(value).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 export function canonicalLabel(raw: string): string | null {
-  const key = normalize(raw)
+  const key = normalizeLabel(raw)
   if (!key) return null
   if (ALIASES[key]) return ALIASES[key]
   const partial = Object.keys(ALIASES).find((alias) => alias.length >= 4 && key.includes(alias))

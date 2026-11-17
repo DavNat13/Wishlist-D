@@ -1,7 +1,7 @@
 // server/store/migrate.ts
-import { classifyProduct, normalize, sizeSystemFor } from '../../shared/classifyProduct.js'
+import { classifyProduct, sizeSystemFor } from '../../shared/classifyProduct.js'
 import { normalizeName } from '../../shared/categories.js'
-import type { Item, State } from '../types.js'
+import type { State } from '../types.js'
 
 const BASE = [
   { id: 'tecnologia', name: 'Tecnología', color: '#5B8DEF' },
@@ -23,28 +23,6 @@ function ensureCategories(state: State): void {
   }
 }
 
-function technologyId(state: State): string | null {
-  const found = state.settings.categories.find(
-    (category) => normalizeName(category.name) === 'tecnologia',
-  )
-  return found?.id ?? null
-}
-
-function enrichS25(item: Item, state: State): void {
-  if (!normalize(item.name).includes('s25 ultra')) return
-  item.productType = 'phone'
-  if (item.specs.length === 0) {
-    item.specs = [
-      { label: 'Marca', value: 'Samsung' },
-      { label: 'Modelo', value: 'Galaxy S25 Ultra' },
-      { label: 'Almacenamiento', value: '256 GB' },
-    ]
-  }
-  if (!item.categoryId || item.categoryId === 'otros') {
-    item.categoryId = technologyId(state) ?? item.categoryId
-  }
-}
-
 export function migrateState(state: State): State {
   const previous = state.version ?? 1
   state.version = 2
@@ -55,7 +33,6 @@ export function migrateState(state: State): State {
     if (!item.productType) item.productType = classifyProduct(`${item.name} ${item.url ?? ''}`)
     if (!Array.isArray(item.specs)) item.specs = []
     item.sizeSystem = sizeSystemFor(item.productType, item.name)
-    if (previous < 2) enrichS25(item, state)
   }
   return state
 }

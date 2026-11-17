@@ -1,5 +1,5 @@
-// server/sizes/shoeChart.ts
-export interface ShoeSize {
+// shared/sizes.ts
+export interface ShoeRow {
   eu: number
   usM: string
   usW: string
@@ -8,7 +8,7 @@ export interface ShoeSize {
   cl: number
 }
 
-export const SHOE_SIZES: ShoeSize[] = [
+export const SHOE_ROWS: ShoeRow[] = [
   { eu: 36, usM: '4', usW: '5.5', uk: '3.5', cm: 22.5, cl: 36 },
   { eu: 37, usM: '4.5', usW: '6', uk: '4', cm: 23.5, cl: 37 },
   { eu: 38, usM: '5.5', usW: '7', uk: '5', cm: 24, cl: 38 },
@@ -21,7 +21,3 @@ export const SHOE_SIZES: ShoeSize[] = [
   { eu: 45, usM: '11.5', usW: '13', uk: '10.5', cm: 29, cl: 45 },
   { eu: 46, usM: '12', usW: '13.5', uk: '11', cm: 29.5, cl: 46 },
 ]
-
-export function shoeByEu(eu: number): ShoeSize | undefined {
-  return SHOE_SIZES.find((size) => size.eu === eu)
-}

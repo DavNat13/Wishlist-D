@@ -16,6 +16,7 @@ function result(status: RefreshStatus): string {
   const parts = [`${summary.checked} revisados`]
   if (summary.changed) parts.push(`${summary.changed} con precio nuevo`)
   if (summary.notices) parts.push(`${summary.notices} avisos`)
+  if (summary.warnings) parts.push(`${summary.warnings} con avisos`)
   if (summary.failed) parts.push(`${summary.failed} con error`)
   return `Precios actualizados: ${parts.join(' · ')}`
 }

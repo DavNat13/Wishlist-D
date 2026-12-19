@@ -3,7 +3,8 @@ import { classifyProduct, sizeSystemFor } from '../../shared/classifyProduct.js'
 import { decodeEntities } from '../../shared/text.js'
 import { extractPreview } from '../extractor/index.js'
 import { buildSpecs } from '../extractor/specMerge.js'
-import type { PreviewResult, Spec } from '../types.js'
+import type { PreviewResult, PriceKind, Spec } from '../types.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 import { isFalabella, readFalabella } from './falabella.js'
 import { readShopify, shopifyHandle } from './shopify.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
@@ -13,12 +14,16 @@ interface Direct {
   brand: string
   price: number | null
   normalPrice: number | null
+  priceKind: PriceKind
+  priceLabel: string
   image: string
   available: boolean | null
   specs: Spec[]
 }
 
 export interface ReadResult extends PreviewResult {
+  priceKind: PriceKind
+  priceLabel: string
   normalPrice: number | null
   available: boolean | null
   brand: string
@@ -51,11 +56,15 @@ export async function readProduct(url: string, hint = ''): Promise<ReadResult> {
   const rawSpecs: Record<string, string> = Object.fromEntries((specific?.specs ?? []).map((spec) => [spec.label, spec.value]))
   if (specific?.brand) rawSpecs.Marca ??= specific.brand
   const specs = buildSpecs(productType, [rawSpecs, Object.fromEntries(generic.specs.map((spec) => [spec.label, spec.value]))])
+  const normal = 'normalPrice' in generic && typeof generic.normalPrice === 'number' ? generic.normalPrice : null
+  const priceKind = specific?.price != null ? specific.priceKind : kindForDiscount(generic.price, normal)
   const result: ReadResult = {
     ...generic,
     name: name.slice(0, 120),
     price: specific?.price ?? generic.price,
-    normalPrice: specific?.normalPrice ?? null,
+    normalPrice: specific?.price != null ? specific.normalPrice : normal,
+    priceKind,
+    priceLabel: specific?.price != null ? specific.priceLabel : labelForKind(priceKind),
     image: specific?.image || generic.image,
     available: specific?.available ?? null,
     brand: specific?.brand ?? '',
@@ -82,6 +91,8 @@ async function linkSoloTodo(result: ReadResult, url: string): Promise<void> {
     if (own) {
       result.price = own.price
       result.normalPrice = own.normalPrice
+      result.priceKind = kindForDiscount(own.price, own.normalPrice)
+      result.priceLabel = labelForKind(result.priceKind)
       result.available = true
       result.partial = false
     }

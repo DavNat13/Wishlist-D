@@ -1,5 +1,6 @@
 // server/routes/market.ts
 import { Router } from 'express'
+import type { Request, Response } from 'express'
 import { getDb } from '../db/client.js'
 import { getItem, isUuid } from '../db/items.js'
 import { loadState } from '../db/state.js'
@@ -22,6 +23,8 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
     title: row.title,
     price: Number(row.price),
     normalPrice: row.normal_price === null ? null : Number(row.normal_price),
+    priceKind: row.price_kind,
+    priceLabel: row.price_label,
     url: row.url,
     image: row.image,
     source: row.source,
@@ -32,25 +35,31 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
   })))
 })
 
-marketRouter.post('/items/:id/refresh', async (req, res) => {
+async function runOne(id: string) {
   const db = await getDb()
-  const item = await getItem(db, req.params.id)
-  if (!item) {
-    res.status(404).json({ error: 'not_found' })
-    return
-  }
-  if (running.has(item.id)) {
-    res.status(409).json({ error: 'already_running' })
-    return
-  }
+  const item = await getItem(db, id)
+  if (!item) return { error: 'not_found' as const }
+  if (running.has(item.id)) return { error: 'already_running' as const }
   running.add(item.id)
   try {
     const summary = await runTracker(db, item.id)
-    res.json({ summary, state: await loadState(db) })
+    return { summary, state: await loadState(db) }
   } finally {
     running.delete(item.id)
   }
-})
+}
+
+async function sendRun(req: Request, res: Response) {
+  const result = await runOne(String(req.params.id))
+  if ('error' in result) {
+    res.status(result.error === 'not_found' ? 404 : 409).json({ error: result.error })
+    return
+  }
+  res.json(result)
+}
+
+marketRouter.post('/items/:id/refresh', sendRun)
+marketRouter.post('/items/:id/compare', sendRun)
 
 marketRouter.get('/notifications', async (_req, res) => {
   res.json(await listNotices(await getDb()))

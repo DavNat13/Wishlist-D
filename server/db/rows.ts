@@ -1,7 +1,21 @@
 // server/db/rows.ts
-import type { Category, Item, ProductType, SizeSystem, Spec, Theme } from '../types.js'
+import type { Category, Item, PriceKind, ProductType, SizeSystem, Spec, Theme } from '../types.js'
 
 export interface ItemRow {
+  target_price: number | null
+  paid_price: number | null
+  saved_amount: number
+  price_kind: PriceKind
+  price_label: string
+  check_warning: string
+  best_price_kind?: PriceKind | null
+  best_price_label?: string | null
+  best_normal_price?: number | null
+  min_price?: number | null
+  max_price?: number | null
+  avg_price?: number | null
+  samples?: number
+  min_store?: string | null
   id: string
   name: string
   price: number
@@ -56,6 +70,16 @@ export function toItem(row: ItemRow): Item {
     id: row.id,
     name: row.name,
     price: Number(row.price),
+    targetPrice: row.target_price == null ? null : Number(row.target_price),
+    paidPrice: row.paid_price == null ? null : Number(row.paid_price),
+    savedAmount: Number(row.saved_amount),
+    priceKind: row.price_kind,
+    priceLabel: row.price_label,
+    checkWarning: row.check_warning,
+    priceStats: Number(row.samples) > 0 ? {
+      min: Number(row.min_price), max: Number(row.max_price), avg: Number(row.avg_price),
+      samples: Number(row.samples), minStore: row.min_store ?? '',
+    } : null,
     quantity: Number(row.quantity),
     url: row.url,
     image: row.image,
@@ -76,7 +100,11 @@ export function toItem(row: ItemRow): Item {
     normalPrice: row.normal_price === null || row.normal_price === undefined ? null : Number(row.normal_price),
     available: row.available ?? null,
     marketRef: row.market_ref ?? '',
-    bestOffer: row.best_store && row.best_price && row.best_url ? { store: row.best_store, price: Number(row.best_price), url: row.best_url } : null,
+    bestOffer: row.best_store && row.best_price && row.best_url ? {
+      store: row.best_store, price: Number(row.best_price), url: row.best_url,
+      priceKind: row.best_price_kind ?? 'unknown', priceLabel: row.best_price_label ?? '',
+      normalPrice: row.best_normal_price == null ? null : Number(row.best_normal_price),
+    } : null,
     createdAt: iso(row.created_at) ?? '',
     updatedAt: iso(row.updated_at) ?? '',
   }

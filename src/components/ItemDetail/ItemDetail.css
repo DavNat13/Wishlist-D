@@ -1,4 +1,15 @@
 /* src/components/ItemDetail/ItemDetail.css */
+.detail__tag {
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .detail {
   position: fixed;
   inset: 0;

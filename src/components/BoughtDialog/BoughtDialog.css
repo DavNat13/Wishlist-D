@@ -1,0 +1,130 @@
+/* src/components/BoughtDialog/BoughtDialog.css */
+.bought {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.bought__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 38, 59, 0.38);
+  backdrop-filter: blur(4px);
+}
+
+.bought__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.bought__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.bought__title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bought__close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.bought__close:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.bought__item {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.bought__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bought__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bought__calc {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bought__calc.is-good {
+  color: var(--success-text);
+}
+
+.bought__calc.is-over {
+  color: color-mix(in srgb, var(--warning) 72%, var(--text));
+}
+
+.bought__error {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.bought__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 520px) {
+  .bought {
+    padding: 0;
+    align-items: end;
+  }
+
+  .bought__panel {
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .bought__foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

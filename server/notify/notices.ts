@@ -1,6 +1,7 @@
 // server/notify/notices.ts
 import type { Db } from '../db/client.js'
 import type { Notice } from '../types.js'
+import { sendPush } from './push.js'
 
 export interface NewNotice {
   itemId: string | null
@@ -32,6 +33,7 @@ export async function addNotice(db: Db, notice: NewNotice, dedupeDays = 3): Prom
     'insert into notifications (item_id, kind, title, body, url) values ($1, $2, $3, $4, $5)',
     [notice.itemId, notice.kind, notice.title.slice(0, 200), notice.body.slice(0, 1000), notice.url ?? ''],
   )
+  void sendPush(db, notice).catch((error: unknown) => console.error('push', error instanceof Error ? error.message : 'error'))
   return true
 }
 
@@ -61,7 +63,7 @@ export async function markRead(db: Db, ids: number[] | 'all'): Promise<void> {
 
 export async function pendingEmail(db: Db): Promise<Notice[]> {
   const rows = await db.query<NoticeRow>(
-    `select * from notifications where emailed_at is null and kind in ('price_drop', 'better_offer', 'back_in_stock', 'login', 'security')
+    `select * from notifications where emailed_at is null and kind in ('price_drop', 'better_offer', 'back_in_stock', 'login', 'security', 'target_hit', 'date_soon')
      and created_at > now() - interval '7 days' order by created_at`,
   )
   return rows.map(toNotice)

@@ -1,4 +1,13 @@
 /* src/styles/app.css */
+.offline-bar {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .boot {
   display: grid;
   place-items: center;

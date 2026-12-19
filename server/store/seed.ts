@@ -13,6 +13,7 @@ function item(partial: Partial<Item> & Pick<Item, 'name' | 'price' | 'categoryId
   return {
     id: crypto.randomUUID(), quantity: 1, url: '', image: '', store: '',
     favorite: false, bought: false, boughtAt: null, targetDate: null, notes: '',
+    targetPrice: null, paidPrice: null, savedAmount: 0, priceKind: 'unknown', priceLabel: '', checkWarning: '', priceStats: null,
     sizeSystem: 'none', size: '', productType: 'other', specs: [], tracking: true, checkedAt: null, checkError: '',
     createdAt: daysAgo(0), updatedAt: daysAgo(0),
     ...partial,
@@ -21,7 +22,7 @@ function item(partial: Partial<Item> & Pick<Item, 'name' | 'price' | 'categoryId
 
 export function createSeed(): State {
   return {
-    version: 2,
+    version: 4,
     settings: {
       currency: 'CLP',
       monthlyBudget: 150000,

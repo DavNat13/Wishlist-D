@@ -106,6 +106,25 @@ const STEPS: string[] = [
     id integer primary key default 1 check (id = 1),
     last_totp_step bigint not null default 0
   );`,
+  '',
+  `alter table items add column target_price integer;
+  alter table items add column paid_price integer;
+  alter table items add column saved_amount integer not null default 0;
+  alter table items add column price_kind text not null default 'unknown';
+  alter table items add column price_label text not null default '';
+  alter table items add column target_notified_at timestamptz;
+  alter table items add column check_warning text not null default '';
+  alter table offers add column price_kind text not null default 'unknown';
+  alter table offers add column price_label text not null default '';
+  alter table settings add column last_weekly_at timestamptz;
+  create table push_subscriptions (
+    endpoint text primary key, p256dh text not null, auth text not null,
+    user_agent text not null default '', created_at timestamptz not null default now(),
+    last_ok_at timestamptz, failures integer not null default 0
+  );
+  create index items_tracking_due on items (checked_at asc nulls first) where tracking and not bought;
+  create index notifications_unread on notifications (created_at desc) where read_at is null;
+  create index notifications_pending_email on notifications (created_at) where emailed_at is null;`,
 ]
 
 export async function migrate(db: Db): Promise<void> {

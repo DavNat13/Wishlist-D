@@ -4,7 +4,7 @@ import type { Db } from './client.js'
 import { toCategory, toItem, toTheme } from './rows.js'
 import type { CategoryRow, ItemRow, SettingsRow } from './rows.js'
 
-export const STATE_VERSION = 3
+export const STATE_VERSION = 4
 
 export async function loadCategories(db: Db): Promise<Category[]> {
   const rows = await db.query<CategoryRow>('select * from categories order by position, name')
@@ -15,12 +15,22 @@ export async function loadState(db: Db): Promise<State> {
   const [settings] = await db.query<SettingsRow>('select * from settings where id = 1')
   const categories = await loadCategories(db)
   const items = await db.query<ItemRow>(
-    `select i.*, b.store as best_store, b.price as best_price, b.url as best_url
+    `select i.*, b.store as best_store, b.price as best_price, b.url as best_url,
+       b.normal_price as best_normal_price, b.price_kind as best_price_kind, b.price_label as best_price_label,
+       s.min_price, s.max_price, s.avg_price, s.samples, s.min_store
      from items i left join lateral (
-       select o.store, o.price, o.url from offers o
+       select o.store, o.price, o.url, o.normal_price, o.price_kind, o.price_label from offers o
        where o.item_id = i.id and o.available and split_part(o.url, '/', 3) <> split_part(i.url, '/', 3)
        order by o.price asc limit 1
      ) b on true
+     left join lateral (
+       select min(h.price)::int as min_price, max(h.price)::int as max_price,
+         round(avg(h.price))::int as avg_price, count(*)::int as samples,
+         (select h2.store from price_history h2
+          where h2.item_id = i.id and h2.recorded_at > now() - interval '90 days'
+          order by h2.price asc, h2.recorded_at desc limit 1) as min_store
+       from price_history h where h.item_id = i.id and h.recorded_at > now() - interval '90 days'
+     ) s on true
      order by i.created_at desc`,
   )
   return {

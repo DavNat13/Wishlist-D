@@ -2,9 +2,11 @@
 import type { Db } from '../db/client.js'
 import { recordPrice } from '../db/items.js'
 import { replaceOffers, saveError, saveReading, trackedItems } from '../db/tracking.js'
-import type { TrackedRow } from '../db/tracking.js'
+import type { Reading, TrackedRow } from '../db/tracking.js'
 import { money } from '../notify/format.js'
 import { addNotice } from '../notify/notices.js'
+import { notifyDates } from '../notify/reminders.js'
+import { checkTarget } from '../notify/target.js'
 import type { ProductType, Spec } from '../types.js'
 import { compare, hostOf } from './compare.js'
 import { readProduct } from './reader.js'
@@ -17,38 +19,55 @@ export interface RunSummary {
   changed: number
   failed: number
   notices: number
+  warnings: number
 }
+
+type OwnReading = Omit<Reading, 'warning'> & { error: string }
 
 function mergeSpecs(current: Spec[], found: Spec[]): Spec[] {
   const labels = new Set(current.map((spec) => spec.label))
   return [...current, ...found.filter((spec) => !labels.has(spec.label))].slice(0, 30)
 }
 
-async function ownReading(item: TrackedRow, offers: Offer[]) {
+async function ownReading(item: TrackedRow, offers: Offer[]): Promise<OwnReading> {
   const own = offers.find((offer) => hostOf(offer.url) === hostOf(item.url))
-  if (!item.url) return { price: null, normalPrice: null, available: null, image: '', specs: [] as Spec[], marketRef: '' }
+  if (!item.url) return { price: null, normalPrice: null, available: null, image: '', specs: [] as Spec[], marketRef: '', priceKind: 'unknown', priceLabel: '', error: '' }
   try {
     const read = await readProduct(item.url, item.name)
     const trusted = read.source === 'tienda' ? read.price : null
     const price = trusted ?? own?.price ?? (read.partial ? null : read.price)
-    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef }
-  } catch {
-    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, available: own ? true : null, image: '', specs: [], marketRef: '' }
+    const condition = trusted !== null || !own ? read : own
+    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef, priceKind: condition.priceKind ?? 'unknown', priceLabel: condition.priceLabel ?? '', error: '' }
+  } catch (error) {
+    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, available: own ? true : null, image: '', specs: [], marketRef: '', priceKind: own?.priceKind ?? 'unknown', priceLabel: own?.priceLabel ?? '', error: error instanceof Error ? error.message : 'error' }
   }
 }
 
 async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise<void> {
-  const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref).catch(() => null)
-  const offers = comparison?.offers ?? []
+  const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref).catch(() => ({ offers: [], scores: [], marketRef: '', failed: ['comparador'] }))
+  const offers = comparison.offers
+  const failed = comparison.failed
   const reading = await ownReading(item, offers)
   const price = reading.price
+  if (!price) throw new Error(['sin_precio', ...failed, reading.error].filter(Boolean).join(': ').slice(0, 200))
+  const warning = [failed.length ? `Sin respuesta de: ${failed.join(', ')}` : '', reading.error ? 'Falló la lectura de la tienda propia' : ''].filter(Boolean).join('. ')
   await saveReading(db, item.id, {
-    ...reading,
+    price: reading.price,
+    normalPrice: reading.normalPrice,
+    available: reading.available,
+    image: reading.image,
     specs: mergeSpecs(item.specs, reading.specs),
-    marketRef: reading.marketRef || comparison?.marketRef || '',
+    marketRef: reading.marketRef || comparison.marketRef || '',
+    priceKind: reading.priceKind,
+    priceLabel: reading.priceLabel,
+    warning,
   })
+  if (warning) summary.warnings += 1
   if (comparison) await replaceOffers(db, item.id, offers, comparison.scores)
-  if (price && price !== item.price) {
+  const bestOther = offers.filter((o) => o.available && hostOf(o.url) !== hostOf(item.url)).sort((a, b) => a.price - b.price)[0]
+  const targetBest = bestOther ? { store: bestOther.store, price: bestOther.price, url: bestOther.url } : null
+  if (await checkTarget(db, item, price, targetBest)) summary.notices += 1
+  if (price !== item.price) {
     summary.changed += 1
     await recordPrice(db, item.id, price, hostOf(item.url), 'bot')
     const drop = price < item.price
@@ -84,7 +103,8 @@ export async function runTracker(
   log: (line: string) => void = () => undefined,
   progress: (done: number, total: number) => void = () => undefined,
 ): Promise<RunSummary> {
-  const summary: RunSummary = { checked: 0, changed: 0, failed: 0, notices: 0 }
+  const summary: RunSummary = { checked: 0, changed: 0, failed: 0, notices: 0, warnings: 0 }
+  if (!onlyId) summary.notices += await notifyDates(db).catch(() => 0)
   const items = await trackedItems(db, onlyId)
   progress(0, items.length)
   for (const item of items) {

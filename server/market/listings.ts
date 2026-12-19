@@ -1,11 +1,15 @@
 // server/market/listings.ts
 import { toPrice } from './http.js'
+import type { PriceKind } from '../types.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 
 export interface Listing {
   name: string
   url: string
   price: number
   normalPrice: number | null
+  priceKind: PriceKind
+  priceLabel: string
   image: string
   available: boolean
 }
@@ -77,11 +81,14 @@ function toListing(element: Node, base: string): Listing | null {
   if (!price || !name || !rawUrl) return null
   const image = Array.isArray(product.image) ? String(product.image[0] ?? '') : String(product.image ?? '')
   const high = toPrice(offers?.highPrice)
+  const priceKind = kindForDiscount(price, high && high > price ? high : null)
   return {
     name,
     url: new URL(rawUrl, base).toString(),
     price,
     normalPrice: high && high > price ? high : null,
+    priceKind,
+    priceLabel: labelForKind(priceKind),
     image,
     available: !String(offers?.availability ?? '').includes('OutOfStock'),
   }

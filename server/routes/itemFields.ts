@@ -3,6 +3,14 @@ import { PRODUCT_TYPES } from '../../shared/productTypes.js'
 import type { Item, ProductType, Spec, SizeSystem } from '../types.js'
 
 const SYSTEMS: SizeSystem[] = ['top', 'pants', 'shoe', 'accessory', 'none']
+const MAX_PRICE = 999_999_999
+
+function optionalPrice(value: unknown): number | null {
+  if (value === '' || value === null || value === undefined) return null
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > MAX_PRICE) return null
+  return Math.round(parsed)
+}
 
 export function text(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback
@@ -41,7 +49,9 @@ export function cleanSpecs(value: unknown): Spec[] {
   return specs
 }
 
-export type ItemInput = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'checkedAt' | 'checkError' | 'normalPrice' | 'available' | 'bestOffer'>
+export type ItemInput = Omit<Item,
+  'id' | 'createdAt' | 'updatedAt' | 'checkedAt' | 'checkError' | 'normalPrice' | 'available' | 'bestOffer'
+  | 'priceKind' | 'priceLabel' | 'priceStats' | 'checkWarning'>
 
 export function buildItem(input: Record<string, unknown>): ItemInput {
   const system = SYSTEMS.includes(input.sizeSystem as SizeSystem) ? (input.sizeSystem as SizeSystem) : 'none'
@@ -51,6 +61,9 @@ export function buildItem(input: Record<string, unknown>): ItemInput {
   return {
     name: text(input.name).trim().slice(0, 120),
     price: num(input.price),
+    targetPrice: optionalPrice(input.targetPrice),
+    paidPrice: optionalPrice(input.paidPrice),
+    savedAmount: 0,
     quantity: Math.max(1, num(input.quantity, 1)),
     url: safeUrl(input.url),
     image: safeUrl(input.image, true),

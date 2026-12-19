@@ -2,11 +2,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { getHistory, getOffers, refreshItem } from '../../lib/api'
+import { pointsInRange } from '../../../shared/priceVerdict'
 import { useToast } from '../../hooks/useToast'
 import type { Item, OfferView, PricePoint, State } from '../../types'
 import { OfferList } from './OfferList'
 import { PriceChart } from './PriceChart'
+import { PriceStatsPanel } from './PriceStatsPanel'
 import './ItemMarket.css'
+
+const RANGES = [30, 90, 365]
 
 interface Props {
   item: Item
@@ -27,6 +31,7 @@ export function ItemMarket({ item, onState }: Props) {
   const [history, setHistory] = useState<PricePoint[]>([])
   const [offers, setOffers] = useState<OfferView[]>([])
   const [busy, setBusy] = useState(false)
+  const [range, setRange] = useState(90)
 
   const load = useCallback(async () => {
     const [nextHistory, nextOffers] = await Promise.all([getHistory(item.id), getOffers(item.id)])
@@ -37,6 +42,8 @@ export function ItemMarket({ item, onState }: Props) {
   useEffect(() => {
     load().catch(() => undefined)
   }, [load])
+
+  const points = pointsInRange(history, range)
 
   async function refresh() {
     setBusy(true)
@@ -68,7 +75,24 @@ export function ItemMarket({ item, onState }: Props) {
       {item.checkError ? (
         <p className="market__warn"><AlertTriangle size={14} /> La última revisión falló: {item.checkError}</p>
       ) : null}
-      <PriceChart points={history} current={item.price} />
+      {item.checkWarning ? (
+        <p className="market__warn"><AlertTriangle size={14} /> Revisión parcial: {item.checkWarning}</p>
+      ) : null}
+      <div className="market__ranges" role="group" aria-label="Rango del historial">
+        {RANGES.map((days) => (
+          <button
+            key={days}
+            type="button"
+            className={`btn btn--sm ${range === days ? 'is-active' : ''}`}
+            aria-pressed={range === days}
+            onClick={() => setRange(days)}
+          >
+            {days} días
+          </button>
+        ))}
+      </div>
+      <PriceChart points={points} current={item.price} />
+      <PriceStatsPanel points={points} current={item.price} targetPrice={item.targetPrice ?? 0} />
       <h4 className="market__sub">Otras tiendas</h4>
       <OfferList offers={offers} price={item.price} ownUrl={item.url} itemName={item.name} />
     </section>

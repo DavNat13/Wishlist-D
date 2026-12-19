@@ -47,6 +47,18 @@ export function DetailsFields({
         />
       </label>
       <label className="field">
+        <span className="field__label">Precio objetivo (CLP)</span>
+        <input
+          className="input mono"
+          type="number"
+          min="0"
+          step="10"
+          value={draft.targetPrice}
+          onChange={(event) => set('targetPrice', Number(event.target.value))}
+          placeholder="Sin objetivo"
+        />
+      </label>
+      <label className="field">
         <span className="field__label">Cantidad</span>
         <input
           className="input mono"

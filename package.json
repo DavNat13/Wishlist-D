@@ -27,6 +27,7 @@
     "2fa": "tsx server/tools/setup2fa.ts",
     "correo:prueba": "tsx server/tools/testEmail.ts",
     "db:respaldar": "tsx server/tools/backup.ts",
+    "db:verificar": "tsx server/tools/verifyBackup.ts",
     "db:restaurar": "tsx server/tools/restore.ts"
   },
   "dependencies": {
@@ -40,7 +41,8 @@
     "pg": "^8.23.1",
     "qrcode-terminal": "^0.12.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.8",
@@ -52,12 +54,16 @@
     "@types/qrcode-terminal": "^0.12.2",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^4.4.1",
     "concurrently": "^10.0.7",
     "tsx": "^4.19.3",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   }
 }

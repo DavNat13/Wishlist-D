@@ -6,8 +6,10 @@ export const NEW_CATEGORY = '__nueva__'
 
 export interface Draft {
   id?: string
+  autoFill?: boolean
   name: string
   price: number
+  targetPrice: number
   quantity: number
   url: string
   image: string
@@ -28,6 +30,7 @@ export function emptyDraft(categoryId: string): Draft {
   return {
     name: '',
     price: 0,
+    targetPrice: 0,
     quantity: 1,
     url: '',
     image: '',
@@ -50,6 +53,7 @@ export function draftFrom(item: Item): Draft {
     id: item.id,
     name: item.name,
     price: item.price,
+    targetPrice: item.targetPrice ?? 0,
     quantity: item.quantity,
     url: item.url,
     image: item.image,
@@ -71,6 +75,7 @@ export function draftPayload(draft: Draft) {
   return {
     name: draft.name.trim(),
     price: Math.max(0, Math.round(draft.price)),
+    targetPrice: draft.targetPrice > 0 ? Math.round(draft.targetPrice) : null,
     quantity: Math.max(1, Math.round(draft.quantity)),
     url: draft.url.trim(),
     image: draft.image.trim(),

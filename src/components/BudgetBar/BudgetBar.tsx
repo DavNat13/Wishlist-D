@@ -9,10 +9,11 @@ interface Props {
   pending: number
   limit: number
   spentThisMonth: number
+  savedThisMonth: number
   onLimit: (value: number) => void
 }
 
-export function BudgetBar({ pending, limit, spentThisMonth, onLimit }: Props) {
+export function BudgetBar({ pending, limit, spentThisMonth, savedThisMonth, onLimit }: Props) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(String(limit))
   const ratio = limit > 0 ? Math.min(pending / limit, 1) : 0
@@ -64,6 +65,9 @@ export function BudgetBar({ pending, limit, spentThisMonth, onLimit }: Props) {
         <span>{money(pending)} pendiente</span>
         <span>{money(spentThisMonth)} este mes</span>
       </div>
+      {savedThisMonth > 0 ? (
+        <p className="budget__saved">{`Ahorraste ${money(savedThisMonth)} este mes`}</p>
+      ) : null}
     </section>
   )
 }

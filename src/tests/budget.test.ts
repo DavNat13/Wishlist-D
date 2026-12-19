@@ -17,6 +17,7 @@ function item(partial: Partial<Item>): Item {
     favorite: false,
     bought: false,
     boughtAt: null,
+    targetPrice: null, paidPrice: null, savedAmount: 0, priceKind: 'unknown', priceLabel: '', checkWarning: '', priceStats: null,
     targetDate: null,
     notes: '',
     sizeSystem: 'none',
@@ -33,6 +34,17 @@ function item(partial: Partial<Item>): Item {
 }
 
 describe('totals', () => {
+  it('suma el ahorro del mes solo de comprados este mes', () => {
+    const now = new Date()
+    const other = new Date(now.getFullYear(), now.getMonth() - 1, 15).toISOString()
+    const items = [
+      item({ bought: true, boughtAt: now.toISOString(), savedAmount: 5000, quantity: 2 }),
+      item({ bought: true, boughtAt: other, savedAmount: 7000, quantity: 1 }),
+      item({ bought: false, boughtAt: now.toISOString(), savedAmount: 9000, quantity: 3 }),
+    ]
+    expect(totals(items).savedThisMonth).toBe(10000)
+  })
+
   it('suma pendientes con cantidad', () => {
     const items = [
       item({ price: 1000, quantity: 2 }),

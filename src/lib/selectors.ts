@@ -55,6 +55,7 @@ export function totals(items: Item[]) {
     pendingTotal: pending.reduce((sum, item) => sum + item.price * item.quantity, 0),
     spentTotal: bought.reduce((sum, item) => sum + item.price * item.quantity, 0),
     spentThisMonth: monthBought.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    savedThisMonth: monthBought.reduce((sum, item) => sum + item.savedAmount * item.quantity, 0),
   }
 }
 

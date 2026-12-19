@@ -1,17 +1,12 @@
 // server/notify/email.ts
-import nodemailer from 'nodemailer'
-import { appUrl, smtp } from '../config.js'
+import { appUrl } from '../config.js'
 import type { Db } from '../db/client.js'
 import type { Notice } from '../types.js'
+import { escape } from './format.js'
+import { emailEnabled, sendMail } from './mailer.js'
 import { markEmailed, pendingEmail } from './notices.js'
 
-export function emailEnabled(): boolean {
-  return Boolean(smtp.user && smtp.pass && smtp.to)
-}
-
-function escape(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
-}
+export { emailEnabled } from './mailer.js'
 
 function render(notices: Notice[]): { text: string; html: string } {
   const text = notices.map((notice) => `• ${notice.title}\n  ${notice.body}${notice.url ? `\n  ${notice.url}` : ''}`).join('\n\n')
@@ -32,15 +27,9 @@ export async function sendDigest(db: Db): Promise<number> {
   if (!emailEnabled()) return 0
   const notices = await pendingEmail(db)
   if (!notices.length) return 0
-  const transport = nodemailer.createTransport({
-    host: smtp.host,
-    port: smtp.port,
-    secure: smtp.port === 465,
-    auth: { user: smtp.user, pass: smtp.pass },
-  })
   const { text, html } = render(notices)
   const subject = notices.length === 1 ? notices[0].title : `${notices.length} novedades en tu Wishlist-D`
-  await transport.sendMail({ from: `Wishlist-D <${smtp.user}>`, to: smtp.to, subject, text, html })
+  await sendMail(subject, text, html)
   await markEmailed(db, notices.map((notice) => notice.id))
   return notices.length
 }

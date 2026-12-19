@@ -56,6 +56,12 @@ describe('acceso', () => {
     const cookie = (ok.headers.get('set-cookie') ?? '').split(';')[0]
     expect(ok.headers.get('set-cookie')).toMatch(/SameSite=Strict/i)
     expect((await fetch(`${base}/api/state`, { headers: { cookie } })).status).toBe(200)
+    expect((await fetch(`${base}/api/push/config`)).status).toBe(401)
+    expect((await post('/api/push/subscribe', { subscription: {} })).status).toBe(401)
+    expect((await post('/api/push/unsubscribe', { endpoint: 'https://push.example/a' })).status).toBe(401)
+    const pushConfig = await (await fetch(`${base}/api/push/config`, { headers: { cookie } })).json() as Record<string, unknown>
+    expect(Object.keys(pushConfig).sort()).toEqual(['enabled', 'publicKey'])
+    if (process.env.VAPID_PRIVATE_KEY) expect(JSON.stringify(pushConfig)).not.toContain(process.env.VAPID_PRIVATE_KEY)
     const replay = await post('/api/auth', { pin: process.env.WISHLIST_PIN, code: valid }, { 'X-Forwarded-For': '10.0.0.2' })
     expect(replay.status).toBe(401)
 

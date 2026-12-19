@@ -1,9 +1,28 @@
 // src/lib/api.ts
 import type { Item, Notice, OfferView, PreviewResult, PricePoint, Settings, State } from '../types'
+import { browserStorage, clearStateCache } from './cache'
+
+let offline = false
+export function setOffline(value: boolean): void { offline = value }
+function checkWrite(): void {
+  if (offline || globalThis.navigator?.onLine === false) throw new Error('Sin conexión · solo lectura')
+}
+function checkAuth(response: Response): void {
+  if (response.status !== 401) return
+  clearStateCache(browserStorage())
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('wl:auth-required'))
+  throw new AuthError()
+}
 
 export class AuthError extends Error {
   constructor() {
     super('unauthorized')
+  }
+}
+
+export class DuplicateError extends Error {
+  constructor(public itemId: string, public itemName: string) {
+    super('duplicate')
   }
 }
 
@@ -12,16 +31,20 @@ export interface NewCategory {
   color: string
 }
 
-export type ItemPayload = Partial<Item> & { newCategory?: NewCategory }
+export type ItemPayload = Partial<Item> & { newCategory?: NewCategory; allowDuplicate?: boolean }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method && init.method !== 'GET') checkWrite()
   const response = await fetch(path, {
     headers: { 'Content-Type': 'application/json' },
     ...init,
   })
-  if (response.status === 401) throw new AuthError()
+  checkAuth(response)
   if (!response.ok) {
-    const data = (await response.json().catch(() => ({}))) as { error?: string }
+    const data = (await response.json().catch(() => ({}))) as { error?: string; itemId?: string; name?: string }
+    if (response.status === 409 && data.error === 'duplicate') {
+      throw new DuplicateError(String(data.itemId ?? ''), String(data.name ?? ''))
+    }
     throw new Error(data.error ?? `http_${response.status}`)
   }
   return response.json() as Promise<T>
@@ -71,6 +94,12 @@ export const getOffers = (id: string) => request<OfferView[]>(`/api/items/${id}/
 export const refreshItem = (id: string) =>
   request<{ summary: { changed: number; notices: number; failed: number }; state: State }>(`/api/items/${id}/refresh`, { method: 'POST' })
 
+export const compareItem = (id: string) =>
+  request<{ summary: { changed: number; notices: number; failed: number; warnings?: number }; state: State }>(
+    `/api/items/${id}/compare`,
+    { method: 'POST' },
+  )
+
 export interface NoticeList {
   notices: Notice[]
   unread: number
@@ -86,25 +115,35 @@ export interface RefreshStatus {
   done: number
   total: number
   finishedAt: string | null
-  summary: { checked: number; changed: number; failed: number; notices: number } | null
+  summary: { checked: number; changed: number; failed: number; notices: number; warnings: number } | null
   error: string
 }
 
 export const getRefreshAll = () => request<RefreshStatus>('/api/refresh-all')
 
 export async function startRefreshAll(): Promise<RefreshStatus> {
+  checkWrite()
   const response = await fetch('/api/refresh-all', { method: 'POST' })
-  if (response.status === 401) throw new AuthError()
+  checkAuth(response)
   if (response.status === 404) throw new Error('outdated_server')
   if (!response.ok && response.status !== 409) throw new Error(`http_${response.status}`)
   return (await response.json()) as RefreshStatus
 }
 
 export async function uploadImage(file: File): Promise<string> {
+  checkWrite()
   const form = new FormData()
   form.append('image', file)
   const response = await fetch('/api/upload', { method: 'POST', body: form })
+  checkAuth(response)
   if (!response.ok) throw new Error('upload_failed')
   const data = (await response.json()) as { path: string }
   return data.path
 }
+
+export const getPushConfig = () => request<{ enabled: boolean; publicKey: string }>('/api/push/config')
+export const pushSubscribe = (subscription: unknown) =>
+  request<{ ok: boolean }>('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription }) })
+export const pushUnsubscribe = (endpoint: string) =>
+  request<{ ok: boolean }>('/api/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) })
+

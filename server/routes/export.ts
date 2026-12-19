@@ -5,7 +5,7 @@ import { loadState } from '../db/state.js'
 
 export const exportRouter = Router()
 
-const HEADERS = ['nombre', 'precio', 'cantidad', 'categoria', 'tienda', 'estado', 'favorito', 'talla', 'fecha_objetivo', 'url', 'notas']
+const HEADERS = ['nombre', 'precio', 'cantidad', 'categoria', 'tienda', 'estado', 'favorito', 'talla', 'fecha_objetivo', 'url', 'notas', 'precio_objetivo', 'precio_pagado', 'ahorro']
 
 function cell(value: unknown): string {
   return `"${String(value ?? '').replace(/"/g, '""')}"`
@@ -26,6 +26,9 @@ exportRouter.get('/export.csv', async (_req, res) => {
     item.targetDate ?? '',
     item.url,
     item.notes,
+    item.targetPrice ?? '',
+    item.paidPrice ?? '',
+    item.savedAmount,
   ].map(cell).join(';'))
   const csv = [HEADERS.join(';'), ...rows].join('\r\n')
   res.setHeader('Content-Type', 'text/csv; charset=utf-8')

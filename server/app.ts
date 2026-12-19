@@ -12,6 +12,7 @@ import { exportRouter } from './routes/export.js'
 import { itemsRouter } from './routes/items.js'
 import { marketRouter } from './routes/market.js'
 import { previewRouter } from './routes/preview.js'
+import { pushRouter } from './routes/push.js'
 import { settingsRouter } from './routes/settings.js'
 import { stateRouter } from './routes/state.js'
 import { imagesRouter, uploadRouter } from './routes/upload.js'
@@ -40,6 +41,7 @@ export function createApp() {
   app.use('/api', previewRouter)
   app.use('/api', exportRouter)
   app.use('/api', uploadRouter)
+  app.use('/api', pushRouter)
 
   if (existsSync(distDir)) {
     app.use(express.static(distDir))

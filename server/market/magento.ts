@@ -1,5 +1,6 @@
 // server/market/magento.ts
 import type { ProductType } from '../types.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson } from './http.js'
 import type { Offer, Searcher } from './types.js'
 
@@ -30,11 +31,14 @@ async function searchStore(store: (typeof MAGENTO_STORES)[number], query: string
     const price = Math.round(item.price_range.minimum_price.final_price.value)
     const regular = Math.round(item.price_range.minimum_price.regular_price.value)
     if (!price || !item.url_key) return []
+    const priceKind = kindForDiscount(price, regular > price ? regular : null)
     return [{
       store: store.name,
       title: item.name,
       price,
       normalPrice: regular > price ? regular : null,
+      priceKind,
+      priceLabel: labelForKind(priceKind),
       url: `https://${store.host}/${item.url_key}${item.url_suffix ?? ''}`,
       image: item.small_image?.url ?? '',
       available: item.stock_status === 'IN_STOCK',

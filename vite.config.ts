@@ -8,6 +8,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
         name: 'Wishlist-D',
@@ -18,16 +21,21 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         lang: 'es',
+        share_target: {
+          action: '/share',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/, /^\/uploads/],
+        injectionPoint: 'scope.__WB_MANIFEST',
+        minify: false,
       },
     }),
   ],
@@ -39,6 +47,7 @@ export default defineConfig({
     },
   },
   test: {
+    maxWorkers: 2,
     environment: 'node',
     include: ['src/tests/**/*.test.ts'],
   },

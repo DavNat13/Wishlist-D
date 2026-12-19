@@ -21,9 +21,8 @@
   background: color-mix(in srgb, var(--success) 14%, var(--surface));
   color: var(--success-text);
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 
 .deal__better:hover {
@@ -32,4 +31,50 @@
 
 .deal__better b {
   font-weight: 700;
+}
+
+.deal__tag {
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.deal__tag--card {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.deal__tag--offer {
+  color: var(--success-text);
+  background: var(--surface);
+}
+
+.deal__target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  justify-self: start;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.deal__target b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.deal__target.is-hit {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-text);
+}
+
+.deal__target.is-hit b {
+  color: var(--success-text);
 }

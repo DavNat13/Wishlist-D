@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { LogOut, MonitorSmartphone, ShieldCheck, ShieldOff } from 'lucide-react'
 import { getSessions, logout, revokeAllSessions } from '../../lib/api'
 import type { SessionView } from '../../lib/api'
+import { browserStorage, clearStateCache } from '../../lib/cache'
 import { usePanelTop } from '../../hooks/usePanelTop'
 import { useWishlist } from '../../hooks/useWishlist'
+import { PushToggle } from '../PushToggle/PushToggle'
 import './AccountMenu.css'
 
 function when(iso: string): string {
@@ -37,6 +39,7 @@ export function AccountMenu() {
     setBusy(true)
     try {
       await action()
+      clearStateCache(browserStorage())
     } finally {
       setBusy(false)
       await reload()
@@ -70,6 +73,7 @@ export function AccountMenu() {
               </li>
             ))}
           </ul>
+          <PushToggle />
           <footer className="account__actions">
             <button className="btn btn--sm" onClick={() => void run(logout)} disabled={busy}>
               <LogOut size={15} /> Cerrar sesión aquí

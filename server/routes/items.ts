@@ -6,24 +6,37 @@ import { deleteItem, getItem, insertItem, isUuid, recordPrice, updateItem } from
 import { loadState } from '../db/state.js'
 import { assignCategory } from './categoryFromBody.js'
 import { buildItem } from './itemFields.js'
+import { applyPurchase } from './purchase.js'
+import { findDuplicateUrl } from '../../shared/url.js'
 
 export const itemsRouter = Router()
 
 itemsRouter.post('/items', async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>
-  const data = buildItem(body)
+  const data = applyPurchase(null, buildItem(body))
   if (!data.name) {
     res.status(400).json({ error: 'name_required' })
     return
   }
   const db = await getDb()
   const id = randomUUID()
-  await db.tx(async (tx) => {
+  const outcome = await db.tx(async (tx) => {
+    if (body.allowDuplicate !== true && data.url) {
+      const rows = await tx.query<{ id: string; name: string; url: string }>(
+        "select id, name, url from items where url <> ''",
+      )
+      const duplicate = findDuplicateUrl(rows, data.url)
+      if (duplicate) return { error: 'duplicate' as const, ...duplicate }
+    }
     data.categoryId = await assignCategory(tx, body, data.categoryId)
-    data.boughtAt = data.bought ? new Date().toISOString() : null
     await insertItem(tx, id, data)
     await recordPrice(tx, id, data.price, data.store, 'manual')
+    return null
   })
+  if (outcome) {
+    res.status(409).json({ error: 'duplicate', itemId: outcome.id, name: outcome.name })
+    return
+  }
   res.json(await loadState(db))
 })
 
@@ -33,11 +46,13 @@ itemsRouter.put('/items/:id', async (req, res) => {
   const outcome = await db.tx(async (tx) => {
     const item = await getItem(tx, req.params.id)
     if (!item) return 'not_found'
-    const patch = buildItem({ ...item, ...body })
+    const patch = applyPurchase(item, buildItem({ ...item, ...body }))
     if (!patch.name) return 'name_required'
     patch.categoryId = await assignCategory(tx, body, patch.categoryId)
-    patch.boughtAt = patch.bought ? item.boughtAt ?? new Date().toISOString() : null
     await updateItem(tx, item.id, patch)
+    if ((patch.targetPrice ?? null) !== (item.targetPrice ?? null)) {
+      await tx.query('update items set target_notified_at = null where id = $1', [item.id])
+    }
     if (patch.price !== item.price) await recordPrice(tx, item.id, patch.price, patch.store, 'manual')
     return 'ok'
   })

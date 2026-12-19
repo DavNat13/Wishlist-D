@@ -2,16 +2,19 @@
 import type { CSSProperties, KeyboardEvent } from 'react'
 import { ArrowUpRight, Check, Star } from 'lucide-react'
 import { typeLabel } from '../../../shared/productTypes'
+import { verdictFrom } from '../../../shared/priceVerdict'
 import { dateLabel, daysUntil, money } from '../../lib/format'
 import { summarySpecs } from '../../lib/specs'
 import type { Category, Item } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
 import { CardDeal } from './CardDeal'
+import { BuyBadge } from './BuyBadge'
 import { ItemCardActions } from './ItemCardActions'
 import './ItemCard.css'
 import './ItemCard.media.css'
 import './ItemCard.actions.css'
+import './BuyBadge.css'
 
 interface Props {
   item: Item
@@ -36,6 +39,7 @@ export function ItemCard({
   const days = daysUntil(item.targetDate)
   const soon = days !== null && days <= 7 && !item.bought
   const specs = summarySpecs(item.specs, 3)
+  const verdict = verdictFrom(item.priceStats, item.price, item.targetPrice ?? 0)
 
   function open(event: KeyboardEvent) {
     if (event.target !== event.currentTarget) return
@@ -110,6 +114,7 @@ export function ItemCard({
         ) : null}
         <div className="card__foot">
           <span className="card__price mono">{money(item.price * item.quantity)}</span>
+          <BuyBadge verdict={verdict} />
           {item.targetDate ? (
             <span className={`card__date mono ${soon ? 'is-soon' : ''}`}>{dateLabel(item.targetDate)}</span>
           ) : null}

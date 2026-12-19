@@ -85,6 +85,7 @@ export function WishlistView({
             pending={sums.pendingTotal}
             limit={data.settings.monthlyBudget}
             spentThisMonth={sums.spentThisMonth}
+            savedThisMonth={sums.savedThisMonth}
             onLimit={(value) => onSettings({ monthlyBudget: value })}
           />
         </div>

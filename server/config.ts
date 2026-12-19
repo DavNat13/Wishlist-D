@@ -26,3 +26,9 @@ export const smtp = {
   pass: env.SMTP_PASS ?? '',
   to: env.NOTIFY_EMAIL ?? env.SMTP_USER ?? '',
 }
+
+export const vapid = {
+  get publicKey() { return env.VAPID_PUBLIC_KEY ?? '' },
+  get privateKey() { return env.VAPID_PRIVATE_KEY ?? '' },
+  get subject() { return env.VAPID_SUBJECT || `mailto:${env.NOTIFY_EMAIL || env.SMTP_USER || 'wishlist@localhost'}` },
+}

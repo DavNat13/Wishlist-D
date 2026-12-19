@@ -21,9 +21,10 @@ interface Props {
   categories: Category[]
   onClose: () => void
   onSave: (draft: Draft, newCategory?: NewCategory) => Promise<void>
+  onBulk: () => void
 }
 
-export function ItemModal({ initial, categories, onClose, onSave }: Props) {
+export function ItemModal({ initial, categories, onClose, onSave, onBulk }: Props) {
   const state = useItemDraft(initial, categories)
   const [busy, setBusy] = useState(false)
   const { draft } = state
@@ -32,6 +33,7 @@ export function ItemModal({ initial, categories, onClose, onSave }: Props) {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
+    if (busy) return
     if (!draft.name.trim()) {
       state.setError('El artículo necesita un nombre')
       return
@@ -58,6 +60,7 @@ export function ItemModal({ initial, categories, onClose, onSave }: Props) {
         </header>
         <AutoFillField
           url={draft.url}
+          autoFill={Boolean(draft.autoFill)}
           onUrl={(value) => state.set('url', value)}
           onResult={state.apply}
           onError={state.setError}
@@ -92,6 +95,7 @@ export function ItemModal({ initial, categories, onClose, onSave }: Props) {
             Favorito
           </label>
           <div className="modal__buttons">
+            <button className="btn modal__bulk" type="button" onClick={onBulk} disabled={busy}>Varios links</button>
             <button className="btn" type="button" onClick={onClose}>Cancelar</button>
             <button className="btn btn--primary" type="submit" disabled={busy}>
               {busy ? 'Guardando…' : 'Guardar'}

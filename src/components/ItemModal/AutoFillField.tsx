@@ -6,6 +6,7 @@ import type { PreviewResult } from '../../types'
 
 interface Props {
   url: string
+  autoFill?: boolean
   onUrl: (value: string) => void
   onResult: (result: PreviewResult) => void
   onError: (message: string) => void
@@ -13,9 +14,9 @@ interface Props {
 
 const VALID = /^https?:\/\/[^\s/]+\.[^\s/]+/i
 
-export function AutoFillField({ url, onUrl, onResult, onError }: Props) {
+export function AutoFillField({ url, autoFill, onUrl, onResult, onError }: Props) {
   const [busy, setBusy] = useState(false)
-  const lastRead = useRef(url.trim())
+  const lastRead = useRef(autoFill ? '' : url.trim())
   const latest = useRef(0)
 
   async function fill(target = url.trim()) {

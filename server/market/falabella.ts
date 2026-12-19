@@ -1,5 +1,6 @@
 // server/market/falabella.ts
-import type { Spec } from '../types.js'
+import type { PriceKind, Spec } from '../types.js'
+import { labelForKind } from './priceKind.js'
 import { getHtml, nextData, toPrice } from './http.js'
 import type { Offer, Searcher } from './types.js'
 
@@ -21,11 +22,23 @@ interface Result {
   sellerName?: string
 }
 
-function pickPrices(prices: Price[] = []): { price: number | null; normal: number | null } {
-  const value = (types: string[]) => prices.filter((entry) => types.includes(entry.type)).map((entry) => toPrice(entry.price?.[0])).find(Boolean) ?? null
-  const price = value(['eventPrice', 'internetPrice', 'normalPrice'])
-  const normal = value(['normalPrice'])
-  return { price, normal: normal && price && normal > price ? normal : null }
+const CARD_TYPE = /cmr|tarjeta|card|banco|credito|credit/i
+
+export function pickPrices(prices: Price[] = []) {
+  const valid = prices.map((entry) => ({ type: entry.type, amount: toPrice(entry.price?.[0]) }))
+    .filter((entry): entry is { type: string; amount: number } => entry.amount !== null)
+    .sort((a, b) => a.amount - b.amount)
+  const chosen = valid[0]
+  if (!chosen) return { price: null, normal: null, priceKind: 'unknown' as PriceKind, priceLabel: '' }
+  const normal = valid.find((entry) => entry.type === 'normalPrice')?.amount ?? null
+  const priceKind: PriceKind = CARD_TYPE.test(chosen.type) ? 'card'
+    : (normal && normal > chosen.amount) || !/^normalPrice$/i.test(chosen.type) ? 'offer' : 'normal'
+  return {
+    price: chosen.amount,
+    normal: normal && normal > chosen.amount ? normal : null,
+    priceKind,
+    priceLabel: labelForKind(priceKind, /cmr/i.test(chosen.type) ? 'CMR' : ''),
+  }
 }
 
 export function isFalabella(url: string): boolean {
@@ -37,7 +50,7 @@ export async function readFalabella(url: string) {
   const product = data?.props.pageProps.productData
   if (!product) return null
   const variant = product.variants?.[0]
-  const { price, normal } = pickPrices(variant?.prices)
+  const { price, normal, priceKind, priceLabel } = pickPrices(variant?.prices)
   const specs: Spec[] = (product.attributes?.specifications ?? [])
     .filter((entry) => entry.name && entry.value)
     .map((entry) => ({ label: entry.name.slice(0, 40), value: entry.value.slice(0, 120) }))
@@ -46,6 +59,8 @@ export async function readFalabella(url: string) {
     brand: product.brandName ?? '',
     price,
     normalPrice: normal,
+    priceKind,
+    priceLabel,
     image: variant?.medias?.[0]?.url ?? '',
     available: variant?.isPurchaseable ?? null,
     specs,
@@ -58,13 +73,15 @@ export const falabella: Searcher = {
     const html = await getHtml(`https://www.falabella.com/falabella-cl/search?Ntt=${encodeURIComponent(query.slice(0, 100))}`)
     const results = nextData<{ props: { pageProps: { results?: Result[] } } }>(html)?.props.pageProps.results ?? []
     return results.slice(0, 20).flatMap((result): Offer[] => {
-      const { price, normal } = pickPrices(result.prices)
+      const { price, normal, priceKind, priceLabel } = pickPrices(result.prices)
       if (!price || !result.url) return []
       return [{
         store: 'Falabella',
         title: [result.brand, result.displayName].filter(Boolean).join(' '),
         price,
         normalPrice: normal,
+        priceKind,
+        priceLabel,
         url: result.url,
         image: result.mediaUrls?.[0] ?? '',
         available: true,

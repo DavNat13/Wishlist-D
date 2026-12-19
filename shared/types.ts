@@ -4,6 +4,15 @@ import type { ProductType, Spec } from './productTypes'
 export type { ProductType, Spec } from './productTypes'
 export type SizeSystem = 'top' | 'pants' | 'shoe' | 'accessory' | 'none'
 export type Theme = 'dark' | 'light'
+export type PriceKind = 'card' | 'offer' | 'normal' | 'unknown'
+
+export interface PriceStats {
+  min: number
+  max: number
+  avg: number
+  samples: number
+  minStore: string
+}
 
 export interface Category {
   id: string
@@ -25,6 +34,13 @@ export interface Item {
   favorite: boolean
   bought: boolean
   boughtAt: string | null
+  targetPrice: number | null
+  paidPrice: number | null
+  savedAmount: number
+  priceKind: PriceKind
+  priceLabel: string
+  checkWarning: string
+  priceStats: PriceStats | null
   targetDate: string | null
   notes: string
   sizeSystem: SizeSystem
@@ -43,6 +59,9 @@ export interface Item {
 }
 
 export interface BestOffer {
+  priceKind: PriceKind
+  priceLabel: string
+  normalPrice: number | null
   store: string
   price: number
   url: string
@@ -69,7 +88,7 @@ export interface PricePoint {
 export interface Notice {
   id: number
   itemId: string | null
-  kind: 'price_drop' | 'price_rise' | 'back_in_stock' | 'better_offer' | 'check_failed' | 'info' | 'login' | 'security'
+  kind: 'price_drop' | 'price_rise' | 'back_in_stock' | 'better_offer' | 'check_failed' | 'info' | 'login' | 'security' | 'target_hit' | 'date_soon'
   title: string
   body: string
   url: string
@@ -91,6 +110,8 @@ export interface State {
 }
 
 export interface PreviewResult {
+  priceKind?: PriceKind
+  priceLabel?: string
   name: string
   price: number | null
   image: string

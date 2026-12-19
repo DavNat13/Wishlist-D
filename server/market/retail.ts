@@ -1,6 +1,7 @@
 // server/market/retail.ts
 import { getHtml } from './http.js'
 import { listingsFrom } from './listings.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 import type { Offer, Searcher } from './types.js'
 
 interface RetailStore {
@@ -26,11 +27,14 @@ async function searchStore(store: RetailStore, query: string): Promise<Offer[]> 
   const listings = listingsFrom(await getHtml(url), url)
   return listings.slice(0, 24).map((listing) => {
     const marketplace = store.marketplace?.(listing.url) ?? false
+    const priceKind = kindForDiscount(listing.price, listing.normalPrice ?? null)
     return {
       store: store.name,
       title: listing.name,
       price: listing.price,
       normalPrice: listing.normalPrice,
+      priceKind,
+      priceLabel: labelForKind(priceKind),
       url: listing.url,
       image: listing.image,
       available: listing.available,

@@ -1,4 +1,5 @@
 // shared/categories.ts
+import { classifyProduct } from './classifyProduct'
 import type { ProductType } from './productTypes'
 import { isSport, normalize } from './text'
 
@@ -50,4 +51,19 @@ export function findCategory(
     if (partial) return partial.id
   }
   return null
+}
+
+export function inferredType(type: ProductType, name: string, url = ''): ProductType {
+  if (type !== 'other') return type
+  return classifyProduct(`${name} ${url}`)
+}
+
+export function suggestedCategoryId(
+  categories: Array<{ id: string; name: string }>,
+  type: ProductType,
+  name: string,
+  url = '',
+): string | null {
+  const finalType = inferredType(type, name, url)
+  return findCategory(categories, categoryCandidates(finalType, name))
 }

@@ -1,7 +1,9 @@
 // server/market/types.ts
-import type { ProductType, Spec } from '../types.js'
+import type { PriceKind, ProductType, Spec } from '../types.js'
 
 export interface Offer {
+  priceKind?: PriceKind
+  priceLabel?: string
   store: string
   title: string
   price: number
@@ -17,6 +19,8 @@ export interface Offer {
 }
 
 export interface ProductData {
+  priceKind?: PriceKind
+  priceLabel?: string
   name: string
   price: number | null
   normalPrice: number | null

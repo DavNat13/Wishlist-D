@@ -4,8 +4,18 @@ import { resolvePublic } from '../extractor/guard.js'
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 const GAP_MS = Number(process.env.MARKET_GAP_MS ?? 1500)
 const last = new Map<string, number>()
+const FATAL = /^(host_not_allowed|protocol_not_allowed|port_not_allowed|invalid_url|dns_failed)/
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export function isRetryableError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return !FATAL.test(message)
+}
+
+export function retryDelay(attempt: number, base = Number(process.env.MARKET_RETRY_MS ?? 1000)): number {
+  return Math.max(0, base) * 2 ** attempt
+}
 
 async function throttle(host: string): Promise<void> {
   const previous = last.get(host) ?? 0
@@ -39,14 +49,32 @@ async function follow(url: string, accept: string): Promise<Response> {
 
 async function request(url: string, accept: string): Promise<string> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const response = await follow(url, accept)
-    const body = await response.text()
-    const limited = response.status === 429 || response.status === 503 || body.startsWith('local_rate_limited')
-    if (limited && attempt < 2) {
-      await wait(4000 * (attempt + 1))
+    let response: Response
+    let body: string
+    try {
+      response = await follow(url, accept)
+      body = await response.text()
+    } catch (error) {
+      if (!isRetryableError(error) || attempt === 2) throw error
+      await wait(retryDelay(attempt))
       continue
     }
-    if (!response.ok || limited) throw new HttpError(response.status === 200 ? 429 : response.status, url)
+    const limited = response.status === 429 || response.status === 503 || body.startsWith('local_rate_limited')
+    if (limited) {
+      if (attempt < 2) {
+        await wait(Math.max(4000 * (attempt + 1), retryDelay(attempt)))
+        continue
+      }
+      throw new HttpError(429, url)
+    }
+    if (response.status >= 500) {
+      if (attempt < 2) {
+        await wait(retryDelay(attempt))
+        continue
+      }
+      throw new HttpError(response.status, url)
+    }
+    if (!response.ok) throw new HttpError(response.status, url)
     return body
   }
   throw new HttpError(429, url)

@@ -19,7 +19,7 @@ export function seal(dump: Dump, passphrase: string): Buffer {
 }
 
 export function open(file: Buffer, passphrase: string): { createdAt: string; dump: Dump } {
-  if (!file.subarray(0, 4).equals(MAGIC)) throw new Error('El archivo no es un respaldo de Wishlist-D')
+  if (file.length < 49 || !file.subarray(0, 4).equals(MAGIC)) throw new Error('El archivo no es un respaldo de Wishlist-D')
   const salt = file.subarray(4, 20)
   const iv = file.subarray(20, 32)
   const tag = file.subarray(32, 48)

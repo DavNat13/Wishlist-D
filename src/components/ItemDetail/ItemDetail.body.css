@@ -40,6 +40,11 @@
   color: var(--accent);
 }
 
+.detail__meta .is-target {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
 .detail__section {
   display: flex;
   flex-direction: column;

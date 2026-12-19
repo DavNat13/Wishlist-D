@@ -1,5 +1,5 @@
 // src/components/Notifications/NotificationPanel.tsx
-import { AlertTriangle, ArrowDown, ArrowUp, Info, LogIn, PackageCheck, ShieldAlert, Trophy } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, CalendarClock, Info, LogIn, PackageCheck, ShieldAlert, Target, Trophy } from 'lucide-react'
 import type { Notice } from '../../types'
 
 interface Props {
@@ -18,6 +18,8 @@ const ICONS: Record<Notice['kind'], typeof Info> = {
   info: Info,
   login: LogIn,
   security: ShieldAlert,
+  target_hit: Target,
+  date_soon: CalendarClock,
 }
 
 function when(iso: string): string {

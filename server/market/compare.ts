@@ -13,15 +13,27 @@ export interface Comparison {
   offers: Offer[]
   scores: number[]
   marketRef: string
+  failed: string[]
+}
+
+export async function settleSources(entries: Array<[string, Promise<Offer[]>]>): Promise<{ offers: Offer[]; failed: string[] }> {
+  const results = await Promise.allSettled(entries.map(([, promise]) => promise))
+  const offers: Offer[] = []
+  const failed: string[] = []
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') offers.push(...result.value)
+    else failed.push(entries[index][0])
+  })
+  return { offers, failed: [...new Set(failed)] }
 }
 
 async function fromSoloTodo(name: string, type: ProductType, ref: string): Promise<Comparison | null> {
   const id = /^solotodo:(\d+)$/.exec(ref)?.[1]
-  if (id) return { offers: await offersFor(Number(id)), scores: [], marketRef: ref }
+  if (id) return { offers: await offersFor(Number(id)), scores: [], marketRef: ref, failed: [] }
   const product = await findProduct(name, type)
   if (!product) return null
   const offers = await offersFor(product.id)
-  return { offers, scores: offers.map(() => product.score), marketRef: `solotodo:${product.id}` }
+  return { offers, scores: offers.map(() => product.score), marketRef: `solotodo:${product.id}`, failed: [] }
 }
 
 function colorBonus(name: string, title: string): number {
@@ -44,20 +56,36 @@ export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offe
   return [...best.values()].sort((a, b) => a.offer.price - b.offer.price).slice(0, 20)
 }
 
-async function fromSearch(name: string, type: ProductType): Promise<Comparison> {
+async function fromSearch(name: string, type: ProductType, failed: string[]): Promise<Comparison> {
   const query = searchQueries(name)[0] ?? name
-  const sources = await Promise.allSettled([falabella.search(query, type), retail.search(query, type), shopify.search(query, type), magento.search(query, type)])
-  const found = sources.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-  const scored = bestPerSeller(name, found)
-  return { offers: scored.map((entry) => entry.offer), scores: scored.map((entry) => entry.score), marketRef: '' }
+  const entries: Array<[string, Promise<Offer[]>]> = [
+    ['Falabella', falabella.search(query, type)],
+    ['Multitiendas', retail.search(query, type)],
+    ['Tiendas Shopify', shopify.search(query, type)],
+    ['Tiendas Magento', magento.search(query, type)],
+  ]
+  const result = await settleSources(entries)
+  failed.push(...result.failed)
+  const scored = bestPerSeller(name, result.offers)
+  return {
+    offers: scored.map((entry) => entry.offer),
+    scores: scored.map((entry) => entry.score),
+    marketRef: '',
+    failed,
+  }
 }
 
 export async function compare(name: string, type: ProductType, ref = ''): Promise<Comparison> {
+  const failed: string[] = []
   if (supports(type) || ref.startsWith('solotodo:')) {
-    const result = await fromSoloTodo(name, type, ref)
-    if (result && result.offers.length) return result
+    try {
+      const result = await fromSoloTodo(name, type, ref)
+      if (result?.offers.length) return { ...result, failed }
+    } catch {
+      failed.push('SoloTodo')
+    }
   }
-  return fromSearch(name, type)
+  return fromSearch(name, type, failed)
 }
 
 export function hostOf(url: string): string {

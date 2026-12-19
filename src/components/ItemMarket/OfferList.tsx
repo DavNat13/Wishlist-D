@@ -1,6 +1,7 @@
 // src/components/ItemMarket/OfferList.tsx
 import { useState } from 'react'
 import { ExternalLink, Trophy } from 'lucide-react'
+import { priceBadge } from '../../../shared/priceLabels'
 import { money } from '../../lib/format'
 import type { OfferView } from '../../types'
 import { SellerTag } from './SellerTag'
@@ -43,6 +44,9 @@ export function OfferList({ offers, price, ownUrl, itemName }: Props) {
             </div>
             <div className="offers__price">
               <b className="mono">{money(offer.price)}</b>
+              {priceBadge(offer.priceKind) ? (
+                <span className={`offer__tag offer__tag--${offer.priceKind}`}>{offer.priceLabel || priceBadge(offer.priceKind)}</span>
+              ) : null}
               {offer.normalPrice && offer.normalPrice > offer.price ? <s className="mono">{money(offer.normalPrice)}</s> : null}
               {!own && price && diff !== 0 ? (
                 <span className={`offers__diff ${diff < 0 ? 'is-cheaper' : ''}`}>

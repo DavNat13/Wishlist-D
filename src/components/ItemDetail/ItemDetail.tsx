@@ -1,6 +1,7 @@
 // src/components/ItemDetail/ItemDetail.tsx
-import { CalendarDays, Check, RotateCcw, Store, Tag, X } from 'lucide-react'
+import { CalendarDays, Check, RotateCcw, Store, Tag, Target, X } from 'lucide-react'
 import { typeLabel } from '../../../shared/productTypes'
+import { priceBadge } from '../../../shared/priceLabels'
 import { dateLabel, daysUntil, money } from '../../lib/format'
 import type { Category, Item, State } from '../../types'
 import { useScrollLock } from '../../hooks/useScrollLock'
@@ -72,6 +73,7 @@ export function ItemDetail({
 
           <div className="detail__price-row">
             <span className="detail__price mono">{money(item.price * item.quantity)}</span>
+            {priceBadge(item.priceKind) ? <span className="detail__tag">{item.priceLabel || priceBadge(item.priceKind)}</span> : null}
             {item.quantity > 1 ? (
               <span className="detail__qty mono">x{item.quantity} · {money(item.price)} c/u</span>
             ) : null}
@@ -84,6 +86,13 @@ export function ItemDetail({
                 ? `${dateLabel(item.targetDate)}${days !== null ? ` · ${days} días` : ''}`
                 : 'Sin fecha objetivo'}
             </span>
+            {item.targetPrice ? (
+              <span className={item.price <= item.targetPrice ? 'is-target' : ''}>
+                <Target size={14} />
+                Objetivo {money(item.targetPrice)}
+                {item.price <= item.targetPrice ? ' · En tu objetivo' : ''}
+              </span>
+            ) : null}
             {item.size ? (
               <span>
                 <Tag size={14} /> {item.size}

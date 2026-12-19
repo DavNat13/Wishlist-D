@@ -1,7 +1,7 @@
 // server/db/transfer.ts
 import type { Db } from './client.js'
 
-export const TABLES = ['settings', 'categories', 'items', 'price_history', 'offers', 'notifications', 'images']
+export const TABLES = ['settings', 'categories', 'items', 'price_history', 'offers', 'notifications', 'images', 'push_subscriptions']
 const JSON_COLUMNS = new Set(['specs'])
 const SERIALS = ['price_history', 'offers', 'notifications']
 

@@ -63,6 +63,14 @@ describe('base de datos', () => {
     expect(rows.map((row) => row.price)).toEqual([30000, 25000])
   })
 
+  it('calcula priceStats con las muestras recientes del historial', async () => {
+    const id = crypto.randomUUID()
+    await insertItem(db, id, buildItem({ name: 'Estadísticas', price: 10000 }))
+    for (const price of [10000, 12000, 14000, 12000]) await recordPrice(db, id, price, 'Tienda', 'bot')
+    const item = (await loadState(db)).items.find((entry) => entry.id === id)
+    expect(item?.priceStats).toEqual({ min: 10000, max: 14000, avg: 12000, samples: 4, minStore: 'Tienda' })
+  })
+
   it('no borra categorías que siguen en uso', async () => {
     await importState(db, createSeed())
     await replaceCategories(db, [{ id: 'nueva', name: 'Nueva', color: '#123456', favorite: false, order: 0 }])

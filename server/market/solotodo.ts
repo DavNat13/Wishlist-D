@@ -1,5 +1,6 @@
 // server/market/solotodo.ts
 import type { ProductType } from '../types.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson, toPrice } from './http.js'
 import { MATCH_THRESHOLD, searchQueries, similarity } from './match.js'
 import type { Offer, Searcher } from './types.js'
@@ -75,11 +76,15 @@ export async function offersFor(productId: number): Promise<Offer[]> {
     if (entity.cell_plan || !registry?.is_available || !entity.condition.includes('NewCondition')) continue
     const price = toPrice(registry.offer_price)
     if (!price) continue
+    const normal = toPrice(registry.normal_price)
+    const priceKind = kindForDiscount(price, normal)
     const offer: Offer = {
       store: names.get(entity.store_id) ?? 'Tienda',
       title: entity.name,
       price,
-      normalPrice: toPrice(registry.normal_price),
+      normalPrice: normal,
+      priceKind,
+      priceLabel: labelForKind(priceKind),
       url: entity.external_url,
       image: '',
       available: true,

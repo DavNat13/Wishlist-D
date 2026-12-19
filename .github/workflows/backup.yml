@@ -24,6 +24,10 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+      - name: Verificar respaldo
+        run: npm run db:verificar -- respaldos/*.wld
+        env:
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
       - uses: actions/upload-artifact@v7
         with:
           name: respaldo-wishlist-d-${{ github.run_number }}

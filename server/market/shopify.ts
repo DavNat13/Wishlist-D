@@ -1,5 +1,6 @@
 // server/market/shopify.ts
 import type { ProductType } from '../types.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson, toPrice } from './http.js'
 import type { Offer, Searcher } from './types.js'
 
@@ -52,11 +53,15 @@ export async function readShopify(url: string) {
   const price = product.price ? Math.round(product.price / 100) : null
   const compare = product.compare_at_price ? Math.round(product.compare_at_price / 100) : null
   const image = product.featured_image ?? ''
+  const normalPrice = compare && price && compare > price ? compare : null
+  const priceKind = kindForDiscount(price, normalPrice)
   return {
     name: product.title,
     brand: product.vendor ?? '',
     price,
-    normalPrice: compare && price && compare > price ? compare : null,
+    normalPrice,
+    priceKind,
+    priceLabel: labelForKind(priceKind),
     image: image.startsWith('//') ? `https:${image}` : image,
     available: product.available,
     specs: [],
@@ -70,11 +75,14 @@ async function searchStore(store: (typeof SHOPIFY_STORES)[number], query: string
     const price = toPrice(hit.price)
     if (!price) return []
     const normal = toPrice(hit.compare_at_price_max ?? '')
+    const priceKind = kindForDiscount(price, normal && normal > price ? normal : null)
     return [{
       store: store.name,
       title: hit.title,
       price,
       normalPrice: normal && normal > price ? normal : null,
+      priceKind,
+      priceLabel: labelForKind(priceKind),
       url: new URL(hit.url, `https://${store.host}`).toString().replace(/\?.*$/, ''),
       image: hit.image ?? '',
       available: hit.available !== false,

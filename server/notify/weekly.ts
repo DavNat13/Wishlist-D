@@ -8,6 +8,7 @@ import { emailEnabled, sendMail } from './mailer.js'
 import { todayInSantiago } from './reminders.js'
 import { summarizeWeekly } from './weeklyData.js'
 import type { WeeklySummary } from './weeklyData.js'
+import { renderWeeklyHtml } from './weeklyEmail.js'
 
 export { summarizeWeekly } from './weeklyData.js'
 
@@ -44,19 +45,7 @@ export function renderWeekly(
     ]),
   ]
   const text = `${escape(textLines.join('\n'))}\n\nAbrir Wishlist-D: ${escape(appUrl)}`
-  const list = (items: string[], empty: string) => {
-    const entries = items.length ? items : [empty]
-    return `<ul style="margin:6px 0 14px;padding-left:18px">${entries.map((entry) => `<li>${escape(entry)}</li>`).join('')}</ul>`
-  }
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px">
-    <h2 style="margin:0 0 8px">${escape(subject)}</h2>
-    <p style="color:#475569;margin:0 0 12px">Semana del ${escape(todayInSantiago(now))}</p>
-    <p style="margin:0 0 4px"><strong>Pendientes:</strong> ${summary.pendingCount} · total ${escape(money(summary.pendingTotal))}</p>
-    <p style="margin:0 0 4px"><strong>Gasto del mes:</strong> ${escape(money(summary.spentThisMonth))}</p>
-    <p style="margin:0 0 4px"><strong>Ahorro del mes:</strong> ${escape(money(summary.savedThisMonth))}</p>
-    ${budget ? `<p style="margin:0 0 4px">${escape(budget)}</p>` : ''}
-    ${groups.map((group) => `<h3 style="margin:18px 0 6px">${escape(group.title)}</h3>${list(group.items, group.empty)}`).join('')}
-    <p style="margin-top:16px"><a href="${escape(appUrl)}">Abrir Wishlist-D</a></p></div>`
+  const html = renderWeeklyHtml(summary, state, now)
   return { subject, text, html }
 }
 

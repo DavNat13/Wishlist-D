@@ -35,7 +35,9 @@ export interface ProductData {
   marketRef: string
 }
 
+export type SourceReport = (source: string) => void
+
 export interface Searcher {
   name: string
-  search(query: string, type: ProductType): Promise<Offer[]>
+  search(query: string, type: ProductType, report?: SourceReport): Promise<Offer[]>
 }

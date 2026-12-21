@@ -1,12 +1,18 @@
 // server/market/compare.ts
 import type { ProductType } from '../types.js'
+import { abc } from './abc.js'
+import { cached, marketKey } from './cache.js'
+import { easy } from './easy.js'
 import { falabella } from './falabella.js'
 import { MATCH_THRESHOLD, searchQueries, similarity, tokens } from './match.js'
 import { magento } from './magento.js'
 import { retail } from './retail.js'
 import { shopify } from './shopify.js'
+import { sodimac } from './sodimac.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
-import type { Offer } from './types.js'
+import { SOURCE_TIMEOUT_MS, withTimeout } from './timeout.js'
+import type { Offer, Searcher, SourceReport } from './types.js'
+import { vtexStores } from './vtex.js'
 import { COLORS } from './vocab.js'
 
 export interface Comparison {
@@ -16,8 +22,11 @@ export interface Comparison {
   failed: string[]
 }
 
-export async function settleSources(entries: Array<[string, Promise<Offer[]>]>): Promise<{ offers: Offer[]; failed: string[] }> {
-  const results = await Promise.allSettled(entries.map(([, promise]) => promise))
+export async function settleSources(
+  entries: Array<[string, Promise<Offer[]>]>,
+  ms = SOURCE_TIMEOUT_MS,
+): Promise<{ offers: Offer[]; failed: string[] }> {
+  const results = await Promise.allSettled(entries.map(([name, promise]) => withTimeout(promise, ms, name)))
   const offers: Offer[] = []
   const failed: string[] = []
   results.forEach((result, index) => {
@@ -25,6 +34,17 @@ export async function settleSources(entries: Array<[string, Promise<Offer[]>]>):
     else failed.push(entries[index][0])
   })
   return { offers, failed: [...new Set(failed)] }
+}
+
+const SEARCHERS: Searcher[] = [falabella, retail, sodimac, easy, abc, vtexStores, shopify, magento]
+
+export async function searchAll(query: string, type: ProductType): Promise<{ offers: Offer[]; failed: string[] }> {
+  const failed: string[] = []
+  const report: SourceReport = (source) => { failed.push(source) }
+  const entries = SEARCHERS.map((searcher) =>
+    [searcher.name, searcher.search(query, type, report)] as [string, Promise<Offer[]>])
+  const result = await settleSources(entries)
+  return { offers: result.offers, failed: [...new Set([...failed, ...result.failed])] }
 }
 
 async function fromSoloTodo(name: string, type: ProductType, ref: string): Promise<Comparison | null> {
@@ -58,24 +78,18 @@ export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offe
 
 async function fromSearch(name: string, type: ProductType, failed: string[]): Promise<Comparison> {
   const query = searchQueries(name)[0] ?? name
-  const entries: Array<[string, Promise<Offer[]>]> = [
-    ['Falabella', falabella.search(query, type)],
-    ['Multitiendas', retail.search(query, type)],
-    ['Tiendas Shopify', shopify.search(query, type)],
-    ['Tiendas Magento', magento.search(query, type)],
-  ]
-  const result = await settleSources(entries)
+  const result = await searchAll(query, type)
   failed.push(...result.failed)
   const scored = bestPerSeller(name, result.offers)
   return {
     offers: scored.map((entry) => entry.offer),
     scores: scored.map((entry) => entry.score),
     marketRef: '',
-    failed,
+    failed: [...new Set(failed)],
   }
 }
 
-export async function compare(name: string, type: ProductType, ref = ''): Promise<Comparison> {
+async function compareUncached(name: string, type: ProductType, ref: string): Promise<Comparison> {
   const failed: string[] = []
   if (supports(type) || ref.startsWith('solotodo:')) {
     try {
@@ -86,6 +100,12 @@ export async function compare(name: string, type: ProductType, ref = ''): Promis
     }
   }
   return fromSearch(name, type, failed)
+}
+
+export async function compare(name: string, type: ProductType, ref = ''): Promise<Comparison> {
+  const key = `compare|${marketKey(name, type, ref)}`
+  const value = await cached(key, () => compareUncached(name, type, ref), (result) => result.offers.length > 0)
+  return { ...value, offers: [...value.offers], scores: [...value.scores], failed: [...value.failed] }
 }
 
 export function hostOf(url: string): string {

@@ -2,6 +2,7 @@
 import type { ProductType } from '../types.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson, toPrice } from './http.js'
+import { STORE_TIMEOUT_MS, withTimeout } from './timeout.js'
 import type { Offer, Searcher } from './types.js'
 
 export const SHOPIFY_STORES: Array<{ host: string; name: string; types: ProductType[] }> = [
@@ -95,9 +96,16 @@ async function searchStore(store: (typeof SHOPIFY_STORES)[number], query: string
 
 export const shopify: Searcher = {
   name: 'Tiendas Shopify',
-  async search(query, type) {
+  async search(query, type, report) {
     const stores = SHOPIFY_STORES.filter((store) => store.types.includes(type))
-    const results = await Promise.allSettled(stores.map((store) => searchStore(store, query)))
+    const results = await Promise.allSettled(stores.map(async (store) => {
+      try {
+        return await withTimeout(searchStore(store, query), STORE_TIMEOUT_MS, store.name)
+      } catch (error) {
+        report?.(store.name)
+        throw error
+      }
+    }))
     return results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
   },
 }

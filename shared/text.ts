@@ -15,7 +15,11 @@ export function isSport(input: string): boolean {
   return SPORT.some((word) => text.includes(word))
 }
 
-const ENTITIES: Record<string, string> = { quot: '"', amp: '&', apos: "'", lt: '<', gt: '>', nbsp: ' ' }
+const ENTITIES: Record<string, string> = {
+  quot: '"', amp: '&', apos: "'", lt: '<', gt: '>', nbsp: ' ', ordm: 'º', ordf: 'ª',
+  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', uuml: 'ü', ntilde: 'ñ',
+  iexcl: '¡', iquest: '¿', deg: '°', euro: '€', ndash: '–', mdash: '—', hellip: '…',
+}
 
 export function decodeEntities(text: string): string {
   return text

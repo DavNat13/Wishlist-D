@@ -2,6 +2,7 @@
 import type { ProductType } from '../types.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson } from './http.js'
+import { STORE_TIMEOUT_MS, withTimeout } from './timeout.js'
 import type { Offer, Searcher } from './types.js'
 
 export const MAGENTO_STORES: Array<{ host: string; name: string; types: ProductType[] }> = [
@@ -51,9 +52,16 @@ async function searchStore(store: (typeof MAGENTO_STORES)[number], query: string
 
 export const magento: Searcher = {
   name: 'Tiendas Magento',
-  async search(query, type) {
+  async search(query, type, report) {
     const stores = MAGENTO_STORES.filter((store) => store.types.includes(type))
-    const results = await Promise.allSettled(stores.map((store) => searchStore(store, query)))
+    const results = await Promise.allSettled(stores.map(async (store) => {
+      try {
+        return await withTimeout(searchStore(store, query), STORE_TIMEOUT_MS, store.name)
+      } catch (error) {
+        report?.(store.name)
+        throw error
+      }
+    }))
     return results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
   },
 }

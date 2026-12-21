@@ -2,6 +2,7 @@
 import { getHtml } from './http.js'
 import { listingsFrom } from './listings.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
+import { STORE_TIMEOUT_MS, withTimeout } from './timeout.js'
 import type { Offer, Searcher } from './types.js'
 
 interface RetailStore {
@@ -47,8 +48,15 @@ async function searchStore(store: RetailStore, query: string): Promise<Offer[]> 
 
 export const retail: Searcher = {
   name: 'Multitiendas',
-  async search(query) {
-    const results = await Promise.allSettled(RETAIL_STORES.map((store) => searchStore(store, query)))
+  async search(query, _type, report) {
+    const results = await Promise.allSettled(RETAIL_STORES.map(async (store) => {
+      try {
+        return await withTimeout(searchStore(store, query), STORE_TIMEOUT_MS, store.name)
+      } catch (error) {
+        report?.(store.name)
+        throw error
+      }
+    }))
     return results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
   },
 }

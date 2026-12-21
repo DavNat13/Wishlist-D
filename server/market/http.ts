@@ -30,15 +30,15 @@ export class HttpError extends Error {
   }
 }
 
-async function follow(url: string, accept: string): Promise<Response> {
+async function follow(url: string, accept: string, timeoutMs: number, headers: Record<string, string> = {}): Promise<Response> {
   let current = url
   for (let hop = 0; hop < 5; hop += 1) {
     const target = await resolvePublic(current)
     await throttle(target.host)
     const response = await fetch(target.url, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
-      headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'es-CL,es;q=0.9' },
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { 'User-Agent': UA, Accept: accept, 'Accept-Language': 'es-CL,es;q=0.9', ...headers },
     })
     const location = response.headers.get('location')
     if (response.status < 300 || response.status >= 400 || !location) return response
@@ -47,12 +47,12 @@ async function follow(url: string, accept: string): Promise<Response> {
   throw new Error('too_many_redirects')
 }
 
-async function request(url: string, accept: string): Promise<string> {
+async function request(url: string, accept: string, timeoutMs = 15000, headers: Record<string, string> = {}): Promise<string> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     let response: Response
     let body: string
     try {
-      response = await follow(url, accept)
+      response = await follow(url, accept, timeoutMs, headers)
       body = await response.text()
     } catch (error) {
       if (!isRetryableError(error) || attempt === 2) throw error
@@ -80,12 +80,12 @@ async function request(url: string, accept: string): Promise<string> {
   throw new HttpError(429, url)
 }
 
-export async function getJson<T>(url: string): Promise<T> {
-  return JSON.parse(await request(url, 'application/json')) as T
+export async function getJson<T>(url: string, timeoutMs = 15000, headers: Record<string, string> = {}): Promise<T> {
+  return JSON.parse(await request(url, 'application/json', timeoutMs, headers)) as T
 }
 
-export function getHtml(url: string): Promise<string> {
-  return request(url, 'text/html,application/xhtml+xml')
+export function getHtml(url: string, timeoutMs = 15000): Promise<string> {
+  return request(url, 'text/html,application/xhtml+xml', timeoutMs)
 }
 
 export function nextData<T>(html: string): T | null {

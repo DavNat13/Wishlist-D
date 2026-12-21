@@ -20,6 +20,7 @@ interface Props {
   onFilters: (patch: Partial<Filters>) => void
   onSettings: (patch: Partial<Settings>) => void
   onAdd: () => void
+  onFind?: () => void
   onOpen: (item: Item) => void
   onEdit: (item: Item) => void
   onDelete: (item: Item) => void
@@ -37,6 +38,7 @@ export function WishlistView({
   onFilters,
   onSettings,
   onAdd,
+  onFind,
   onOpen,
   onEdit,
   onDelete,
@@ -66,6 +68,7 @@ export function WishlistView({
         theme={data.settings.theme}
         onTheme={changeTheme}
         onAdd={onAdd}
+        onFind={onFind}
         searchRef={searchRef}
         count={sums.pendingCount}
         onOpenItem={onOpenItem}
@@ -96,7 +99,7 @@ export function WishlistView({
           onManage={onManage}
         />
         {filtered.length === 0 ? (
-          <EmptyState tab={filters.tab} filtered={isFiltered} onAdd={onAdd} />
+          <EmptyState tab={filters.tab} filtered={isFiltered} onAdd={onAdd} onFind={onFind} />
         ) : (
           <ItemGrid
             items={filtered}

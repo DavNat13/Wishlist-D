@@ -8,6 +8,7 @@ import { CategoryManager } from './components/CategoryManager/CategoryManager'
 import { DuplicateDialog } from './components/DuplicateDialog/DuplicateDialog'
 import { ItemDetail } from './components/ItemDetail/ItemDetail'
 import { ItemModal } from './components/ItemModal/ItemModal'
+import { ProductSearch } from './components/ProductSearch/ProductSearch'
 import { WishlistView } from './components/WishlistView/WishlistView'
 import { useCapture } from './hooks/useCapture'
 import { useItemActions } from './hooks/useItemActions'
@@ -23,6 +24,7 @@ export default function App() {
   const actions = useItemActions()
   const [managing, setManaging] = useState(false)
   const [buying, setBuying] = useState<Item | null>(null)
+  const [finderOpen, setFinderOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
   const itemParamDone = useRef(false)
   const data = state.data
@@ -94,6 +96,7 @@ export default function App() {
           saveSettings(patch).catch(() => toast.push('No se pudo guardar el ajuste', 'error'))
         }}
         onAdd={openNew}
+        onFind={state.offline ? undefined : () => setFinderOpen(true)}
         onOpen={(item) => setDetailId(item.id)}
         onEdit={edit}
         onDelete={erase}
@@ -108,7 +111,12 @@ export default function App() {
           onToggleBought={askBought} onDelete={erase} onState={replace} />
       ) : null}
       {modal ? (
-        <ItemModal initial={modal} categories={categories} onClose={() => setModal(null)} onSave={save} onBulk={capture.openBulk} />
+        <ItemModal initial={modal} categories={categories} onClose={() => setModal(null)} onSave={save} onBulk={capture.openBulk}
+          onFind={state.offline ? undefined : () => { setModal(null); setFinderOpen(true) }} />
+      ) : null}
+      {finderOpen ? (
+        <ProductSearch onClose={() => setFinderOpen(false)}
+          onPick={(offer) => { setFinderOpen(false); capture.openFromSearch(offer) }} />
       ) : null}
       {capture.bulkOpen ? (
         <BulkAddModal onClose={() => capture.setBulkOpen(false)} onCompare={actions.compare} />

@@ -1,0 +1,125 @@
+/* src/components/ProductSearch/ProductSearchRow.css */
+.finder__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.finder__row.is-best {
+  border-color: var(--success);
+}
+
+.finder__thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.finder__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.finder__info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.finder__store {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.finder__best {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  font-size: 10.5px;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--success-text);
+}
+
+.finder__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.finder__price {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+
+.finder__price b {
+  font-size: 14px;
+}
+
+.finder__price s {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.finder__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.finder__actions .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 640px) {
+  .finder__row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
+  }
+
+  .finder__thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .finder__price {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-items: start;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .finder__actions {
+    grid-column: 2;
+  }
+}

@@ -144,3 +144,5 @@ export interface PreviewCompare {
   failed: string[]
   marketRef: string
 }
+
+export type { SearchOffer, SearchResponse } from './searchTypes'

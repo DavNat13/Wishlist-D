@@ -1,11 +1,12 @@
 // src/hooks/useCapture.ts
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { classifyProduct, sizeSystemFor } from '../../shared/classifyProduct'
 import { readShare } from '../../shared/share'
 import { draftFrom, emptyDraft } from '../components/ItemModal/draft'
 import type { Draft } from '../components/ItemModal/draft'
 import { DuplicateError } from '../lib/api'
 import type { NewCategory } from '../lib/api'
-import type { Item, State } from '../types'
+import type { Item, SearchOffer, State } from '../types'
 import type { useItemActions } from './useItemActions'
 
 interface Duplicate {
@@ -36,6 +37,23 @@ export function useCapture(
     if (!canCapture) return
     setDetailId(null)
     setModal(emptyDraft(categoryId))
+  }, [canCapture, categoryId])
+
+  const openFromSearch = useCallback((offer: SearchOffer) => {
+    if (!canCapture) return
+    const type = classifyProduct(`${offer.title} ${offer.url}`)
+    setDetailId(null)
+    setModal({
+      ...emptyDraft(categoryId),
+      name: offer.title,
+      price: offer.price,
+      url: offer.url,
+      image: offer.image,
+      store: offer.store,
+      productType: type,
+      sizeSystem: sizeSystemFor(type, offer.title),
+      size: type === 'accessory' ? 'Única' : '',
+    })
   }, [canCapture, categoryId])
 
   useEffect(() => {
@@ -91,6 +109,6 @@ export function useCapture(
   return {
     modal, detailId, duplicate, bulkOpen, saving,
     setModal, setDetailId, setDuplicate, setBulkOpen,
-    openNew, edit, save, openBulk, openDuplicate,
+    openNew, openFromSearch, edit, save, openBulk, openDuplicate,
   }
 }

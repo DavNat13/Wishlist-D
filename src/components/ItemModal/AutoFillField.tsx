@@ -1,6 +1,6 @@
 // src/components/ItemModal/AutoFillField.tsx
 import { useEffect, useRef, useState } from 'react'
-import { LoaderCircle, Sparkles } from 'lucide-react'
+import { LoaderCircle, PackageSearch, Sparkles } from 'lucide-react'
 import { preview } from '../../lib/api'
 import type { PreviewResult } from '../../types'
 
@@ -10,11 +10,12 @@ interface Props {
   onUrl: (value: string) => void
   onResult: (result: PreviewResult) => void
   onError: (message: string) => void
+  onFind?: () => void
 }
 
 const VALID = /^https?:\/\/[^\s/]+\.[^\s/]+/i
 
-export function AutoFillField({ url, autoFill, onUrl, onResult, onError }: Props) {
+export function AutoFillField({ url, autoFill, onUrl, onResult, onError, onFind }: Props) {
   const [busy, setBusy] = useState(false)
   const lastRead = useRef(autoFill ? '' : url.trim())
   const latest = useRef(0)
@@ -61,9 +62,16 @@ export function AutoFillField({ url, autoFill, onUrl, onResult, onError }: Props
           <span className="autofill__text">{busy ? 'Leyendo…' : 'Volver a leer'}</span>
         </button>
       </div>
-      <span className="field__hint">
-        {busy ? 'Buscando nombre, precio, foto y características…' : 'Lee la tienda y la compara con SoloTodo, Falabella y más.'}
-      </span>
+      <div className="autofill__alt">
+        <span className="field__hint">
+          {busy ? 'Buscando nombre, precio, foto y características…' : 'Lee la tienda y la compara con SoloTodo, Falabella y más.'}
+        </span>
+        {onFind ? (
+          <button className="autofill__find" type="button" onClick={onFind}>
+            <PackageSearch size={13} /> Buscar por nombre
+          </button>
+        ) : null}
+      </div>
     </div>
   )
 }

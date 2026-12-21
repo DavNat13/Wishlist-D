@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import type { Item, Notice, OfferView, PreviewCompare, PreviewResult, PricePoint, ProductType, Settings, State } from '../types'
+import type { Item, Notice, OfferView, PreviewCompare, PreviewResult, PricePoint, ProductType, SearchResponse, Settings, State } from '../types'
 import { browserStorage, clearStateCache } from './cache'
 
 let offline = false
@@ -89,6 +89,8 @@ export const preview = (url: string) =>
 
 export const comparePreview = (input: { name: string; productType: ProductType; marketRef?: string }) =>
   request<PreviewCompare>('/api/preview/compare', { method: 'POST', body: JSON.stringify(input) })
+export const searchProducts = (input: { name: string; productType?: ProductType }) =>
+  request<SearchResponse>('/api/preview/search', { method: 'POST', body: JSON.stringify(input) })
 export const getHistory = (id: string) => request<PricePoint[]>(`/api/items/${id}/history`)
 
 export const getOffers = (id: string) => request<OfferView[]>(`/api/items/${id}/offers`)

@@ -23,9 +23,10 @@ interface Props {
   onClose: () => void
   onSave: (draft: Draft, newCategory?: NewCategory) => Promise<void>
   onBulk: () => void
+  onFind?: () => void
 }
 
-export function ItemModal({ initial, categories, onClose, onSave, onBulk }: Props) {
+export function ItemModal({ initial, categories, onClose, onSave, onBulk, onFind }: Props) {
   const state = useItemDraft(initial, categories)
   const [busy, setBusy] = useState(false)
   const { draft } = state
@@ -65,6 +66,7 @@ export function ItemModal({ initial, categories, onClose, onSave, onBulk }: Prop
           onUrl={(value) => state.set('url', value)}
           onResult={state.apply}
           onError={state.setError}
+          onFind={onFind}
         />
         <PreviewOffers
           name={draft.name}

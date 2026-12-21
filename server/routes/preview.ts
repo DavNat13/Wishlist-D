@@ -4,6 +4,7 @@ import { PRODUCT_TYPES } from '../../shared/productTypes.js'
 import { classifyProduct } from '../../shared/classifyProduct.js'
 import { readProduct } from '../market/reader.js'
 import { applyReferential, compareOffers } from '../market/previewCompare.js'
+import { searchByName } from '../market/searchByName.js'
 import type { ProductType } from '../types.js'
 
 export const previewRouter = Router()
@@ -38,5 +39,21 @@ previewRouter.post('/preview/compare', async (req, res) => {
     res.json(await compareOffers(name, type, marketRef))
   } catch {
     res.status(502).json({ error: 'compare_failed' })
+  }
+})
+
+previewRouter.post('/preview/search', async (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 120) : ''
+  if (name.length < 3) {
+    res.status(400).json({ error: 'name_required' })
+    return
+  }
+  const type = PRODUCT_TYPES.includes(req.body?.productType as ProductType)
+    ? (req.body.productType as ProductType)
+    : classifyProduct(name)
+  try {
+    res.json(await searchByName(name, type))
+  } catch {
+    res.status(502).json({ error: 'search_failed' })
   }
 })

@@ -56,7 +56,7 @@ Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibu
 <td valign="top">
 
 ### 🏪 Comparador de tiendas
-Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sparta y 15 tiendas Shopify. Muestra el vendedor y distingue tienda oficial de marketplace.
+Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta y tiendas Shopify y Magento. También puedes buscar por nombre sin tener el link. Muestra el vendedor y distingue tienda oficial de marketplace.
 
 </td>
 <td valign="top">
@@ -262,7 +262,7 @@ Wishlist-D/
 
 ## 🤝 Uso responsable de datos
 
-El comparador usa APIs públicas (SoloTodo, Shopify, Magento) y páginas públicas de producto, con pausas entre consultas, reintentos moderados y sin eludir protecciones anti-bots. Las tiendas que bloquean el acceso automatizado no se consultan.
+El comparador usa APIs públicas (SoloTodo, Shopify, Magento, VTEX) y páginas públicas de producto, con pausas entre consultas, timeouts, reintentos moderados y sin eludir protecciones anti-bots. Las tiendas que bloquean el acceso automatizado (Ripley, Lider, Corona, Decathlon, Nike, Adidas, entre otras) no se consultan como fuentes directas; las ofertas de Mercado Libre se cubren a través de SoloTodo. Los resultados se guardan en caché por nombre y se informa qué fuentes no respondieron.
 
 <br />
 

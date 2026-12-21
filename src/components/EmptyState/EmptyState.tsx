@@ -1,14 +1,15 @@
 // src/components/EmptyState/EmptyState.tsx
-import { PackageCheck, Plus, SearchX, ShoppingBag } from 'lucide-react'
+import { PackageCheck, PackageSearch, Plus, SearchX, ShoppingBag } from 'lucide-react'
 import './EmptyState.css'
 
 interface Props {
   tab: 'pending' | 'bought'
   filtered: boolean
   onAdd: () => void
+  onFind?: () => void
 }
 
-export function EmptyState({ tab, filtered, onAdd }: Props) {
+export function EmptyState({ tab, filtered, onAdd, onFind }: Props) {
   const Icon = filtered ? SearchX : tab === 'bought' ? PackageCheck : ShoppingBag
   return (
     <div className="empty">
@@ -26,9 +27,16 @@ export function EmptyState({ tab, filtered, onAdd }: Props) {
             : 'Añade la primera cosa que te gustaría comprar.'}
       </p>
       {!filtered && tab === 'pending' ? (
-        <button className="btn btn--primary" onClick={onAdd}>
-          <Plus size={17} /> Añadir artículo
-        </button>
+        <div className="empty__actions">
+          <button className="btn btn--primary" onClick={onAdd}>
+            <Plus size={17} /> Añadir artículo
+          </button>
+          {onFind ? (
+            <button className="btn" onClick={onFind}>
+              <PackageSearch size={16} /> Buscar por nombre
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

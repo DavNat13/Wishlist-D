@@ -1,6 +1,6 @@
 // src/components/Header/Header.tsx
 import type { RefObject } from 'react'
-import { Moon, Plus, Search, ShoppingBag, Sun } from 'lucide-react'
+import { Moon, PackageSearch, Plus, Search, ShoppingBag, Sun } from 'lucide-react'
 import { AccountMenu } from '../Account/AccountMenu'
 import { NotificationBell } from '../Notifications/NotificationBell'
 import './Header.css'
@@ -11,12 +11,13 @@ interface Props {
   theme: 'dark' | 'light'
   onTheme: () => void
   onAdd: () => void
+  onFind?: () => void
   searchRef: RefObject<HTMLInputElement | null>
   count: number
   onOpenItem: (id: string) => void
 }
 
-export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, count, onOpenItem }: Props) {
+export function Header({ search, onSearch, theme, onTheme, onAdd, onFind, searchRef, count, onOpenItem }: Props) {
   return (
     <header className="header">
       <div className="shell header__inner">
@@ -48,6 +49,11 @@ export function Header({ search, onSearch, theme, onTheme, onAdd, searchRef, cou
           <button className="icon-btn" onClick={onTheme} aria-label="Cambiar tema" title="Cambiar tema">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+          {onFind ? (
+            <button className="icon-btn" onClick={onFind} aria-label="Buscar producto por nombre" title="Buscar producto por nombre">
+              <PackageSearch size={18} />
+            </button>
+          ) : null}
           <button className="btn btn--primary header__add" onClick={onAdd}>
             <Plus size={17} /> Añadir
           </button>

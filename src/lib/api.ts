@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import type { Item, Notice, OfferView, PreviewResult, PricePoint, Settings, State } from '../types'
+import type { Item, Notice, OfferView, PreviewCompare, PreviewResult, PricePoint, ProductType, Settings, State } from '../types'
 import { browserStorage, clearStateCache } from './cache'
 
 let offline = false
@@ -87,6 +87,8 @@ export const saveSettings = (patch: Partial<Settings>) =>
 export const preview = (url: string) =>
   request<PreviewResult>('/api/preview', { method: 'POST', body: JSON.stringify({ url }) })
 
+export const comparePreview = (input: { name: string; productType: ProductType; marketRef?: string }) =>
+  request<PreviewCompare>('/api/preview/compare', { method: 'POST', body: JSON.stringify(input) })
 export const getHistory = (id: string) => request<PricePoint[]>(`/api/items/${id}/history`)
 
 export const getOffers = (id: string) => request<OfferView[]>(`/api/items/${id}/offers`)
@@ -95,10 +97,7 @@ export const refreshItem = (id: string) =>
   request<{ summary: { changed: number; notices: number; failed: number }; state: State }>(`/api/items/${id}/refresh`, { method: 'POST' })
 
 export const compareItem = (id: string) =>
-  request<{ summary: { changed: number; notices: number; failed: number; warnings?: number }; state: State }>(
-    `/api/items/${id}/compare`,
-    { method: 'POST' },
-  )
+  request<{ summary: { changed: number; notices: number; failed: number; warnings?: number }; state: State }>(`/api/items/${id}/compare`, { method: 'POST' })
 
 export interface NoticeList {
   notices: Notice[]

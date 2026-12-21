@@ -67,14 +67,22 @@ export interface BestOffer {
   url: string
 }
 
-export interface OfferView extends BestOffer {
-  title: string
+export interface OfferSummary {
+  priceKind: PriceKind
+  priceLabel: string
   normalPrice: number | null
+  store: string
+  price: number
+  url: string
+  title: string
+  seller: string
+  marketplace: boolean
+}
+
+export interface OfferView extends OfferSummary {
   image: string
   source: string
   score: number
-  seller: string
-  marketplace: boolean
   seenAt: string
 }
 
@@ -126,4 +134,13 @@ export interface PreviewResult {
   available?: boolean | null
   brand?: string
   marketRef?: string
+  priceReferential?: boolean
+  offers?: OfferSummary[]
+  failed?: string[]
+}
+
+export interface PreviewCompare {
+  offers: OfferSummary[]
+  failed: string[]
+  marketRef: string
 }

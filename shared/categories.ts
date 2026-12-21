@@ -22,12 +22,42 @@ const CANDIDATES: Record<ProductType, string[]> = {
 
 export const normalizeName = normalize
 
+const NAME_RULES: Array<{ category: string; words: string[] }> = [
+  { category: 'Perfumes', words: ['perfume', 'perfumes', 'colonia', 'colonias', 'eau de parfum', 'eau de toilette', 'edp', 'edt', 'desodorante', 'maquillaje', 'labial', 'shampoo', 'acondicionador', 'serum', 'cosmetica', 'cosmetico'] },
+  { category: 'Libros', words: ['libro', 'libros', 'novela', 'comic', 'manga', 'enciclopedia', 'cuaderno'] },
+  { category: 'Juguetes', words: ['juguete', 'juguetes', 'lego', 'muneca', 'muneco', 'peluche', 'rompecabezas', 'didactico', 'didacticos'] },
+  { category: 'Muebles', words: ['mueble', 'muebles', 'silla', 'mesa', 'escritorio', 'estante', 'closet', 'cama', 'sofa', 'comoda', 'velador', 'repisa'] },
+  { category: 'Herramientas', words: ['taladro', 'martillo', 'destornillador', 'herramienta', 'herramientas', 'sierra', 'atornillador', 'llave ajustable', 'nivel laser'] },
+  { category: 'Bebé', words: ['bebe', 'biberon', 'cuna', 'panal', 'panales', 'mamadera', 'coche de bebe', 'silla de auto'] },
+  { category: 'Mascotas', words: ['mascota', 'mascotas', 'perro', 'gato', 'alimento para perro', 'alimento para gato', 'arena para gato', 'juguete para perro'] },
+  { category: 'Supermercado', words: ['supermercado', 'abarrote', 'abarrotes', 'leche', 'arroz', 'aceite', 'cafe molido', 'galleta', 'detergente', 'papel higienico', 'azucar', 'harina', 'fideos'] },
+  { category: 'Joyería', words: ['joya', 'joyas', 'anillo', 'collar', 'pulsera', 'aros', 'cadena de oro'] },
+  { category: 'Deporte', words: ['pelota', 'bicicleta', 'mancuerna', 'mancuernas', 'pesa', 'pesas', 'esterilla', 'balon', 'raqueta', 'guantes de boxeo'] },
+]
+
+const COLORS = ['#5B8DEF', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8', '#3DD6D0', '#E11D48', '#65A30D']
+
+function escape(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function matchesName(name: string, word: string): boolean {
+  const text = normalize(name)
+  return word.includes(' ') ? text.includes(word) : new RegExp(`\\b${escape(word)}\\b`).test(text)
+}
+
+export function categoryColor(name: string): string {
+  const key = normalizeName(name)
+  const sum = [...key].reduce((total, char) => total + char.charCodeAt(0), 0)
+  return COLORS[sum % COLORS.length]
+}
+
 export function categoryCandidates(type: ProductType, name: string): string[] {
+  const named = NAME_RULES.filter((rule) => rule.words.some((word) => matchesName(name, word))).map((rule) => rule.category)
+  const sport = isSport(name) && (type === 'clothing' || type === 'shoes' || type === 'accessory') ? ['Deporte'] : []
+  if (named.length) return [...new Set([...named, ...sport])]
   const base = CANDIDATES[type] ?? ['Otros']
-  if (isSport(name) && (type === 'clothing' || type === 'shoes' || type === 'accessory')) {
-    return ['Deporte', ...base]
-  }
-  return base
+  return [...new Set([...sport, ...base])]
 }
 
 export function suggestedCategory(type: ProductType, name: string): string {

@@ -46,15 +46,20 @@ function categoryIds(): Promise<Map<string, number>> {
   return categories
 }
 
+const UNFILTERED: ProductType[] = ['other', 'camera']
+
 export function supports(type: ProductType): boolean {
-  return Boolean(CATEGORIES[type])
+  return Boolean(CATEGORIES[type]) || UNFILTERED.includes(type)
+}
+
+async function categoryFilter(names: string[] | undefined): Promise<string> {
+  if (!names) return ''
+  const ids = await categoryIds()
+  return names.map((name) => ids.get(name)).filter(Boolean).map((id) => `&categories=${id}`).join('')
 }
 
 export async function findProduct(query: string, type: ProductType): Promise<{ id: number; name: string; image: string; score: number } | null> {
-  const names = CATEGORIES[type]
-  if (!names) return null
-  const ids = await categoryIds()
-  const filter = names.map((name) => ids.get(name)).filter(Boolean).map((id) => `&categories=${id}`).join('')
+  const filter = await categoryFilter(CATEGORIES[type])
   for (const search of searchQueries(query)) {
     const url = `${API}/products/?search=${encodeURIComponent(search)}&page_size=12${filter}`
     const { results } = await getJson<{ results: ProductHit[] }>(url)

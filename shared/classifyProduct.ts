@@ -25,7 +25,7 @@ const RULES: Rule[] = [
   { type: 'appliance', weight: 3, words: ['refrigerador', 'lavadora', 'secadora', 'microondas', 'aire acondicionado', 'aspiradora', 'hervidor', 'freidora', 'lavavajillas'] },
   { type: 'clothing', weight: 3, words: ['polera', 'camiseta', 'camisa', 'poleron', 'chaqueta', 'parka', 'pantalon', 'short', 'vestido', 'ropa', 'buzo', 'jean', 'legging', 'calza'] },
   { type: 'shoes', weight: 4, words: ['zapatilla', 'zapatillas', 'zapato', 'botin', 'sandalia', 'sneaker', 'calzado'] },
-  { type: 'accessory', weight: 3, words: ['gorra', 'gorro', 'mochila', 'calcetin', 'calcetines', 'guante', 'cinturon', 'bufanda', 'lentes de sol'] },
+  { type: 'accessory', weight: 3, words: ['gorra', 'gorro', 'mochila', 'calcetin', 'calcetines', 'guante', 'cinturon', 'bufanda', 'lentes de sol', 'perfume', 'colonia', 'eau de parfum', 'eau de toilette', 'desodorante', 'maquillaje', 'labial', 'shampoo', 'acondicionador'] },
   { type: 'shoes', weight: 1, words: ['running', 'trail', 'tenis'] },
 ]
 

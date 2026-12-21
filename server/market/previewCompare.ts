@@ -1,0 +1,32 @@
+// server/market/previewCompare.ts
+import type { PreviewCompare, ProductType } from '../types.js'
+import { compare, hostOf } from './compare.js'
+import type { ReadResult } from './reader.js'
+import { toOfferSummary } from './offerView.js'
+import { kindForDiscount, labelForKind } from './priceKind.js'
+
+export async function compareOffers(name: string, type: ProductType, marketRef = ''): Promise<PreviewCompare> {
+  const result = await compare(name, type, marketRef)
+  return {
+    offers: result.offers.filter((offer) => offer.available).map(toOfferSummary),
+    failed: result.failed,
+    marketRef: result.marketRef,
+  }
+}
+
+export async function applyReferential(result: ReadResult, url: string): Promise<void> {
+  const found = await compareOffers(result.name, result.productType, result.marketRef)
+  result.failed = found.failed
+  if (!found.offers.length) return
+  const best = found.offers.find((offer) => hostOf(offer.url) === hostOf(url)) ?? found.offers[0]
+  result.price = best.price
+  result.normalPrice = best.normalPrice
+  result.priceKind = best.priceKind === 'unknown' ? kindForDiscount(best.price, best.normalPrice) : best.priceKind
+  result.priceLabel = best.priceLabel || labelForKind(result.priceKind)
+  result.available = true
+  result.store = result.store || best.store
+  result.marketRef = result.marketRef || found.marketRef
+  result.priceReferential = true
+  result.partial = false
+  result.offers = found.offers
+}

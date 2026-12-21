@@ -1,6 +1,17 @@
 // server/store/seed.ts
 import type { Item, State } from '../types.js'
 
+const CATEGORIES: Array<[string, string, string]> = [
+  ['deporte', 'Deporte', '#34D399'], ['tecnologia', 'Tecnología', '#5B8DEF'],
+  ['informatica', 'Informática', '#60A5FA'], ['hogar', 'Hogar', '#F59E0B'],
+  ['ropa', 'Ropa', '#A78BFA'], ['calzado', 'Calzado', '#FB923C'],
+  ['perfumes', 'Perfumes', '#F472B6'], ['libros', 'Libros', '#3DD6D0'],
+  ['juguetes', 'Juguetes', '#E11D48'], ['muebles', 'Muebles', '#65A30D'],
+  ['herramientas', 'Herramientas', '#94A3B8'], ['bebe', 'Bebé', '#F9A8D4'],
+  ['mascotas', 'Mascotas', '#A16207'], ['supermercado', 'Supermercado', '#0D9488'],
+  ['joyeria', 'Joyería', '#D97706'], ['otros', 'Otros', '#94A3B8'],
+]
+
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * 86400000).toISOString()
 }
@@ -27,15 +38,7 @@ export function createSeed(): State {
       currency: 'CLP',
       monthlyBudget: 150000,
       theme: 'light',
-      categories: [
-        { id: 'deporte', name: 'Deporte', color: '#34D399', favorite: true, order: 0 },
-        { id: 'tecnologia', name: 'Tecnología', color: '#5B8DEF', favorite: false, order: 1 },
-        { id: 'informatica', name: 'Informática', color: '#60A5FA', favorite: false, order: 2 },
-        { id: 'hogar', name: 'Hogar', color: '#F59E0B', favorite: false, order: 3 },
-        { id: 'ropa', name: 'Ropa', color: '#A78BFA', favorite: false, order: 4 },
-        { id: 'calzado', name: 'Calzado', color: '#FB923C', favorite: false, order: 5 },
-        { id: 'otros', name: 'Otros', color: '#94A3B8', favorite: false, order: 6 },
-      ],
+      categories: CATEGORIES.map(([id, name, color], order) => ({ id, name, color, favorite: id === 'deporte', order })),
     },
     items: [
       item({

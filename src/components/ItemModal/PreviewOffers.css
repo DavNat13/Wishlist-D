@@ -1,0 +1,45 @@
+/* src/components/ItemModal/PreviewOffers.css */
+.preview-offers {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.preview-offers__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.preview-offers__busy,
+.preview-offers__empty,
+.preview-offers__failed {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.preview-offers__busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.offers__row--pick {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+@media (max-width: 560px) {
+  .offers__row--pick {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .offers__row--pick .offers__price {
+    grid-column: 2;
+  }
+
+  .offers__row--pick .btn,
+  .offers__row--pick .offers__go {
+    grid-row: 2;
+  }
+}

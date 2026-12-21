@@ -9,6 +9,7 @@ import { AutoFillField } from './AutoFillField'
 import { DetailsFields } from './DetailsFields'
 import type { Draft } from './draft'
 import { ImageField } from './ImageField'
+import { PreviewOffers } from './PreviewOffers'
 import './ItemModal.css'
 import './ItemModal.form.css'
 import './ItemModal.category.css'
@@ -64,6 +65,16 @@ export function ItemModal({ initial, categories, onClose, onSave, onBulk }: Prop
           onUrl={(value) => state.set('url', value)}
           onResult={state.apply}
           onError={state.setError}
+        />
+        <PreviewOffers
+          name={draft.name}
+          productType={draft.productType}
+          marketRef={draft.marketRef}
+          initial={state.previewOffers}
+          onUse={(offer) => {
+            state.set('price', offer.price)
+            state.set('store', offer.store)
+          }}
         />
         <DetailsFields
           draft={draft}

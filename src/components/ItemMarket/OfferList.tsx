@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { ExternalLink, Trophy } from 'lucide-react'
 import { priceBadge } from '../../../shared/priceLabels'
 import { money } from '../../lib/format'
-import type { OfferView } from '../../types'
+import type { OfferSummary } from '../../types'
 import { SellerTag } from './SellerTag'
 
 interface Props {
-  offers: OfferView[]
+  offers: OfferSummary[]
   price: number
   ownUrl: string
   itemName: string

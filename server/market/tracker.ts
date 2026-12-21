@@ -47,6 +47,7 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
   const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref).catch(() => ({ offers: [], scores: [], marketRef: '', failed: ['comparador'] }))
   const offers = comparison.offers
   const failed = comparison.failed
+  if (offers.length || !failed.length) await replaceOffers(db, item.id, offers, comparison.scores)
   const reading = await ownReading(item, offers)
   const price = reading.price
   if (!price) throw new Error(['sin_precio', ...failed, reading.error].filter(Boolean).join(': ').slice(0, 200))
@@ -63,7 +64,6 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
     warning,
   })
   if (warning) summary.warnings += 1
-  if (comparison) await replaceOffers(db, item.id, offers, comparison.scores)
   const bestOther = offers.filter((o) => o.available && hostOf(o.url) !== hostOf(item.url)).sort((a, b) => a.price - b.price)[0]
   const targetBest = bestOther ? { store: bestOther.store, price: bestOther.price, url: bestOther.url } : null
   if (await checkTarget(db, item, price, targetBest)) summary.notices += 1

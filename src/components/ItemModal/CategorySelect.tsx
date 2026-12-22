@@ -6,7 +6,7 @@ import type { Category } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { NEW_CATEGORY } from './draft'
 
-const COLORS = ['#5B8DEF', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8']
+const COLORS = ['#0033A0', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8']
 
 interface Props {
   categories: Category[]

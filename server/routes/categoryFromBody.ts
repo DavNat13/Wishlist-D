@@ -16,7 +16,7 @@ function read(body: Record<string, unknown>): NewCategory | null {
   const value = raw as Record<string, unknown>
   const name = text(value.name).trim().slice(0, 40)
   if (!name) return null
-  const color = /^#[0-9a-f]{6}$/i.test(text(value.color)) ? text(value.color) : '#5B8DEF'
+  const color = /^#[0-9a-f]{6}$/i.test(text(value.color)) ? text(value.color) : '#0033A0'
   return { name, color }
 }
 

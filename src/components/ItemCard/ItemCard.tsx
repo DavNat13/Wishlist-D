@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Star } from 'lucide-react'
 import { typeLabel } from '../../../shared/productTypes'
 import { verdictFrom } from '../../../shared/priceVerdict'
 import { dateLabel, daysUntil, money } from '../../lib/format'
+import { lowestPrice } from '../../lib/lowestPrice'
 import { summarySpecs } from '../../lib/specs'
 import type { Category, Item } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
@@ -12,6 +13,7 @@ import { CardDeal } from './CardDeal'
 import { BuyBadge } from './BuyBadge'
 import { ItemCardActions } from './ItemCardActions'
 import './ItemCard.css'
+import './ItemCard.best.css'
 import './ItemCard.media.css'
 import './ItemCard.actions.css'
 import './BuyBadge.css'
@@ -39,7 +41,8 @@ export function ItemCard({
   const days = daysUntil(item.targetDate)
   const soon = days !== null && days <= 7 && !item.bought
   const specs = summarySpecs(item.specs, 3)
-  const verdict = verdictFrom(item.priceStats, item.price, item.targetPrice ?? 0)
+  const low = lowestPrice(item)
+  const verdict = verdictFrom(item.priceStats, low.price, item.targetPrice ?? 0)
 
   function open(event: KeyboardEvent) {
     if (event.target !== event.currentTarget) return
@@ -98,8 +101,9 @@ export function ItemCard({
         </div>
         <h3 className="card__name">{item.name}</h3>
         <p className="card__store">
-          {item.store || 'Sin tienda'}
-          {item.quantity > 1 ? ` · x${item.quantity}` : ''}
+          <span>{low.store || 'Sin tienda'}</span>
+          {low.fromOffer ? <span className="card__best">Mejor precio</span> : null}
+          {item.quantity > 1 ? <span>· x{item.quantity}</span> : null}
         </p>
         {specs.length ? (
           <div className="card__specs">
@@ -113,7 +117,7 @@ export function ItemCard({
           <p className="card__notes">{item.notes}</p>
         ) : null}
         <div className="card__foot">
-          <span className="card__price mono">{money(item.price * item.quantity)}</span>
+          <span className={`card__price mono ${low.fromOffer ? 'is-low' : ''}`}>{money(low.price * item.quantity)}</span>
           <BuyBadge verdict={verdict} />
           {item.targetDate ? (
             <span className={`card__date mono ${soon ? 'is-soon' : ''}`}>{dateLabel(item.targetDate)}</span>

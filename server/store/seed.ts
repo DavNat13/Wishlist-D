@@ -2,7 +2,7 @@
 import type { Item, State } from '../types.js'
 
 const CATEGORIES: Array<[string, string, string]> = [
-  ['deporte', 'Deporte', '#34D399'], ['tecnologia', 'Tecnología', '#5B8DEF'],
+  ['deporte', 'Deporte', '#34D399'], ['tecnologia', 'Tecnología', '#0033A0'],
   ['informatica', 'Informática', '#60A5FA'], ['hogar', 'Hogar', '#F59E0B'],
   ['ropa', 'Ropa', '#A78BFA'], ['calzado', 'Calzado', '#FB923C'],
   ['perfumes', 'Perfumes', '#F472B6'], ['libros', 'Libros', '#3DD6D0'],

@@ -10,17 +10,44 @@ import { SOURCE_TIMEOUT_MS, withTimeout } from './timeout.js'
 import type { Offer } from './types.js'
 
 const MIN_SCORE = 0.34
+const STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'para', 'con', 'sin', 'por', 'y', 'e', 'o', 'u', 'en', 'al', 'que', 'su', 'sus', 'se', 'lo'])
+const ACCESSORY = ['cargador', 'cable', 'funda', 'repuesto', 'adaptador', 'soporte', 'protector', 'carcasa', 'alargador', 'enchufe', 'tapa', 'mica', 'estuche', 'correa']
+const JOIN_UNIT = /(\d)\s+(ml|lt|l|g|kg|gb|tb|mb|cm|mm|m|w|v|hz|mah)\b/g
 
-function searchScore(query: string, title: string): number {
+function fold(text: string): string {
+  return normalize(text).replace(JOIN_UNIT, '$1$2').replace(/[^a-z0-9]+/g, ' ').trim()
+}
+
+function stem(word: string): string {
+  if (word.length >= 5 && word.endsWith('es')) return word.slice(0, -2)
+  if (word.length >= 4 && word.endsWith('s')) return word.slice(0, -1)
+  return word
+}
+
+function words(text: string): string[] {
+  return fold(text).split(' ').filter((word) => word.length >= 2 && !STOP.has(word))
+}
+
+function sameWord(wanted: string, candidate: string): boolean {
+  if (candidate === wanted) return true
+  return wanted.length >= 4 && (candidate.startsWith(wanted) || wanted.startsWith(candidate))
+}
+
+export function searchScore(query: string, title: string): number {
+  const wanted = words(query)
+  const have = words(title)
   const base = similarity(query, title)
-  const words = normalize(query).split(/\s+/).filter((word) => word.length >= 3)
-  if (!words.length) return base
-  const text = normalize(title)
-  const hits = words.filter((word) => {
-    const stem = word.replace(/(es|s)$/, '')
-    return text.includes(word) || (stem.length >= 3 && text.includes(stem))
-  }).length
-  return Math.max(base, Number((hits / words.length).toFixed(3)))
+  if (!wanted.length || !have.length) return 0
+  const haveStems = have.map(stem)
+  const wantedStems = wanted.map(stem)
+  const hits = wantedStems.map((word) => haveStems.some((candidate) => sameWord(word, candidate)))
+  const matched = hits.filter(Boolean).length
+  if (!matched) return Number((base * 0.5).toFixed(3))
+  const coverage = matched / wanted.length
+  const leading = hits[0] && haveStems[0] === wantedStems[0] ? 1 : 0
+  const mixed = Number((0.6 * coverage + 0.25 * leading + 0.15 * base).toFixed(3))
+  const extra = haveStems.some((word) => ACCESSORY.includes(word)) && !wantedStems.some((word) => ACCESSORY.includes(word))
+  return extra ? Number((mixed * 0.6).toFixed(3)) : mixed
 }
 
 async function soloOffers(name: string, type: ProductType): Promise<Offer[]> {

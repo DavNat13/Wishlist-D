@@ -20,6 +20,7 @@ function offer(store: string, title: string, price: number): Offer {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  solo.supports.mockReturnValue(true)
   clearMarketCache()
 })
 
@@ -31,8 +32,33 @@ describe('búsqueda por nombre', () => {
     })
     solo.findProduct.mockRejectedValue(new Error('timeout'))
     const result = await searchByName('zapatillas', 'shoes')
-    expect(result.offers).toMatchObject([{ store: 'Paris', price: 14500, score: 1, image: 'https://Paris.cl/img.jpg' }])
+    expect(result.offers).toMatchObject([{ store: 'Paris', price: 14500, score: 0.85, image: 'https://Paris.cl/img.jpg' }])
     expect(result.failed).toEqual(['Sodimac', 'SoloTodo'])
+  })
+
+  it('prioriza títulos que empiezan con lo buscado y castiga accesorios no pedidos', async () => {
+    compare.searchAll.mockResolvedValue({
+      offers: [
+        offer('Easy', 'Alargador Corriente Zapatilla Enchufe Múltiple', 6490),
+        offer('Paris', 'Zapatilla Urbana Retro Mujer', 9990),
+        offer('ABC', 'Zapatilla Urbana Hombre Converse', 14500),
+      ],
+      failed: [],
+    })
+    solo.supports.mockReturnValue(false)
+    const result = await searchByName('zapatillas', 'shoes')
+    expect(result.offers.map((entry) => entry.store)).toEqual(['Paris', 'ABC', 'Easy'])
+    expect(result.offers[0].score).toBeGreaterThan(result.offers[2].score)
+  })
+
+  it('tolera números con unidad separados por espacio y palabras vacías', async () => {
+    compare.searchAll.mockResolvedValue({
+      offers: [offer('Falabella', 'Perfume Hombre Eros EDP 100Ml Versace', 98990), offer('Paris', 'Perfume para hombre 50 ml', 59990)],
+      failed: [],
+    })
+    solo.supports.mockReturnValue(false)
+    const result = await searchByName('perfume de hombre 100 ml', 'other')
+    expect(result.offers[0].store).toBe('Falabella')
   })
 
   it('incluye ofertas de SoloTodo y evita duplicados', async () => {

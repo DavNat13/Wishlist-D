@@ -1,10 +1,15 @@
 // src/components/ProductSearch/ProductSearch.tsx
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { LoaderCircle, Search, X } from 'lucide-react'
+import { useFinderSearch } from '../../hooks/useFinderSearch'
 import { useScrollLock } from '../../hooks/useScrollLock'
-import { searchProducts } from '../../lib/api'
+import { arrangeOffers, cheapestPrice, finderStores } from '../../lib/finder'
+import type { FinderSort } from '../../lib/finder'
 import type { SearchOffer } from '../../types'
+import { FinderIntro } from './FinderIntro'
+import { FinderSkeleton } from './FinderSkeleton'
+import { FinderToolbar } from './FinderToolbar'
 import { ProductSearchRow } from './ProductSearchRow'
 import './ProductSearch.css'
 
@@ -19,16 +24,11 @@ function failedLabel(names: string[]): string {
 }
 
 export function ProductSearch({ onClose, onPick }: Props) {
-  const [query, setQuery] = useState('')
-  const [offers, setOffers] = useState<SearchOffer[]>([])
-  const [failed, setFailed] = useState<string[]>([])
-  const [busy, setBusy] = useState(false)
-  const [searched, setSearched] = useState(false)
-  const [error, setError] = useState('')
+  const { query, setQuery, clean, offers, failed, busy, searched, error, recent, runSearch, pick } = useFinderSearch()
+  const [store, setStore] = useState('all')
+  const [sort, setSort] = useState<FinderSort>('relevance')
   const inputRef = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const latest = useRef(0)
-  const lastRun = useRef('')
   useScrollLock()
 
   useEffect(() => {
@@ -37,59 +37,25 @@ export function ProductSearch({ onClose, onPick }: Props) {
     return () => previous?.focus()
   }, [])
 
-  async function runSearch(value: string) {
-    const clean = value.trim()
-    if (clean.length < 3) return
-    const ticket = ++latest.current
-    lastRun.current = clean
-    setBusy(true)
-    setError('')
-    try {
-      const result = await searchProducts({ name: clean })
-      if (ticket !== latest.current) return
-      setOffers(result.offers)
-      setFailed(result.failed)
-      setSearched(true)
-    } catch {
-      if (ticket !== latest.current) return
-      setError('No se pudo completar la búsqueda. Prueba de nuevo.')
-      setFailed([])
-    } finally {
-      if (ticket === latest.current) setBusy(false)
-    }
-  }
-
   useEffect(() => {
-    const clean = query.trim()
-    if (clean.length < 3) {
-      latest.current += 1
-      lastRun.current = ''
-      setBusy(false)
-      setOffers([])
-      setFailed([])
-      setSearched(false)
-      setError('')
-      return
-    }
-    if (clean === lastRun.current) return
-    const timer = setTimeout(() => void runSearch(clean), 600)
-    return () => clearTimeout(timer)
-  }, [query])
+    setStore('all')
+  }, [offers])
+
+  const stores = useMemo(() => finderStores(offers), [offers])
+  const visible = useMemo(() => arrangeOffers(offers, store, sort), [offers, store, sort])
+  const cheapest = useMemo(() => cheapestPrice(offers), [offers])
 
   function submit(event: FormEvent) {
     event.preventDefault()
     void runSearch(query)
   }
 
-  const cheapest = offers.length ? Math.min(...offers.map((offer) => offer.price)) : 0
-  const bestIndex = offers.findIndex((offer) => offer.price === cheapest)
-
   return (
     <div className="finder" role="dialog" aria-modal="true" aria-labelledby="finder-title"
       onKeyDown={(event) => {
         if (event.key === 'Escape') { event.stopPropagation(); onClose(); return }
         if (event.key !== 'Tab') return
-        const elements = panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]')
+        const elements = panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href], select:not(:disabled)')
         if (!elements?.length) { event.preventDefault(); return }
         const first = elements[0], last = elements[elements.length - 1]
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
@@ -114,33 +80,39 @@ export function ProductSearch({ onClose, onPick }: Props) {
               placeholder="Ej: taladro makita, perfume 100 ml, zapatillas running"
               onChange={(event) => setQuery(event.target.value)} />
           </div>
-          <button className="btn btn--primary" type="submit" disabled={busy || query.trim().length < 3}>
+          <button className="btn btn--primary" type="submit" disabled={busy || clean.length < 3}>
             {busy ? <LoaderCircle size={15} className="spin" /> : <Search size={15} />}
             {busy ? 'Buscando…' : 'Buscar'}
           </button>
         </form>
         <div className="finder__meta" role="status" aria-live="polite">
-          {query.trim().length < 3 ? 'Escribe al menos 3 letras para buscar.' : null}
-          {query.trim().length >= 3 && busy ? 'Buscando ofertas en las tiendas…' : null}
-          {query.trim().length >= 3 && !busy && error ? error : null}
-          {query.trim().length >= 3 && !busy && !error && searched && offers.length
-            ? `${offers.length} ${offers.length === 1 ? 'oferta' : 'ofertas'} · ordenadas por coincidencia y precio`
-            : null}
-          {query.trim().length >= 3 && !busy && !error && searched && !offers.length
-            ? 'Sin resultados para esa búsqueda. Prueba con menos palabras o con el modelo.'
-            : null}
+          {clean.length < 3 ? 'Escribe al menos 3 letras para buscar.' : null}
+          {clean.length >= 3 && busy ? 'Buscando ofertas en las tiendas…' : null}
+          {clean.length >= 3 && !busy && error ? error : null}
         </div>
         {failed.length && !busy ? (
           <p className="finder__failed">Sin respuesta de: {failedLabel(failed)}</p>
         ) : null}
         <div className="finder__body">
+          {busy && !offers.length ? <FinderSkeleton /> : null}
+          {!busy && !offers.length && (!searched || error) ? <FinderIntro recent={recent} onPick={pick} /> : null}
+          {!busy && !offers.length && searched && !error ? (
+            <div className="finder__empty">
+              <strong>Sin coincidencias</strong>
+              <p>Prueba con el modelo o con menos palabras. También puedes revisar la ortografía.</p>
+            </div>
+          ) : null}
           {offers.length ? (
-            <ul className="finder__list">
-              {offers.map((offer, index) => (
-                <ProductSearchRow key={`${offer.store}|${offer.seller}|${offer.url}`} offer={offer}
-                  best={index === bestIndex} onPick={onPick} />
-              ))}
-            </ul>
+            <>
+              <FinderToolbar total={offers.length} stores={stores} store={store} sort={sort}
+                onStore={setStore} onSort={setSort} />
+              <ul className="finder__list">
+                {visible.map((offer) => (
+                  <ProductSearchRow key={`${offer.store}|${offer.seller ?? ''}|${offer.url}`} offer={offer}
+                    best={offer.price === cheapest} onPick={onPick} />
+                ))}
+              </ul>
+            </>
           ) : null}
         </div>
       </div>

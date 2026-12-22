@@ -1,0 +1,58 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+React 19 + Vite + TypeScript estricto en `src/`; Express 5 + PostgreSQL/Neon (o PGlite en memoria) en `server/`; PWA instalable. Convenciones propias del repo: máximo 150 líneas por archivo `.ts/.tsx/.css`, ruta en la primera línea, sin comentarios desde la línea 2, estilos solo en `.css` (ver `scripts/check-lines.mjs`).
+
+## Users
+
+Una sola persona (su dueño) que mantiene una lista de deseos de productos comprables en Chile y la revisa desde el celular o el escritorio para decidir cuándo y dónde comprar. Protegida con clave y segundo factor (TOTP), uso personal.
+
+## Product Purpose
+
+Guardar artículos que se quieren comprar con su precio, tienda, categoría y ficha; seguir su precio automáticamente, compararlo con otras tiendas chilenas y avisar cuando baja o cuando conviene comprar. El éxito es ver de un vistazo qué falta comprar, cuál es el precio más bajo disponible y cuánto se ahorra frente a la propia tienda o el presupuesto mensual.
+
+## Positioning
+
+Comparador de precios chileno integrado a una lista de deseos personal: el bot revisa cuatro veces al día, conserva historial y ofertas por tienda (SoloTodo para tecnología; Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta, Shopify y Magento para el resto), y la tarjeta muestra directamente la mejor oferta encontrada. No hace scraping a Knasta ni elude bloqueos.
+
+## Operating Context
+
+- Moneda CLP; los precios suelen terminar en miles (por ejemplo $39.990).
+- La lista se usa a diario para revisar pendientes, presupuesto del mes, favoritos y fechas objetivo; los comprados pasan a una pestaña aparte con su gasto y ahorro.
+- También se agregan productos buscando por nombre sin tener el link, o pegando links en lote.
+- La app funciona como PWA instalable; el modo offline es de solo lectura con la última lista guardada.
+- La base en la nube (Neon) tiene artículos reales; los scripts de mantenimiento y el bot corren contra ella.
+
+## Capabilities and Constraints
+
+- Tarjeta y detalle deben mostrar el precio más bajo encontrado entre tiendas (`lowestPrice`), la tienda del mejor precio y el ahorro frente a la tienda propia.
+- "Pendientes" lista solo artículos no comprados; "Comprados" solo los comprados.
+- Búsqueda por nombre con puntaje de coincidencia (`searchScore`), filtro por tienda y orden por relevancia o precio.
+- No inventar ofertas, testimonios, cifras ni logos; trabajos de diseño solo con datos reales o estados de ejemplo explícitos.
+- Cambios mínimos y enfocados; sin refactors fuera de alcance.
+
+## Brand Commitments
+
+- Nombre: Wishlist-D.
+- Idioma de la interfaz: español de Chile, tono directo y cercano.
+- Conserva el diseño original de tarjetas y controles redondeados, con las fuentes del sistema y el azul institucional de la Universidad de Chile (`#0033A0`) como color de acento en lugar del celeste original.
+
+## Evidence on Hand
+
+- Datos reales de la nube: ~38 artículos, ofertas en 6+ tiendas, historial de precios.
+- Datos locales de ejemplo en `data/wishlist.json` para desarrollo.
+- Capturas de verificación en `.playwright-mcp/`.
+
+## Product Principles
+
+- El precio más bajo encontrado es el protagonista de cada tarjeta.
+- Menos pasos para decidir: pendientes claros, comparación visible y acción de compra directa.
+- La utilidad manda sobre la decoración; la identidad vive en tipografía, color y detalles de etiqueta de precio.
+- Todo dato mostrado debe venir de la base o del resultado real de la búsqueda.

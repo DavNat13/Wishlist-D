@@ -4,7 +4,7 @@ import { normalizeName } from '../../shared/categories.js'
 import type { State } from '../types.js'
 
 const BASE = [
-  { id: 'tecnologia', name: 'Tecnología', color: '#5B8DEF' },
+  { id: 'tecnologia', name: 'Tecnología', color: '#0033A0' },
   { id: 'ropa', name: 'Ropa', color: '#A78BFA' },
   { id: 'calzado', name: 'Calzado', color: '#F59E0B' },
 ]

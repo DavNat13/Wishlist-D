@@ -58,11 +58,10 @@ describe('totals', () => {
 })
 
 describe('filterItems', () => {
-  it('deja los comprados al final en pendientes', () => {
+  it('muestra solo los pendientes en la pestaña Pendientes', () => {
     const items = [item({ name: 'Comprado', bought: true }), item({ name: 'Pendiente' })]
     const result = filterItems(items, initialFilters)
-    expect(result[0].name).toBe('Pendiente')
-    expect(result[1].name).toBe('Comprado')
+    expect(result.map((entry) => entry.name)).toEqual(['Pendiente'])
   })
 
   it('filtra por busqueda', () => {

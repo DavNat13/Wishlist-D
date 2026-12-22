@@ -21,9 +21,19 @@ const ENTITIES: Record<string, string> = {
   iexcl: '¡', iquest: '¿', deg: '°', euro: '€', ndash: '–', mdash: '—', hellip: '…',
 }
 
-export function decodeEntities(text: string): string {
+function decodeOnce(text: string): string {
   return text
     .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&([a-z]+);/gi, (match, name: string) => ENTITIES[name.toLowerCase()] ?? match)
+}
+
+export function decodeEntities(text: string): string {
+  let current = text
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decodeOnce(current)
+    if (next === current) break
+    current = next
+  }
+  return current
 }

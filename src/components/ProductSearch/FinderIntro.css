@@ -1,0 +1,53 @@
+/* src/components/ProductSearch/FinderIntro.css */
+.finder__intro {
+  display: grid;
+  gap: 14px;
+  padding-block: 4px;
+}
+
+.finder__suggest {
+  display: grid;
+  gap: 8px;
+}
+
+.finder__suggest-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.finder__terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.finder__term {
+  height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+
+.finder__term:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.finder__hint {
+  max-width: 540px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}

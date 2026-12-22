@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const OUT = join(process.cwd(), 'public', 'icons')
-const BG = [91, 141, 239, 255]
+const BG = [0, 51, 160, 255]
 const FG = [255, 255, 255, 255]
 
 const table = new Uint32Array(256)

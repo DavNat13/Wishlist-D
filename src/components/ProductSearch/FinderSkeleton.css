@@ -1,0 +1,78 @@
+/* src/components/ProductSearch/FinderSkeleton.css */
+.finder__skeleton {
+  display: grid;
+  gap: 8px;
+}
+
+.sk-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.sk-lines {
+  display: grid;
+  gap: 7px;
+}
+
+.sk-box {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--bg-soft) 25%, var(--surface) 50%, var(--bg-soft) 75%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.3s linear infinite;
+}
+
+.sk-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+}
+
+.sk-line {
+  height: 10px;
+}
+
+.sk-line--short {
+  width: 28%;
+}
+
+.sk-line--mid {
+  width: 62%;
+}
+
+.sk-price {
+  height: 20px;
+}
+
+@keyframes sk-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px 10px;
+  }
+
+  .sk-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sk-price {
+    grid-column: 2;
+    width: 120px;
+  }
+}

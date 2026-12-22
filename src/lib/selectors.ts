@@ -26,9 +26,8 @@ export function filterItems(items: Item[], filters: Filters): Item[] {
   })
   const bought = base.filter((item) => item.bought)
   const pending = base.filter((item) => !item.bought)
-  const sortedPending = sortItems(pending, filters.sort)
   if (filters.tab === 'bought') return sortItems(bought, filters.sort)
-  return [...sortedPending, ...sortItems(bought, filters.sort)]
+  return sortItems(pending, filters.sort)
 }
 
 function sortItems(items: Item[], sort: SortKey): Item[] {

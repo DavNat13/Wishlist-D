@@ -35,7 +35,7 @@ const NAME_RULES: Array<{ category: string; words: string[] }> = [
   { category: 'Deporte', words: ['pelota', 'bicicleta', 'mancuerna', 'mancuernas', 'pesa', 'pesas', 'esterilla', 'balon', 'raqueta', 'guantes de boxeo'] },
 ]
 
-const COLORS = ['#5B8DEF', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8', '#3DD6D0', '#E11D48', '#65A30D']
+const COLORS = ['#0033A0', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8', '#3DD6D0', '#E11D48', '#65A30D']
 
 function escape(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

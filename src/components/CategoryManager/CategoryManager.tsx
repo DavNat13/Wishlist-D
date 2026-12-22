@@ -13,7 +13,7 @@ interface Props {
   onSave: (categories: Category[]) => Promise<void>
 }
 
-const COLORS = ['#5B8DEF', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8']
+const COLORS = ['#0033A0', '#34D399', '#F59E0B', '#A78BFA', '#FB923C', '#F472B6', '#94A3B8']
 
 export function CategoryManager({ categories, usage, onClose, onSave }: Props) {
   const [draft, setDraft] = useState<Category[]>(() => [...categories].sort((a, b) => a.order - b.order))

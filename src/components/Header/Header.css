@@ -31,7 +31,7 @@
   border-radius: 12px;
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(91, 141, 239, 0.28);
+  box-shadow: 0 6px 16px rgba(0, 51, 160, 0.28);
 }
 
 .header__title {

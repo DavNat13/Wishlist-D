@@ -29,7 +29,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: #ffffff;
-  box-shadow: 0 10px 24px rgba(91, 141, 239, 0.4);
+  box-shadow: 0 10px 24px rgba(0, 51, 160, 0.4);
 }
 
 .fab:hover {

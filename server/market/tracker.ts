@@ -1,7 +1,7 @@
 // server/market/tracker.ts
 import type { Db } from '../db/client.js'
 import { recordPrice } from '../db/items.js'
-import { replaceOffers, saveError, saveReading, trackedItems } from '../db/tracking.js'
+import { recordOfferHistory, replaceOffers, saveError, saveReading, trackedItems } from '../db/tracking.js'
 import type { Reading, TrackedRow } from '../db/tracking.js'
 import { money } from '../notify/format.js'
 import { addNotice } from '../notify/notices.js'
@@ -31,15 +31,15 @@ function mergeSpecs(current: Spec[], found: Spec[]): Spec[] {
 
 async function ownReading(item: TrackedRow, offers: Offer[]): Promise<OwnReading> {
   const own = offers.find((offer) => hostOf(offer.url) === hostOf(item.url))
-  if (!item.url) return { price: null, normalPrice: null, available: null, image: '', specs: [] as Spec[], marketRef: '', priceKind: 'unknown', priceLabel: '', error: '' }
+  if (!item.url) return { price: null, normalPrice: null, shipping: null, available: null, image: '', specs: [] as Spec[], marketRef: '', priceKind: 'unknown', priceLabel: '', error: '' }
   try {
     const read = await readProduct(item.url, item.name)
     const trusted = read.source === 'tienda' ? read.price : null
     const price = trusted ?? own?.price ?? (read.partial ? null : read.price)
     const condition = trusted !== null || !own ? read : own
-    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef, priceKind: condition.priceKind ?? 'unknown', priceLabel: condition.priceLabel ?? '', error: '' }
+    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, shipping: read.shipping ?? own?.shipping ?? null, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef, priceKind: condition.priceKind ?? 'unknown', priceLabel: condition.priceLabel ?? '', error: '' }
   } catch (error) {
-    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, available: own ? true : null, image: '', specs: [], marketRef: '', priceKind: own?.priceKind ?? 'unknown', priceLabel: own?.priceLabel ?? '', error: error instanceof Error ? error.message : 'error' }
+    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, shipping: own?.shipping ?? null, available: own ? true : null, image: '', specs: [], marketRef: '', priceKind: own?.priceKind ?? 'unknown', priceLabel: own?.priceLabel ?? '', error: error instanceof Error ? error.message : 'error' }
   }
 }
 
@@ -48,6 +48,7 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
   const offers = comparison.offers
   const failed = comparison.failed
   if (offers.length || !failed.length) await replaceOffers(db, item.id, offers, comparison.scores)
+  if (offers.length) await recordOfferHistory(db, item.id, offers).catch(() => undefined)
   const reading = await ownReading(item, offers)
   const price = reading.price
   if (!price) throw new Error(['sin_precio', ...failed, reading.error].filter(Boolean).join(': ').slice(0, 200))
@@ -55,6 +56,7 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
   await saveReading(db, item.id, {
     price: reading.price,
     normalPrice: reading.normalPrice,
+    shipping: reading.shipping,
     available: reading.available,
     image: reading.image,
     specs: mergeSpecs(item.specs, reading.specs),

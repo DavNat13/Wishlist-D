@@ -1,0 +1,64 @@
+/* src/components/ItemDetail/SpecCompare.css */
+.compare__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compare__pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.compare__pick .select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.compare__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.compare__table th,
+.compare__table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare__table tbody tr:last-child th,
+.compare__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare__table thead th {
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.compare__table tbody th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.compare__table tr.is-diff td {
+  background: var(--accent-soft);
+  font-weight: 600;
+}

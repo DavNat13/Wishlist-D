@@ -1,11 +1,9 @@
 // shared/types.ts
 import type { ProductType, Spec } from './productTypes'
-
 export type { ProductType, Spec } from './productTypes'
 export type SizeSystem = 'top' | 'pants' | 'shoe' | 'accessory' | 'none'
 export type Theme = 'dark' | 'light'
 export type PriceKind = 'card' | 'offer' | 'normal' | 'unknown'
-
 export interface PriceStats {
   min: number
   max: number
@@ -13,7 +11,12 @@ export interface PriceStats {
   samples: number
   minStore: string
 }
-
+export interface PriceInsight {
+  median: number
+  lowest: number
+  lowestAt: string
+  samples: number
+}
 export interface Category {
   id: string
   name: string
@@ -21,7 +24,6 @@ export interface Category {
   favorite: boolean
   order: number
 }
-
 export interface Item {
   id: string
   name: string
@@ -41,6 +43,7 @@ export interface Item {
   priceLabel: string
   checkWarning: string
   priceStats: PriceStats | null
+  priceInsight?: PriceInsight | null
   targetDate: string | null
   notes: string
   sizeSystem: SizeSystem
@@ -52,25 +55,26 @@ export interface Item {
   checkError: string
   normalPrice?: number | null
   available?: boolean | null
+  shipping?: number | null
   marketRef?: string
   bestOffer?: BestOffer | null
   createdAt: string
   updatedAt: string
 }
-
 export interface BestOffer {
   priceKind: PriceKind
   priceLabel: string
   normalPrice: number | null
+  shipping?: number | null
   store: string
   price: number
   url: string
 }
-
 export interface OfferSummary {
   priceKind: PriceKind
   priceLabel: string
   normalPrice: number | null
+  shipping?: number | null
   store: string
   price: number
   url: string
@@ -78,21 +82,20 @@ export interface OfferSummary {
   seller: string
   marketplace: boolean
 }
-
 export interface OfferView extends OfferSummary {
   image: string
   source: string
   score: number
   seenAt: string
+  previousPrice?: number | null
+  minPrice90?: number | null
 }
-
 export interface PricePoint {
   price: number
   store: string
   source: string
   recordedAt: string
 }
-
 export interface Notice {
   id: number
   itemId: string | null
@@ -103,20 +106,17 @@ export interface Notice {
   read: boolean
   createdAt: string
 }
-
 export interface Settings {
   currency: 'CLP'
   monthlyBudget: number
   theme: Theme
   categories: Category[]
 }
-
 export interface State {
   version: number
   settings: Settings
   items: Item[]
 }
-
 export interface PreviewResult {
   priceKind?: PriceKind
   priceLabel?: string
@@ -132,17 +132,16 @@ export interface PreviewResult {
   partial: boolean
   normalPrice?: number | null
   available?: boolean | null
+  shipping?: number | null
   brand?: string
   marketRef?: string
   priceReferential?: boolean
   offers?: OfferSummary[]
   failed?: string[]
 }
-
 export interface PreviewCompare {
   offers: OfferSummary[]
   failed: string[]
   marketRef: string
 }
-
 export type { SearchOffer, SearchResponse } from './searchTypes'

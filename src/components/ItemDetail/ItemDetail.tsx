@@ -1,20 +1,23 @@
 // src/components/ItemDetail/ItemDetail.tsx
 import { CalendarDays, Check, RotateCcw, Store, Tag, Target, X } from 'lucide-react'
 import { typeLabel } from '../../../shared/productTypes'
-import { priceBadge } from '../../../shared/priceLabels'
 import { dateLabel, daysUntil, money } from '../../lib/format'
 import type { Category, Item, State } from '../../types'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ItemMarket } from '../ItemMarket/ItemMarket'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
+import { Alternatives } from './Alternatives'
 import { ItemDetailActions } from './ItemDetailActions'
+import { PriceSummary } from './PriceSummary'
+import { SpecCompare } from './SpecCompare'
 import './ItemDetail.css'
 import './ItemDetail.body.css'
 import './ItemDetail.media.css'
 
 interface Props {
   item: Item
+  items?: Item[]
   category?: Category
   onClose: () => void
   onEdit: (item: Item) => void
@@ -26,6 +29,7 @@ interface Props {
 
 export function ItemDetail({
   item,
+  items,
   category,
   onClose,
   onEdit,
@@ -71,13 +75,7 @@ export function ItemDetail({
             </p>
           </header>
 
-          <div className="detail__price-row">
-            <span className="detail__price mono">{money(item.price * item.quantity)}</span>
-            {priceBadge(item.priceKind) ? <span className="detail__tag">{item.priceLabel || priceBadge(item.priceKind)}</span> : null}
-            {item.quantity > 1 ? (
-              <span className="detail__qty mono">x{item.quantity} · {money(item.price)} c/u</span>
-            ) : null}
-          </div>
+          <PriceSummary item={item} />
 
           <div className="detail__meta">
             <span>
@@ -118,6 +116,8 @@ export function ItemDetail({
             </section>
           ) : null}
 
+          <SpecCompare item={item} items={items ?? []} />
+
           {item.notes ? (
             <section className="detail__section">
               <h3 className="detail__label">Notas</h3>
@@ -126,6 +126,7 @@ export function ItemDetail({
           ) : null}
 
           <ItemMarket item={item} onState={onState} />
+          <Alternatives item={item} />
 
           <ItemDetailActions
             item={item}

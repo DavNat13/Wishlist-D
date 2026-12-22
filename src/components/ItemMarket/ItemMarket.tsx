@@ -8,7 +8,9 @@ import type { Item, OfferView, PricePoint, State } from '../../types'
 import { OfferList } from './OfferList'
 import { PriceChart } from './PriceChart'
 import { PriceStatsPanel } from './PriceStatsPanel'
+import { StoreMoves } from './StoreMoves'
 import './ItemMarket.css'
+import './ItemMarket.moves.css'
 
 const RANGES = [30, 90, 365]
 
@@ -92,9 +94,16 @@ export function ItemMarket({ item, onState }: Props) {
         ))}
       </div>
       <PriceChart points={points} current={item.price} />
-      <PriceStatsPanel points={points} current={item.price} targetPrice={item.targetPrice ?? 0} />
+      <PriceStatsPanel
+        points={points}
+        current={item.price}
+        targetPrice={item.targetPrice ?? 0}
+        insight={item.priceInsight}
+        normalPrice={item.normalPrice ?? null}
+      />
+      <StoreMoves offers={offers} />
       <h4 className="market__sub">Otras tiendas</h4>
-      <OfferList offers={offers} price={item.price} ownUrl={item.url} itemName={item.name} />
+      <OfferList offers={offers} price={item.price} ownUrl={item.url} itemName={item.name} ownShipping={item.shipping} />
     </section>
   )
 }

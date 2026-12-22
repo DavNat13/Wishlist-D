@@ -35,3 +35,23 @@ export function cleanSpecs(specs: Spec[]): Spec[] {
     .map((spec) => ({ label: spec.label.trim(), value: spec.value.trim() }))
     .filter((spec) => spec.label && spec.value)
 }
+
+export interface SpecDiff {
+  label: string
+  a: string
+  b: string
+  differs: boolean
+}
+
+export function compareSpecs(base: Spec[], other: Spec[]): SpecDiff[] {
+  const a = new Map(base.map((spec) => [spec.label, spec.value]))
+  const b = new Map(other.map((spec) => [spec.label, spec.value]))
+  const labels = Array.from(new Set([...a.keys(), ...b.keys()]))
+  return labels
+    .map((label) => {
+      const left = a.get(label) ?? ''
+      const right = b.get(label) ?? ''
+      return { label, a: left, b: right, differs: left !== right }
+    })
+    .filter((row) => row.a || row.b)
+}

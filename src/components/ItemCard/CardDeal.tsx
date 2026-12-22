@@ -1,6 +1,7 @@
 // src/components/ItemCard/CardDeal.tsx
 import { TrendingDown } from 'lucide-react'
 import { priceBadge } from '../../../shared/priceLabels'
+import { DEAL_LABEL, dealVerdict, hasEnoughHistory, lowLabel } from '../../../shared/priceVerdict'
 import { money } from '../../lib/format'
 import { lowestPrice } from '../../lib/lowestPrice'
 import type { Item } from '../../types'
@@ -14,7 +15,11 @@ export function CardDeal({ item }: { item: Item }) {
   const normal = low.fromOffer ? (cheaper ? low.normalPrice : null) : item.normalPrice
   const discount = normal && normal > low.price ? normal : null
   const target = item.targetPrice && !item.bought ? item.targetPrice : null
-  if (!cheaper && !discount && !target) return null
+  const insight = hasEnoughHistory(item.priceInsight) ? item.priceInsight : null
+  const deal = item.bought ? 'unknown' : dealVerdict(low.price, discount, insight?.median ?? null)
+  const lowTag = item.bought ? '' : lowLabel(low.price, insight?.lowest)
+  const ship = item.bought ? null : low.shipping
+  if (!cheaper && !discount && !target && deal === 'unknown' && !lowTag && ship == null) return null
   const badge = cheaper ? priceBadge(cheaper.priceKind) : ''
   return (
     <div className="deal">
@@ -22,6 +27,17 @@ export function CardDeal({ item }: { item: Item }) {
         <span className="deal__was">
           Antes <s className="mono">{money(discount * item.quantity)}</s>
         </span>
+      ) : null}
+      {deal !== 'unknown' || lowTag || ship != null ? (
+        <div className="deal__flags">
+          {deal !== 'unknown' ? <span className={`deal__flag deal__flag--${deal}`}>{DEAL_LABEL[deal]}</span> : null}
+          {lowTag ? <span className="deal__low">{lowTag}</span> : null}
+          {ship != null ? (
+            <span className="deal__ship">
+              {ship === 0 ? 'Despacho gratis' : `Despacho ${money(ship)} · Total ${money(low.total)}`}
+            </span>
+          ) : null}
+        </div>
       ) : null}
       {target ? (
         <span className={`deal__target ${low.price <= target ? 'is-hit' : ''}`}>

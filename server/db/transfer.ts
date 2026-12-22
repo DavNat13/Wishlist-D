@@ -1,9 +1,9 @@
 // server/db/transfer.ts
 import type { Db } from './client.js'
 
-export const TABLES = ['settings', 'categories', 'items', 'price_history', 'offers', 'notifications', 'images', 'push_subscriptions']
+export const TABLES = ['settings', 'categories', 'items', 'price_history', 'offers', 'offer_history', 'notifications', 'images', 'push_subscriptions']
 const JSON_COLUMNS = new Set(['specs'])
-const SERIALS = ['price_history', 'offers', 'notifications']
+const SERIALS = ['price_history', 'offers', 'offer_history', 'notifications']
 
 export type Row = Record<string, unknown>
 export type Dump = Record<string, Row[]>

@@ -56,4 +56,14 @@ describe('extractor', () => {
   it('arma un nombre desde la URL', () => {
     expect(nameFromUrl('https://www.falabella.com/product/123/celular-samsung-galaxy-5g-256-gb/123')).toBe('Celular Samsung Galaxy 5G 256 GB')
   })
+
+  it('lee el costo de despacho desde shippingDetails cuando la tienda lo publica', () => {
+    const withShipping = (shippingDetails: unknown) => `<script type="application/ld+json">${JSON.stringify({
+      '@type': 'Product', name: 'Producto',
+      offers: { '@type': 'Offer', price: '19990', priceCurrency: 'CLP', shippingDetails },
+    })}</script>`
+    expect(fromJsonLd(withShipping({ '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '4990' } })).shipping).toBe(4990)
+    expect(fromJsonLd(withShipping([{ shippingRate: { value: 0 } }])).shipping).toBe(0)
+    expect(fromJsonLd(withShipping(undefined)).shipping).toBeUndefined()
+  })
 })

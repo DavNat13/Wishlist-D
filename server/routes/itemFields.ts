@@ -33,6 +33,13 @@ export function safeUrl(value: unknown, allowUploads = false): string {
   }
 }
 
+export function optionalShipping(value: unknown): number | null {
+  if (value === '' || value === null || value === undefined) return null
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > MAX_PRICE) return null
+  return Math.round(parsed)
+}
+
 export function cleanSpecs(value: unknown): Spec[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
@@ -61,6 +68,7 @@ export function buildItem(input: Record<string, unknown>): ItemInput {
   return {
     name: text(input.name).trim().slice(0, 120),
     price: num(input.price),
+    shipping: optionalShipping(input.shipping),
     targetPrice: optionalPrice(input.targetPrice),
     paidPrice: optionalPrice(input.paidPrice),
     savedAmount: 0,

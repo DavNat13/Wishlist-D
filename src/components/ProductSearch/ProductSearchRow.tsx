@@ -2,6 +2,7 @@
 import { ExternalLink, Store } from 'lucide-react'
 import { priceBadge } from '../../../shared/priceLabels'
 import { money } from '../../lib/format'
+import { shippingOf, totalOf } from '../../lib/lowestPrice'
 import type { SearchOffer } from '../../types'
 import { SellerTag } from '../ItemMarket/SellerTag'
 import './ProductSearchRow.css'
@@ -14,6 +15,8 @@ interface Props {
 
 export function ProductSearchRow({ offer, best, onPick }: Props) {
   const badge = priceBadge(offer.priceKind)
+  const shipping = shippingOf(offer.shipping)
+  const total = totalOf(offer.price, shipping)
   return (
     <li className={`finder__row${best ? ' is-best' : ''}`}>
       <div className="finder__thumb" aria-hidden="true">
@@ -30,7 +33,10 @@ export function ProductSearchRow({ offer, best, onPick }: Props) {
         <SellerTag offer={offer} itemName={offer.title} />
       </div>
       <div className="finder__price">
-        <b className="mono">{money(offer.price)}</b>
+        <b className="mono">{money(total)}</b>
+        {shipping != null ? (
+          <small className="finder__ship">{shipping === 0 ? 'Despacho gratis' : `Incluye ${money(shipping)} despacho`}</small>
+        ) : null}
         {offer.normalPrice && offer.normalPrice > offer.price
           ? <s className="mono">{money(offer.normalPrice)}</s>
           : null}

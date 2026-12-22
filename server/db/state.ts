@@ -17,11 +17,13 @@ export async function loadState(db: Db): Promise<State> {
   const items = await db.query<ItemRow>(
     `select i.*, b.store as best_store, b.price as best_price, b.url as best_url,
        b.normal_price as best_normal_price, b.price_kind as best_price_kind, b.price_label as best_price_label,
-       s.min_price, s.max_price, s.avg_price, s.samples, s.min_store
+       b.shipping as best_shipping,
+       s.min_price, s.max_price, s.avg_price, s.samples, s.min_store,
+       m.median_price, l.lowest_price, l.lowest_at, l.insight_samples
      from items i left join lateral (
-       select o.store, o.price, o.url, o.normal_price, o.price_kind, o.price_label from offers o
+       select o.store, o.price, o.url, o.normal_price, o.price_kind, o.price_label, o.shipping from offers o
        where o.item_id = i.id and o.available and split_part(o.url, '/', 3) <> split_part(i.url, '/', 3)
-       order by o.price asc limit 1
+       order by (o.price + coalesce(o.shipping, 0)) asc, o.price asc limit 1
      ) b on true
      left join lateral (
        select min(h.price)::int as min_price, max(h.price)::int as max_price,
@@ -31,6 +33,16 @@ export async function loadState(db: Db): Promise<State> {
           order by h2.price asc, h2.recorded_at desc limit 1) as min_store
        from price_history h where h.item_id = i.id and h.recorded_at > now() - interval '90 days'
      ) s on true
+     left join lateral (
+       select round(percentile_cont(0.5) within group (order by h.price))::int as median_price
+       from price_history h where h.item_id = i.id and h.recorded_at > now() - interval '90 days'
+     ) m on true
+     left join lateral (
+       select h.price::int as lowest_price, h.recorded_at as lowest_at,
+         (select count(*)::int from price_history h3 where h3.item_id = i.id) as insight_samples
+       from price_history h where h.item_id = i.id
+       order by h.price asc, h.recorded_at desc limit 1
+     ) l on true
      order by i.created_at desc`,
   )
   return {

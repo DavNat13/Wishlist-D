@@ -5,6 +5,7 @@ import { LoaderCircle, Search, X } from 'lucide-react'
 import { useFinderSearch } from '../../hooks/useFinderSearch'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { arrangeOffers, cheapestPrice, finderStores } from '../../lib/finder'
+import { totalOf } from '../../lib/lowestPrice'
 import type { FinderSort } from '../../lib/finder'
 import type { SearchOffer } from '../../types'
 import { FinderIntro } from './FinderIntro'
@@ -109,7 +110,7 @@ export function ProductSearch({ onClose, onPick }: Props) {
               <ul className="finder__list">
                 {visible.map((offer) => (
                   <ProductSearchRow key={`${offer.store}|${offer.seller ?? ''}|${offer.url}`} offer={offer}
-                    best={offer.price === cheapest} onPick={onPick} />
+                    best={totalOf(offer.price, offer.shipping) === cheapest} onPick={onPick} />
                 ))}
               </ul>
             </>

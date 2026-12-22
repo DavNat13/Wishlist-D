@@ -1,0 +1,57 @@
+/* src/components/ItemDetail/Alternatives.css */
+.alt__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alt__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alt__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.alt__info {
+  display: grid;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.alt__info small {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.alt__price {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.alt__price small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.alt__price .alt__save {
+  color: var(--success-text);
+  font-weight: 600;
+}

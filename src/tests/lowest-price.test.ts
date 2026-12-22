@@ -46,4 +46,24 @@ describe('precio más bajo entre tiendas', () => {
     }))
     expect(low).toMatchObject({ price: 20000, fromOffer: false })
   })
+
+  it('suma el despacho al comparar ofertas y calcula el total', () => {
+    const low = lowestPrice(item({
+      price: 20000, shipping: 2000,
+      bestOffer: { store: 'Paris', price: 15000, shipping: 1000, url: 'https://paris.cl/1', priceKind: 'normal', priceLabel: '', normalPrice: null },
+    }))
+    expect(low).toMatchObject({
+      price: 15000, shipping: 1000, total: 16000, fromOffer: true, saving: 6000, ownShipping: 2000, ownTotal: 22000,
+    })
+    const tie = lowestPrice(item({
+      price: 20000, shipping: 0,
+      bestOffer: { store: 'Paris', price: 15000, shipping: 5000, url: 'https://paris.cl/1', priceKind: 'normal', priceLabel: '', normalPrice: null },
+    }))
+    expect(tie).toMatchObject({ price: 20000, total: 20000, fromOffer: false, ownShipping: 0 })
+  })
+
+  it('muestra el despacho propio cuando no hay oferta mejor', () => {
+    const low = lowestPrice(item({ shipping: 2990 }))
+    expect(low).toMatchObject({ price: 20000, shipping: 2990, total: 22990, fromOffer: false })
+  })
 })

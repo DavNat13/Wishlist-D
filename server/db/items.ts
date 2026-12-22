@@ -7,7 +7,7 @@ import type { ItemRow } from './rows.js'
 
 const FIELDS: Array<[keyof ItemInput, string, string?]> = [
   ['targetPrice', 'target_price'], ['paidPrice', 'paid_price'], ['savedAmount', 'saved_amount'],
-  ['name', 'name'], ['price', 'price'], ['quantity', 'quantity'], ['url', 'url'], ['image', 'image'],
+  ['name', 'name'], ['price', 'price'], ['shipping', 'shipping'], ['quantity', 'quantity'], ['url', 'url'], ['image', 'image'],
   ['store', 'store'], ['categoryId', 'category_id'], ['favorite', 'favorite'], ['bought', 'bought'],
   ['boughtAt', 'bought_at'], ['targetDate', 'target_date'], ['notes', 'notes'], ['sizeSystem', 'size_system'],
   ['size', 'size'], ['productType', 'product_type'], ['specs', 'specs', '::jsonb'], ['tracking', 'tracking'], ['marketRef', 'market_ref'],

@@ -1,5 +1,6 @@
 // src/lib/finder.ts
 import type { SearchOffer } from '../types'
+import { totalOf } from './lowestPrice'
 
 export type FinderSort = 'relevance' | 'price-asc' | 'price-desc'
 
@@ -18,13 +19,13 @@ export function finderStores(offers: SearchOffer[]): StoreCount[] {
 
 export function arrangeOffers(offers: SearchOffer[], store: string, sort: FinderSort): SearchOffer[] {
   const list = store === 'all' ? [...offers] : offers.filter((offer) => offer.store === store)
-  if (sort === 'price-asc') return list.sort((a, b) => a.price - b.price || b.score - a.score)
-  if (sort === 'price-desc') return list.sort((a, b) => b.price - a.price || b.score - a.score)
+  if (sort === 'price-asc') return list.sort((a, b) => totalOf(a.price, a.shipping) - totalOf(b.price, b.shipping) || b.score - a.score)
+  if (sort === 'price-desc') return list.sort((a, b) => totalOf(b.price, b.shipping) - totalOf(a.price, a.shipping) || b.score - a.score)
   return list
 }
 
 export function cheapestPrice(offers: SearchOffer[]): number {
-  return offers.reduce((min, offer) => Math.min(min, offer.price), Infinity)
+  return offers.reduce((min, offer) => Math.min(min, totalOf(offer.price, offer.shipping)), Infinity)
 }
 
 export function discountPercent(offer: SearchOffer): number | null {

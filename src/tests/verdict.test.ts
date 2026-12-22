@@ -1,6 +1,6 @@
 // src/tests/verdict.test.ts
 import { describe, expect, it } from 'vitest'
-import { pointsInRange, statsOf, verdictFrom, VERDICT_LABEL } from '../../shared/priceVerdict'
+import { DEAL_LABEL, dealVerdict, lowLabel, medianPrice, pointsInRange, statsOf, verdictFrom, VERDICT_LABEL } from '../../shared/priceVerdict'
 import type { PricePoint } from '../../shared/types'
 
 const now = Date.parse('2026-12-17T12:00:00Z')
@@ -57,5 +57,41 @@ describe('verdictFrom', () => {
     expect(VERDICT_LABEL).toEqual({
       good: 'Buen precio', fair: 'Precio habitual', wait: 'Mejor esperar', unknown: '',
     })
+  })
+})
+
+describe('mediana histórica y descuentos', () => {
+  it('calcula la mediana con cantidad par e impar de precios', () => {
+    expect(medianPrice([])).toBeNull()
+    expect(medianPrice([point(12000, 3), point(10000, 2), point(14000, 1)])).toBe(12000)
+    expect(medianPrice([point(12000, 4), point(10000, 3), point(15000, 2), point(11000, 1)])).toBe(11500)
+  })
+
+  it('marca descuento real si el precio actual está bajo la mediana', () => {
+    expect(dealVerdict(9000, 12000, 10000)).toBe('real')
+    expect(dealVerdict(9200, 13000, 10000)).toBe('real')
+    expect(DEAL_LABEL.real).toBe('Descuento real')
+  })
+
+  it('marca descuento inflado si el precio normal supera la mediana y el actual no baja', () => {
+    expect(dealVerdict(10000, 16000, 10000)).toBe('inflated')
+    expect(dealVerdict(9600, 13000, 10000)).toBe('inflated')
+    expect(DEAL_LABEL.inflated).toBe('Descuento inflado')
+  })
+
+  it('no opina sin precio normal, sin mediana o si el normal no supera al actual', () => {
+    expect(dealVerdict(9000, null, 10000)).toBe('unknown')
+    expect(dealVerdict(9000, 12000, null)).toBe('unknown')
+    expect(dealVerdict(12000, 12000, 10000)).toBe('unknown')
+    expect(dealVerdict(10000, 11400, 10000)).toBe('unknown')
+  })
+})
+
+describe('mínimo histórico', () => {
+  it('distingue mínimo histórico, cerca del mínimo y lejos', () => {
+    expect(lowLabel(10000, 10000)).toBe('Mínimo histórico')
+    expect(lowLabel(10400, 10000)).toBe('Cerca del mínimo')
+    expect(lowLabel(10501, 10000)).toBe('')
+    expect(lowLabel(10000, null)).toBe('')
   })
 })

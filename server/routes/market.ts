@@ -23,6 +23,7 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
     title: row.title,
     price: Number(row.price),
     normalPrice: row.normal_price === null ? null : Number(row.normal_price),
+    shipping: row.shipping == null ? null : Number(row.shipping),
     priceKind: row.price_kind,
     priceLabel: row.price_label,
     url: row.url,
@@ -32,6 +33,8 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
     seller: row.seller,
     marketplace: row.marketplace,
     seenAt: new Date(row.seen_at).toISOString(),
+    previousPrice: row.prev_price == null ? null : Number(row.prev_price),
+    minPrice90: row.min_price == null ? null : Number(row.min_price),
   })))
 })
 

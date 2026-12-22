@@ -21,6 +21,7 @@ export async function applyReferential(result: ReadResult, url: string): Promise
   const best = found.offers.find((offer) => hostOf(offer.url) === hostOf(url)) ?? found.offers[0]
   result.price = best.price
   result.normalPrice = best.normalPrice
+  result.shipping = best.shipping ?? result.shipping ?? null
   result.priceKind = best.priceKind === 'unknown' ? kindForDiscount(best.price, best.normalPrice) : best.priceKind
   result.priceLabel = best.priceLabel || labelForKind(result.priceKind)
   result.available = true

@@ -125,6 +125,14 @@ const STEPS: string[] = [
   create index items_tracking_due on items (checked_at asc nulls first) where tracking and not bought;
   create index notifications_unread on notifications (created_at desc) where read_at is null;
   create index notifications_pending_email on notifications (created_at) where emailed_at is null;`,
+  `alter table items add column shipping integer;
+  alter table offers add column shipping integer;
+  create table offer_history (
+    id bigserial primary key, item_id uuid not null references items(id) on delete cascade,
+    store text not null, url text not null, price integer not null, shipping integer,
+    recorded_at timestamptz not null default now()
+  );
+  create index offer_history_item on offer_history (item_id, url, recorded_at desc);`,
 ]
 
 export async function migrate(db: Db): Promise<void> {
@@ -134,12 +142,9 @@ export async function migrate(db: Db): Promise<void> {
     const rows = await tx.query<{ version: number }>('select version from schema_migrations')
     const done = new Set(rows.map((row) => Number(row.version)))
     for (const [index, sql] of STEPS.entries()) {
-      const version = index + 1
-      if (done.has(version)) continue
-      for (const statement of sql.split(/;\s*\n/).map((part) => part.trim()).filter(Boolean)) {
-        await tx.query(statement)
-      }
-      await tx.query('insert into schema_migrations (version) values ($1)', [version])
+      if (done.has(index + 1)) continue
+      for (const statement of sql.split(/;\s*\n/).map((part) => part.trim()).filter(Boolean)) await tx.query(statement)
+      await tx.query('insert into schema_migrations (version) values ($1)', [index + 1])
     }
   })
 }

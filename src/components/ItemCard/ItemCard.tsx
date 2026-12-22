@@ -117,7 +117,7 @@ export function ItemCard({
           <p className="card__notes">{item.notes}</p>
         ) : null}
         <div className="card__foot">
-          <span className={`card__price mono ${low.fromOffer ? 'is-low' : ''}`}>{money(low.price * item.quantity)}</span>
+          <span className={`card__price mono ${low.fromOffer ? 'is-low' : ''}`}>{money(low.total * item.quantity)}</span>
           <BuyBadge verdict={verdict} />
           {item.targetDate ? (
             <span className={`card__date mono ${soon ? 'is-soon' : ''}`}>{dateLabel(item.targetDate)}</span>

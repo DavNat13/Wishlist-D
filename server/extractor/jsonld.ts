@@ -38,6 +38,24 @@ function firstOffer(node: Node): Node | undefined {
   return undefined
 }
 
+function shippingOf(offer: Node): number | undefined {
+  const value = offer.shippingDetails
+  const list = Array.isArray(value) ? value : value ? [value] : []
+  for (const entry of list) {
+    if (!entry || typeof entry !== 'object') continue
+    const details = entry as Node
+    const rate = details.shippingRate ?? details.rateValue ?? details
+    const raw = rate && typeof rate === 'object' ? (rate as Node).value : rate
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return Math.round(raw)
+    if (typeof raw === 'string') {
+      const parsed = parsePrice(raw)
+      if (parsed !== null) return parsed
+      if (/^\s*0([.,]0+)?\s*$/.test(raw)) return 0
+    }
+  }
+  return undefined
+}
+
 function text(value: unknown): string | undefined {
   if (typeof value === 'string') return value.trim()
   if (typeof value === 'number') return String(value)
@@ -93,6 +111,8 @@ export function fromJsonLd(html: string): Extracted {
         const price = parsePrice(String(offer.price ?? offer.lowPrice ?? offer.highPrice ?? ''))
         if (price !== null) result.price = price
         if (typeof offer.priceCurrency === 'string') result.currency = offer.priceCurrency
+        const shipping = shippingOf(offer)
+        if (shipping !== undefined) result.shipping = shipping
       }
       if (result.name) break
     } catch {

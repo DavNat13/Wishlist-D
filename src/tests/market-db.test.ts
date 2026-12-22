@@ -5,7 +5,7 @@ import { openDb } from '../../server/db/client'
 import type { Db } from '../../server/db/client'
 import { insertItem } from '../../server/db/items'
 import { loadState } from '../../server/db/state'
-import { offersOf, replaceOffers, saveReading } from '../../server/db/tracking'
+import { offersOf, recordOfferHistory, replaceOffers, saveReading } from '../../server/db/tracking'
 import type { Offer } from '../../server/market/types'
 import { addNotice, listNotices, markRead, pendingEmail } from '../../server/notify/notices'
 import { buildItem } from '../../server/routes/itemFields'
@@ -61,22 +61,36 @@ describe('ofertas', () => {
     const item = (await loadState(db)).items.find((entry) => entry.id === id)
     expect(item?.bestOffer).toEqual({
       store: 'Lider', price: 799990, url: 'https://www.lider.cl/ip/1',
-      priceKind: 'card', priceLabel: 'Con tarjeta CMR', normalPrice: 899990,
+      priceKind: 'card', priceLabel: 'Con tarjeta CMR', normalPrice: 899990, shipping: null,
     })
     expect((await offersOf(db, id)).find((entry) => entry.store === 'Lider')).toMatchObject({
       price_kind: 'card', price_label: 'Con tarjeta CMR',
     })
   })
 
+  it('guarda el historial por tienda y muestra la bajada anterior', async () => {
+    const id = crypto.randomUUID()
+    await insertItem(db, id, buildItem({ name: 'Producto', price: 20000 }))
+    await replaceOffers(db, id, [{ ...offer('Paris', 15000, 'https://paris.cl/1'), shipping: 2000 }], [])
+    await recordOfferHistory(db, id, [{ ...offer('Paris', 15000, 'https://paris.cl/1'), shipping: 2000 }])
+    await recordOfferHistory(db, id, [{ ...offer('Paris', 15000, 'https://paris.cl/1'), shipping: 2000 }])
+    await replaceOffers(db, id, [{ ...offer('Paris', 12000, 'https://paris.cl/1'), shipping: 2000 }], [])
+    await recordOfferHistory(db, id, [{ ...offer('Paris', 12000, 'https://paris.cl/1'), shipping: 2000 }])
+    const row = (await offersOf(db, id))[0]
+    expect(row).toMatchObject({ store: 'Paris', price: 12000, shipping: 2000, prev_price: 15000, min_price: 12000 })
+    const count = await db.query<{ n: number }>('select count(*)::int as n from offer_history where item_id = $1', [id])
+    expect(Number(count[0].n)).toBe(2)
+  })
+
   it('persiste la condición de la lectura propia y limita etiquetas de ofertas', async () => {
     const id = crypto.randomUUID()
     await insertItem(db, id, buildItem({ name: 'Producto', price: 20000 }))
     await saveReading(db, id, {
-      price: 15000, normalPrice: 20000, available: true, image: '', specs: [], marketRef: '',
+      price: 15000, normalPrice: 20000, shipping: 0, available: true, image: '', specs: [], marketRef: '',
       priceKind: 'offer', priceLabel: 'Precio oferta', warning: 'Sin respuesta de: Multitiendas',
     })
     expect((await loadState(db)).items.find((entry) => entry.id === id)).toMatchObject({
-      price: 15000, priceKind: 'offer', priceLabel: 'Precio oferta', checkWarning: 'Sin respuesta de: Multitiendas',
+      price: 15000, shipping: 0, priceKind: 'offer', priceLabel: 'Precio oferta', checkWarning: 'Sin respuesta de: Multitiendas',
     })
     await replaceOffers(db, id, [
       offer('Normal', 12000, 'https://example.com/1'),

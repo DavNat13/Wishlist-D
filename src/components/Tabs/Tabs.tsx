@@ -1,15 +1,16 @@
 // src/components/Tabs/Tabs.tsx
-import { ListTodo, PackageCheck } from 'lucide-react'
+import { BadgePercent, ListTodo, PackageCheck } from 'lucide-react'
 import './Tabs.css'
 
 interface Props {
-  tab: 'pending' | 'bought'
+  tab: 'pending' | 'bought' | 'deals'
   pending: number
   bought: number
-  onChange: (tab: 'pending' | 'bought') => void
+  deals: number
+  onChange: (tab: 'pending' | 'bought' | 'deals') => void
 }
 
-export function Tabs({ tab, pending, bought, onChange }: Props) {
+export function Tabs({ tab, pending, bought, deals, onChange }: Props) {
   return (
     <div className="tabs" role="tablist" aria-label="Vistas">
       <button
@@ -27,6 +28,14 @@ export function Tabs({ tab, pending, bought, onChange }: Props) {
         onClick={() => onChange('bought')}
       >
         <PackageCheck size={16} /> Comprados <span className="tab__count mono">{bought}</span>
+      </button>
+      <button
+        role="tab"
+        aria-selected={tab === 'deals'}
+        className={`tab ${tab === 'deals' ? 'is-active' : ''}`}
+        onClick={() => onChange('deals')}
+      >
+        <BadgePercent size={16} /> Ofertas <span className="tab__count mono">{deals}</span>
       </button>
     </div>
   )

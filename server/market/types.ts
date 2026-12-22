@@ -8,6 +8,7 @@ export interface Offer {
   title: string
   price: number
   normalPrice: number | null
+  shipping?: number | null
   url: string
   image: string
   available: boolean

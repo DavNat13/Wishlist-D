@@ -47,6 +47,18 @@ export function DetailsFields({
         />
       </label>
       <label className="field">
+        <span className="field__label">Despacho (CLP)</span>
+        <input
+          className="input mono"
+          type="number"
+          min="0"
+          step="10"
+          value={draft.shipping ?? ''}
+          onChange={(event) => set('shipping', event.target.value === '' ? null : Number(event.target.value))}
+          placeholder="Sin dato"
+        />
+      </label>
+      <label className="field">
         <span className="field__label">Precio objetivo (CLP)</span>
         <input
           className="input mono"

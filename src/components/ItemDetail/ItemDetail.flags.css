@@ -1,0 +1,39 @@
+/* src/components/ItemDetail/ItemDetail.flags.css */
+.detail__flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: calc(var(--space-2) * -1);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.detail__best,
+.detail__deal,
+.detail__low {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.detail__best {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-text);
+}
+
+.detail__low {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.detail__deal--real {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-text);
+}
+
+.detail__deal--inflated {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}

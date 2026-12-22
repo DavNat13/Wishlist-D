@@ -9,6 +9,7 @@ export interface Draft {
   autoFill?: boolean
   name: string
   price: number
+  shipping: number | null
   targetPrice: number
   quantity: number
   url: string
@@ -30,6 +31,7 @@ export function emptyDraft(categoryId: string): Draft {
   return {
     name: '',
     price: 0,
+    shipping: null,
     targetPrice: 0,
     quantity: 1,
     url: '',
@@ -53,6 +55,7 @@ export function draftFrom(item: Item): Draft {
     id: item.id,
     name: item.name,
     price: item.price,
+    shipping: item.shipping ?? null,
     targetPrice: item.targetPrice ?? 0,
     quantity: item.quantity,
     url: item.url,
@@ -75,6 +78,7 @@ export function draftPayload(draft: Draft) {
   return {
     name: draft.name.trim(),
     price: Math.max(0, Math.round(draft.price)),
+    shipping: draft.shipping == null ? null : Math.max(0, Math.round(draft.shipping)),
     targetPrice: draft.targetPrice > 0 ? Math.round(draft.targetPrice) : null,
     quantity: Math.max(1, Math.round(draft.quantity)),
     url: draft.url.trim(),

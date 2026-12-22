@@ -77,7 +77,10 @@ export function PreviewOffers({ name, productType, marketRef, initial, onUse }: 
                 <SellerTag offer={offer} itemName={name} />
               </div>
               <div className="offers__price">
-                <b className="mono">{money(offer.price)}</b>
+                <b className="mono">{money(offer.price + (offer.shipping ?? 0))}</b>
+                {offer.shipping != null ? (
+                  <small className="offers__ship">{offer.shipping === 0 ? 'Despacho gratis' : `Incluye ${money(offer.shipping)} despacho`}</small>
+                ) : null}
                 {priceBadge(offer.priceKind) ? (
                   <span className={`offer__tag offer__tag--${offer.priceKind}`}>
                     {offer.priceLabel || priceBadge(offer.priceKind)}

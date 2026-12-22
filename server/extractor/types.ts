@@ -5,5 +5,6 @@ export interface Extracted {
   currency?: string
   image?: string
   brand?: string
+  shipping?: number | null
   specs?: Record<string, string>
 }

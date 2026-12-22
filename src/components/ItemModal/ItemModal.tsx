@@ -76,6 +76,7 @@ export function ItemModal({ initial, categories, onClose, onSave, onBulk, onFind
           onUse={(offer) => {
             state.set('price', offer.price)
             state.set('store', offer.store)
+            if (offer.shipping != null) state.set('shipping', offer.shipping)
           }}
         />
         <DetailsFields

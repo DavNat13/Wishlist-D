@@ -73,6 +73,7 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
         ...current,
         name: result.name || current.name,
         price: isClp && !keepPrice ? result.price ?? current.price : current.price,
+        shipping: result.shipping ?? current.shipping,
         image: result.image || current.image,
         store: result.store || current.store,
         productType: finalType,

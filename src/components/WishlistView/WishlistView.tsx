@@ -8,6 +8,7 @@ import { Header } from '../Header/Header'
 import { ItemGrid } from '../ItemGrid/ItemGrid'
 import { RefreshAll } from '../RefreshAll/RefreshAll'
 import { Tabs } from '../Tabs/Tabs'
+import { dealItems } from '../../lib/deals'
 import { filterItems, totals } from '../../lib/selectors'
 import type { Filters } from '../../lib/selectors'
 import type { Item, Settings, State } from '../../types'
@@ -48,6 +49,7 @@ export function WishlistView({
   onOpenItem,
 }: Props) {
   const filtered = useMemo(() => filterItems(data.items, filters), [data.items, filters])
+  const deals = useMemo(() => dealItems(data.items).length, [data.items])
   const categories = data.settings.categories
   const isFiltered = Boolean(
     filters.search || filters.categoryId !== 'all' || filters.type !== 'all' || filters.favoritesOnly,
@@ -80,6 +82,7 @@ export function WishlistView({
               tab={filters.tab}
               pending={sums.pendingCount}
               bought={sums.boughtCount}
+              deals={deals}
               onChange={(tab) => onFilters({ tab })}
             />
             <RefreshAll />

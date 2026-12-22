@@ -8,6 +8,7 @@ export function toOfferSummary(offer: Offer): OfferSummary {
     title: offer.title,
     price: offer.price,
     normalPrice: offer.normalPrice,
+    shipping: offer.shipping ?? null,
     priceKind: offer.priceKind ?? 'unknown',
     priceLabel: offer.priceLabel ?? '',
     url: offer.url,

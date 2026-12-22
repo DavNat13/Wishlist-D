@@ -28,7 +28,7 @@ export async function extractPreview(url: string): Promise<PreviewResult> {
     const productType = classifyProduct(`${rawName} ${finalUrl}`)
     const specs = buildSpecs(productType, [jsonld.specs ?? {}, fromSpecTables(html), fromTitle(rawName, productType)])
     const sizeSystem = sizeSystemFor(productType, name)
-    return { name, price, image, store, currency, sizeSystem, productType, specs, source: 'auto', partial: false }
+    return { name, price, image, store, currency, sizeSystem, productType, specs, source: 'auto', partial: false, shipping: jsonld.shipping ?? null }
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
     if (SECURITY.includes(message)) throw error

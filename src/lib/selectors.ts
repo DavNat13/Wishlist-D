@@ -1,10 +1,11 @@
 // src/lib/selectors.ts
 import type { Item, ProductType, State } from '../types'
+import { dealItems } from './deals'
 
 export type SortKey = 'recent' | 'price-asc' | 'price-desc' | 'priority' | 'target'
 
 export interface Filters {
-  tab: 'pending' | 'bought'
+  tab: 'pending' | 'bought' | 'deals'
   search: string
   categoryId: string
   type: ProductType | 'all'
@@ -27,6 +28,7 @@ export function filterItems(items: Item[], filters: Filters): Item[] {
   const bought = base.filter((item) => item.bought)
   const pending = base.filter((item) => !item.bought)
   if (filters.tab === 'bought') return sortItems(bought, filters.sort)
+  if (filters.tab === 'deals') return sortItems(dealItems(base), filters.sort)
   return sortItems(pending, filters.sort)
 }
 

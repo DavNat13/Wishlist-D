@@ -11,11 +11,17 @@ export interface ItemRow {
   best_price_kind?: PriceKind | null
   best_price_label?: string | null
   best_normal_price?: number | null
+  best_shipping?: number | null
   min_price?: number | null
   max_price?: number | null
   avg_price?: number | null
   samples?: number
   min_store?: string | null
+  median_price?: number | null
+  lowest_price?: number | null
+  lowest_at?: Date | string | null
+  insight_samples?: number | null
+  shipping?: number | null
   id: string
   name: string
   price: number
@@ -80,6 +86,10 @@ export function toItem(row: ItemRow): Item {
       min: Number(row.min_price), max: Number(row.max_price), avg: Number(row.avg_price),
       samples: Number(row.samples), minStore: row.min_store ?? '',
     } : null,
+    priceInsight: row.lowest_price == null ? null : {
+      median: Number(row.median_price ?? 0), lowest: Number(row.lowest_price), lowestAt: iso(row.lowest_at ?? null) ?? '', samples: Number(row.insight_samples ?? 0),
+    },
+    shipping: row.shipping == null ? null : Number(row.shipping),
     quantity: Number(row.quantity),
     url: row.url,
     image: row.image,
@@ -104,6 +114,7 @@ export function toItem(row: ItemRow): Item {
       store: row.best_store, price: Number(row.best_price), url: row.best_url,
       priceKind: row.best_price_kind ?? 'unknown', priceLabel: row.best_price_label ?? '',
       normalPrice: row.best_normal_price == null ? null : Number(row.best_normal_price),
+      shipping: row.best_shipping == null ? null : Number(row.best_shipping),
     } : null,
     createdAt: iso(row.created_at) ?? '',
     updatedAt: iso(row.updated_at) ?? '',

@@ -8,6 +8,7 @@ export interface TrackedRow {
   name: string
   url: string
   price: number
+  shipping: number | null
   available: boolean | null
   image: string
   specs: Spec[]
@@ -42,6 +43,7 @@ export interface Reading {
   priceLabel: string
   price: number | null
   normalPrice: number | null
+  shipping: number | null
   available: boolean | null
   image: string
   specs: Spec[]
@@ -62,9 +64,10 @@ export async function saveReading(db: Db, id: string, reading: Reading): Promise
        check_error = '',
        price_kind = $8,
        price_label = $9,
-       check_warning = $10
+       check_warning = $10,
+       shipping = coalesce($11, shipping)
      where id = $1`,
-    [id, reading.price, reading.normalPrice, reading.available, reading.image, JSON.stringify(reading.specs), reading.marketRef, reading.priceKind, reading.priceLabel, (reading.warning ?? '').slice(0, 200)],
+    [id, reading.price, reading.normalPrice, reading.available, reading.image, JSON.stringify(reading.specs), reading.marketRef, reading.priceKind, reading.priceLabel, (reading.warning ?? '').slice(0, 200), reading.shipping],
   )
 }
 
@@ -77,12 +80,30 @@ export async function replaceOffers(db: Db, itemId: string, offers: Offer[], sco
     await tx.query('delete from offers where item_id = $1', [itemId])
     for (const [index, offer] of offers.entries()) {
       await tx.query(
-        `insert into offers (item_id, store, title, price, normal_price, url, image, source, score, available, seller, marketplace, price_kind, price_label)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) on conflict (item_id, url) do nothing`,
-        [itemId, offer.store, offer.title.slice(0, 200), offer.price, offer.normalPrice, offer.url, offer.image, offer.source, scores[index] ?? 0, offer.available, (offer.seller ?? '').slice(0, 80), offer.marketplace ?? false, offer.priceKind ?? 'unknown', (offer.priceLabel ?? '').slice(0, 40)],
+        `insert into offers (item_id, store, title, price, normal_price, shipping, url, image, source, score, available, seller, marketplace, price_kind, price_label)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) on conflict (item_id, url) do nothing`,
+        [itemId, offer.store, offer.title.slice(0, 200), offer.price, offer.normalPrice, offer.shipping ?? null, offer.url, offer.image, offer.source, scores[index] ?? 0, offer.available, (offer.seller ?? '').slice(0, 80), offer.marketplace ?? false, offer.priceKind ?? 'unknown', (offer.priceLabel ?? '').slice(0, 40)],
       )
     }
   })
+}
+
+export async function recordOfferHistory(db: Db, itemId: string, offers: Offer[]): Promise<void> {
+  const latest = await db.query<{ url: string; price: number; shipping: number | null }>(
+    `select distinct on (url) url, price, shipping from offer_history
+     where item_id = $1 order by url, recorded_at desc, id desc`,
+    [itemId],
+  )
+  const last = new Map(latest.map((row) => [row.url, { price: Number(row.price), shipping: row.shipping == null ? null : Number(row.shipping) }]))
+  for (const offer of offers) {
+    const shipping = offer.shipping ?? null
+    const previous = last.get(offer.url)
+    if (previous && previous.price === offer.price && previous.shipping === shipping) continue
+    await db.query(
+      'insert into offer_history (item_id, store, url, price, shipping) values ($1, $2, $3, $4, $5)',
+      [itemId, offer.store, offer.url, offer.price, shipping],
+    )
+  }
 }
 
 export interface OfferRow {
@@ -92,6 +113,7 @@ export interface OfferRow {
   title: string
   price: number
   normal_price: number | null
+  shipping: number | null
   url: string
   image: string
   source: string
@@ -99,8 +121,20 @@ export interface OfferRow {
   seller: string
   marketplace: boolean
   seen_at: Date | string
+  prev_price?: number | null
+  min_price?: number | null
 }
 
 export async function offersOf(db: Db, itemId: string): Promise<OfferRow[]> {
-  return db.query<OfferRow>('select * from offers where item_id = $1 order by price asc limit 30', [itemId])
+  return db.query<OfferRow>(
+    `select o.*,
+       (select oh.price from offer_history oh
+        where oh.item_id = o.item_id and oh.url = o.url and oh.price <> o.price
+        order by oh.recorded_at desc, oh.id desc limit 1) as prev_price,
+       (select min(oh.price)::int from offer_history oh
+        where oh.item_id = o.item_id and oh.url = o.url and oh.recorded_at > now() - interval '90 days') as min_price
+     from offers o where o.item_id = $1
+     order by (o.price + coalesce(o.shipping, 0)) asc, o.price asc limit 30`,
+    [itemId],
+  )
 }

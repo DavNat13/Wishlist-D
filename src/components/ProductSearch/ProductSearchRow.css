@@ -77,6 +77,11 @@
   text-align: right;
 }
 
+.finder__ship {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
 .finder__price b {
   font-size: 14px;
 }

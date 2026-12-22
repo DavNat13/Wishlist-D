@@ -27,6 +27,36 @@
   margin-top: 0;
 }
 
+.stats__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 6px;
+}
+
+.stats__low,
+.stats__deal {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.stats__low {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stats__deal--real {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success-text);
+}
+
+.stats__deal--inflated {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
 .stats__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -62,6 +92,12 @@
   color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.stats__item dd small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 @media (max-width: 520px) {

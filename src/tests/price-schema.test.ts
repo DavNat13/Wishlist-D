@@ -20,7 +20,7 @@ it('migra precios y conserva las suscripciones al respaldar y restaurar', async 
     expect(await db.query('select endpoint, failures from push_subscriptions')).toEqual([{ endpoint: 'https://push.example/1', failures: 0 }])
     await migrate(db)
     expect(await db.query('select version from schema_migrations order by version')).toEqual(
-      [1, 2, 3, 4, 5, 6].map((version) => ({ version })),
+      [1, 2, 3, 4, 5, 6, 7].map((version) => ({ version })),
     )
     const indexes = await db.query<{ indexname: string }>("select indexname from pg_indexes")
     expect(indexes.map((row) => row.indexname)).toEqual(expect.arrayContaining([
@@ -39,7 +39,9 @@ it('actualiza una base versión cuatro con datos existentes sin alterar los paso
     for (const column of ['target_price', 'paid_price', 'saved_amount', 'price_kind', 'price_label', 'target_notified_at', 'check_warning']) {
       await db.query(`alter table items drop column ${column}`)
     }
-    await db.query('alter table offers drop column price_kind, drop column price_label')
+    await db.query('alter table offers drop column price_kind, drop column price_label, drop column shipping')
+    await db.query('alter table items drop column shipping')
+    await db.query('drop table offer_history')
     await db.query('alter table settings drop column last_weekly_at')
     await db.query('drop table push_subscriptions')
     for (const index of ['items_tracking_due', 'notifications_unread', 'notifications_pending_email']) await db.query(`drop index ${index}`)

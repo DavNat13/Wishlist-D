@@ -1,7 +1,7 @@
 // src/components/ItemDetail/SpecCompare.tsx
 import { useState } from 'react'
 import { Columns3 } from 'lucide-react'
-import { compareSpecs } from '../../lib/specs'
+import { compareSpecs, similarItems } from '../../lib/specs'
 import type { Item } from '../../types'
 import './SpecCompare.css'
 
@@ -11,18 +11,10 @@ interface Props {
 }
 
 export function SpecCompare({ item, items }: Props) {
-  const mine = new Set(item.specs.map((spec) => spec.label))
-  const candidates = items
-    .filter((other) => other.id !== item.id && other.specs.length > 0)
-    .sort((a, b) => {
-      const sameType = Number(b.productType === item.productType) - Number(a.productType === item.productType)
-      const sharedA = a.specs.filter((spec) => mine.has(spec.label)).length
-      const sharedB = b.specs.filter((spec) => mine.has(spec.label)).length
-      return sameType || sharedB - sharedA || a.name.localeCompare(b.name)
-    })
+  const candidates = similarItems(item, items)
   const [otherId, setOtherId] = useState('')
   const other = candidates.find((entry) => entry.id === otherId) ?? candidates[0]
-  if (!item.specs.length || !other) return null
+  if (!other) return null
   const rows = compareSpecs(item.specs, other.specs)
   if (!rows.length) return null
   return (

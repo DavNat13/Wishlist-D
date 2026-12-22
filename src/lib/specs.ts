@@ -1,6 +1,6 @@
 // src/lib/specs.ts
 import { schemaFor } from '../../shared/productTypes'
-import type { ProductType, Spec } from '../types'
+import type { Item, ProductType, Spec } from '../types'
 
 export function specValue(specs: Spec[], label: string): string {
   return specs.find((spec) => spec.label === label)?.value ?? ''
@@ -41,6 +41,16 @@ export interface SpecDiff {
   a: string
   b: string
   differs: boolean
+}
+
+export function similarItems(item: Item, items: Item[]): Item[] {
+  if (!item.specs.length) return []
+  const labels = new Set(item.specs.map((spec) => spec.label))
+  const shared = (other: Item) => other.specs.filter((spec) => labels.has(spec.label)).length
+  return items
+    .filter((other) => other.id !== item.id && other.productType === item.productType && other.specs.length > 0)
+    .filter((other) => other.productType !== 'other' || shared(other) > 0)
+    .sort((a, b) => shared(b) - shared(a) || a.name.localeCompare(b.name))
 }
 
 export function compareSpecs(base: Spec[], other: Spec[]): SpecDiff[] {

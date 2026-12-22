@@ -86,8 +86,8 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
     })
     if (canChange) setPendingCategory(resolved?.pending ?? null)
     const messages: string[] = []
-    if (result.partial) messages.push('La tienda bloqueó la lectura. Revisa el precio y la imagen a mano.')
-    if (result.priceReferential) messages.push(`Precio referencial de ${result.store || 'otra tienda'}: no se pudo leer la tienda original.`)
+    if (result.partial) messages.push('La tienda bloqueó la lectura. Usa Buscar por nombre o completa el precio y la imagen a mano.')
+    if (result.priceReferential) messages.push(`Precio referencial de ${result.referentialStore || result.store || 'otra tienda'}: no se pudo leer la tienda original.`)
     if (!isClp) messages.push(`El precio viene en ${result.currency}; escríbelo en CLP a mano.`)
     if (canChange && resolved?.pending) messages.push(`Se creará la categoría “${resolved.pending.name}” al guardar.`)
     if (canChange && !resolved && type !== 'other') messages.push(`Aún no existe la categoría “${suggestion}”. Créala con el botón Nueva.`)

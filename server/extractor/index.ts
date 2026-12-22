@@ -1,7 +1,7 @@
 // server/extractor/index.ts
 import { classifyProduct, sizeSystemFor } from '../../shared/classifyProduct.js'
 import type { PreviewResult } from '../types.js'
-import { fetchPage } from './fetchPage.js'
+import { BlockedPageError, fetchPage } from './fetchPage.js'
 import { cleanTitle, shortTitle, storeFromUrl } from './heuristics.js'
 import { fromJsonLd } from './jsonld.js'
 import { fromMicrodata } from './microdata.js'
@@ -32,13 +32,14 @@ export async function extractPreview(url: string): Promise<PreviewResult> {
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
     if (SECURITY.includes(message)) throw error
-    const name = nameFromUrl(url)
+    const finalUrl = error instanceof BlockedPageError ? error.finalUrl : ''
+    const name = nameFromUrl(url) || nameFromUrl(finalUrl)
     const productType = classifyProduct(`${name} ${url}`)
     return {
       name,
       price: null,
       image: '',
-      store: storeFromUrl(url),
+      store: storeFromUrl(finalUrl) || storeFromUrl(url),
       currency: 'CLP',
       sizeSystem: sizeSystemFor(productType, name),
       productType,

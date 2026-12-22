@@ -14,7 +14,20 @@ export async function compareOffers(name: string, type: ProductType, marketRef =
   }
 }
 
+function plain(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+}
+
+function siteName(name: string, store: string): boolean {
+  const n = plain(name)
+  const s = plain(store)
+  if (!n) return true
+  if (!s) return false
+  return n === s || n === `${s}com` || n === `${s}cl` || n === `${s}chile` || n === `${s}online`
+}
+
 export async function applyReferential(result: ReadResult, url: string): Promise<void> {
+  if (siteName(result.name, result.store)) return
   const found = await compareOffers(result.name, result.productType, result.marketRef)
   result.failed = found.failed
   if (!found.offers.length) return
@@ -28,6 +41,7 @@ export async function applyReferential(result: ReadResult, url: string): Promise
   result.store = result.store || best.store
   result.marketRef = result.marketRef || found.marketRef
   result.priceReferential = true
+  result.referentialStore = best.store
   result.partial = false
   result.offers = found.offers
 }

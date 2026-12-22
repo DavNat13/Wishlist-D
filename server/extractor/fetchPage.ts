@@ -7,6 +7,8 @@ import type { Target } from './guard.js'
 const run = promisify(execFile)
 const MAX_HOPS = 5
 const MARK = '\n__WL_META__'
+const BLOCKED_URL = /account-verification|suspicious-traffic|\/captcha|\/challenge/i
+const BLOCKED_HTML = /suspicious-traffic|account-verification|cf-challenge|captcha-delivery/i
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 const ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
@@ -18,9 +20,19 @@ interface Hop {
   html: string
 }
 
-function isChallenge(html: string): boolean {
+export class BlockedPageError extends Error {
+  finalUrl: string
+
+  constructor(finalUrl: string) {
+    super('blocked')
+    this.finalUrl = finalUrl
+  }
+}
+
+export function isChallenge(html: string, url = ''): boolean {
+  if (BLOCKED_URL.test(url) || BLOCKED_HTML.test(html.slice(0, 50000))) return true
   const title = /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1]?.toLowerCase() ?? ''
-  return ['cloudflare', 'just a moment', 'access denied', 'attention required', 'captcha'].some((word) => title.includes(word))
+  return ['cloudflare', 'just a moment', 'access denied', 'attention required', 'captcha', 'account verification'].some((word) => title.includes(word))
 }
 
 async function hopWithFetch(target: Target): Promise<Hop> {
@@ -73,14 +85,16 @@ export async function fetchPage(raw: string): Promise<{ html: string; finalUrl: 
   } catch (error) {
     if (error instanceof Error && error.message.endsWith('_not_allowed')) throw error
   }
-  if (!page.html || isChallenge(page.html)) {
+  let lastUrl = page.finalUrl
+  if (!page.html || isChallenge(page.html, page.finalUrl)) {
     try {
       page = await follow(raw, hopWithCurl)
+      lastUrl = page.finalUrl
     } catch (error) {
       if (error instanceof Error && error.message.endsWith('_not_allowed')) throw error
-      throw new Error('blocked')
+      throw new BlockedPageError(lastUrl)
     }
   }
-  if (!page.html || isChallenge(page.html)) throw new Error('blocked')
+  if (!page.html || isChallenge(page.html, page.finalUrl)) throw new BlockedPageError(page.finalUrl)
   return { html: page.html.slice(0, 2000000), finalUrl: page.finalUrl }
 }

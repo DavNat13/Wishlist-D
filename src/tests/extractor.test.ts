@@ -1,5 +1,6 @@
 // src/tests/extractor.test.ts
 import { describe, expect, it } from 'vitest'
+import { isChallenge } from '../../server/extractor/fetchPage'
 import { fromJsonLd } from '../../server/extractor/jsonld'
 import { fromOpenGraph } from '../../server/extractor/opengraph'
 import { nameFromUrl } from '../../server/extractor/slug'
@@ -55,6 +56,18 @@ describe('extractor', () => {
 
   it('arma un nombre desde la URL', () => {
     expect(nameFromUrl('https://www.falabella.com/product/123/celular-samsung-galaxy-5g-256-gb/123')).toBe('Celular Samsung Galaxy 5G 256 GB')
+  })
+
+  it('infiere el nombre desde el slug de Mercado Libre e ignora la página de verificación', () => {
+    expect(nameFromUrl('https://www.mercadolibre.cl/samsung-galaxy-s26-256gb-black/p/MLC65560106')).toBe('Samsung Galaxy S26 256gb Black')
+    expect(nameFromUrl('https://www.mercadolibre.cl/gz/account-verification?go=https%3A%2F%2Fwww.mercadolibre.cl%2Fsamsung-galaxy-s26-256gb-black%2Fp%2FMLC65560106')).toBe('Samsung Galaxy S26 256gb Black')
+    expect(nameFromUrl('https://www.mercadolibre.cl/p/MLC65560106')).toBe('')
+  })
+
+  it('detecta páginas de verificación como bloqueo y no confunde una ficha normal', () => {
+    expect(isChallenge('<html><head><title>Mercado Libre</title></head></html>', 'https://www.mercadolibre.cl/gz/account-verification?go=x')).toBe(true)
+    expect(isChallenge('<html><body>suspicious-traffic</body></html>')).toBe(true)
+    expect(isChallenge('<html><head><title>Producto | Tienda</title></head></html>', 'https://tienda.cl/producto')).toBe(false)
   })
 
   it('lee el costo de despacho desde shippingDetails cuando la tienda lo publica', () => {

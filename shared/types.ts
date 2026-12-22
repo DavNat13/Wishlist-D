@@ -136,6 +136,7 @@ export interface PreviewResult {
   brand?: string
   marketRef?: string
   priceReferential?: boolean
+  referentialStore?: string
   offers?: OfferSummary[]
   failed?: string[]
 }

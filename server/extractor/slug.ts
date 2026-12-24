@@ -1,9 +1,12 @@
 // server/extractor/slug.ts
+import { isPlaceholderName } from '../../shared/text.js'
+
 const ACRONYMS = new Set([
   'gb', 'tb', 'mb', 'ssd', 'nvme', 'usb', 'hd', 'uhd', '4k', '8k', 'xl', 'xxl',
   'rgb', 'pc', 'tv', 'nfc', 'gps', 'wifi', '5g', '4g', 'lte', 'ram', 'cpu',
 ])
-const IGNORED = /account-verification|verification|captcha|challenge/i
+
+const IGNORED = /account-verification|verification|captcha|challenge|blocked/i
 
 function nameFromPath(raw: string): string {
   try {
@@ -26,13 +29,26 @@ function nameFromPath(raw: string): string {
   }
 }
 
-export function nameFromUrl(raw: string): string {
-  const direct = nameFromPath(raw)
-  if (direct) return direct
+function decodedGo(raw: string): string {
   try {
-    const go = new URL(raw).searchParams.get('go')
-    return go ? nameFromPath(go) : ''
+    return new URL(raw).searchParams.get('go') ?? ''
   } catch {
     return ''
   }
+}
+
+export function nameFromUrl(raw: string): string {
+  const direct = nameFromPath(raw)
+  if (direct && !isPlaceholderName(direct)) return direct
+  const go = decodedGo(raw)
+  const nested = go ? nameFromPath(go) : ''
+  return nested && !isPlaceholderName(nested) ? nested : ''
+}
+
+export function nameFromUrls(candidates: string[]): string {
+  for (const candidate of candidates) {
+    const name = nameFromUrl(candidate)
+    if (name) return name
+  }
+  return ''
 }

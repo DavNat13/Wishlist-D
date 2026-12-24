@@ -1,4 +1,6 @@
 // server/extractor/heuristics.ts
+import { storeAlias } from './link.js'
+
 export function parsePrice(raw: string): number | null {
   const cleaned = raw.replace(/[^\d.,]/g, '')
   if (!cleaned) return null
@@ -29,6 +31,8 @@ export function cleanTitle(html: string): string {
 }
 
 export function storeFromUrl(url: string): string {
+  const alias = storeAlias(url)
+  if (alias) return alias
   try {
     const host = new URL(url).hostname.replace(/^www\./, '')
     const label = host.split('.')[0] ?? host

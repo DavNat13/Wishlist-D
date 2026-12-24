@@ -2,6 +2,7 @@
 import type { ProductType } from '../types.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson, toPrice } from './http.js'
+import type { ProductContext } from './context.js'
 import { MATCH_THRESHOLD, searchQueries, similarity } from './match.js'
 import type { Offer, Searcher } from './types.js'
 
@@ -58,12 +59,12 @@ async function categoryFilter(names: string[] | undefined): Promise<string> {
   return names.map((name) => ids.get(name)).filter(Boolean).map((id) => `&categories=${id}`).join('')
 }
 
-export async function findProduct(query: string, type: ProductType): Promise<{ id: number; name: string; image: string; score: number } | null> {
+export async function findProduct(query: string, type: ProductType, context?: ProductContext): Promise<{ id: number; name: string; image: string; score: number } | null> {
   const filter = await categoryFilter(CATEGORIES[type])
-  for (const search of searchQueries(query)) {
+  for (const search of searchQueries(query, context)) {
     const url = `${API}/products/?search=${encodeURIComponent(search)}&page_size=12${filter}`
     const { results } = await getJson<{ results: ProductHit[] }>(url)
-    const ranked = results.map((hit) => ({ hit, score: similarity(query, hit.name) })).sort((a, b) => b.score - a.score)
+    const ranked = results.map((hit) => ({ hit, score: similarity(query, hit.name, context) })).sort((a, b) => b.score - a.score)
     const best = ranked[0]
     if (best && best.score >= MATCH_THRESHOLD) return { id: best.hit.id, name: best.hit.name, image: best.hit.picture_url, score: best.score }
   }

@@ -5,6 +5,8 @@ import { getDb } from '../db/client.js'
 import { getItem, isUuid } from '../db/items.js'
 import { loadState } from '../db/state.js'
 import { offersOf } from '../db/tracking.js'
+import { contextFromParts } from '../market/context.js'
+import { MATCH_THRESHOLD, similarity } from '../market/match.js'
 import { refreshStatus, startRefreshAll } from '../market/refreshAll.js'
 import { runTracker } from '../market/tracker.js'
 import { listNotices, markRead } from '../notify/notices.js'
@@ -17,7 +19,15 @@ marketRouter.get('/items/:id/offers', async (req, res) => {
     res.status(404).json({ error: 'not_found' })
     return
   }
-  const rows = await offersOf(await getDb(), req.params.id)
+  const db = await getDb()
+  const item = await getItem(db, req.params.id)
+  if (!item) {
+    res.status(404).json({ error: 'not_found' })
+    return
+  }
+  const context = contextFromParts({ name: item.name, url: item.url, store: item.store, specs: item.specs })
+  const rows = (await offersOf(db, req.params.id))
+    .filter((row) => similarity(item.name, row.title, context) >= MATCH_THRESHOLD)
   res.json(rows.map((row) => ({
     store: row.store,
     title: row.title,

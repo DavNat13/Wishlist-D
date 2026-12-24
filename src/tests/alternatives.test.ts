@@ -33,4 +33,12 @@ describe('alternativas más baratas', () => {
     expect(pickAlternatives(offers, '', 20000, 1).map((entry) => entry.store)).toEqual(['a'])
     expect(pickAlternatives(offers, '', 20000)).toHaveLength(2)
   })
+
+  it('solo considera ofertas con coincidencia exacta', () => {
+    const offers = [
+      { ...offer('exacta', 9000), score: 0.9 },
+      { ...offer('spalding', 5000), score: 0.4 },
+    ]
+    expect(pickAlternatives(offers, '', 20000).map((entry) => entry.store)).toEqual(['exacta'])
+  })
 })

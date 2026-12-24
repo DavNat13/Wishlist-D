@@ -21,6 +21,9 @@ describe('similarity', () => {
     const shirt = 'Primera capa manga corta HeatGear hombre negro'
     expect(similarity(shirt, 'Primera capa MC HeatGear hombre Negro')).toBeGreaterThan(0.5)
     expect(similarity(shirt, 'Polera Deportiva Train Essentials Mujer Manga Larga')).toBeLessThan(0.5)
+    const ua = { brand: 'Under Armour', color: 'Negro', gender: 'Hombre' }
+    expect(similarity('Primera Capa manga corta HeatGear® para hombre', 'UNDER ARMOUR Primera capa MC HeatGear hombre Negro', ua)).toBeGreaterThanOrEqual(MATCH_THRESHOLD)
+    expect(similarity('Primera Capa manga corta HeatGear® para hombre', 'SPALDING Primera Capa Hombre Manga Corta Negro', ua)).toBeLessThan(MATCH_THRESHOLD)
   })
 
   it('casos reales de ropa y accesorios', () => {

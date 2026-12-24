@@ -36,6 +36,7 @@ interface ShopifyProduct {
 interface Suggestion {
   title: string
   url: string
+  vendor?: string
   price: string
   compare_at_price_max?: string
   image?: string
@@ -80,6 +81,7 @@ async function searchStore(store: (typeof SHOPIFY_STORES)[number], query: string
     return [{
       store: store.name,
       title: hit.title,
+      brand: hit.vendor || store.name,
       price,
       normalPrice: normal && normal > price ? normal : null,
       priceKind,

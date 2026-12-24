@@ -1,10 +1,12 @@
 // server/market/reader.ts
 import { classifyProduct, sizeSystemFor } from '../../shared/classifyProduct.js'
-import { decodeEntities } from '../../shared/text.js'
+import { decodeEntities, isPlaceholderName } from '../../shared/text.js'
 import { extractPreview } from '../extractor/index.js'
+import { resolveLink } from '../extractor/link.js'
 import { buildSpecs } from '../extractor/specMerge.js'
 import type { PreviewResult, PriceKind, Spec } from '../types.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
+import { contextFromParts } from './context.js'
 import { isFalabella, readFalabella } from './falabella.js'
 import { readShopify, shopifyHandle } from './shopify.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
@@ -50,9 +52,11 @@ function sameHost(a: string, b: string): boolean {
 }
 
 export async function readProduct(url: string, hint = ''): Promise<ReadResult> {
-  const [specific, generic] = await Promise.all([direct(url), extractPreview(url)])
-  const name = decodeEntities(specific?.name || generic.name || hint).replace(/\s+/g, ' ').trim()
-  const productType = classifyProduct(`${name} ${url}`) !== 'other' ? classifyProduct(`${name} ${url}`) : generic.productType
+  const link = resolveLink(url)
+  const [specific, generic] = await Promise.all([direct(link.url), extractPreview(link.url)])
+  const decoded = decodeEntities(specific?.name || generic.name || hint).replace(/\s+/g, ' ').trim()
+  const name = isPlaceholderName(decoded) ? '' : decoded
+  const productType = classifyProduct(`${name} ${link.url}`) !== 'other' ? classifyProduct(`${name} ${link.url}`) : generic.productType
   const rawSpecs: Record<string, string> = Object.fromEntries((specific?.specs ?? []).map((spec) => [spec.label, spec.value]))
   if (specific?.brand) rawSpecs.Marca ??= specific.brand
   const specs = buildSpecs(productType, [rawSpecs, Object.fromEntries(generic.specs.map((spec) => [spec.label, spec.value]))])
@@ -61,6 +65,7 @@ export async function readProduct(url: string, hint = ''): Promise<ReadResult> {
   const result: ReadResult = {
     ...generic,
     name: name.slice(0, 120),
+    store: generic.store || link.store,
     price: specific?.price ?? generic.price,
     normalPrice: specific?.price != null ? specific.normalPrice : normal,
     priceKind,
@@ -73,21 +78,23 @@ export async function readProduct(url: string, hint = ''): Promise<ReadResult> {
     specs,
     source: specific ? 'tienda' : generic.source,
     partial: !specific && generic.partial,
+    needsName: !name,
     currency: specific ? 'CLP' : generic.currency,
     marketRef: '',
   }
-  if (name && supports(productType)) await linkSoloTodo(result, url)
+  if (name && supports(productType)) await linkSoloTodo(result, url, link.url)
   return result
 }
 
-async function linkSoloTodo(result: ReadResult, url: string): Promise<void> {
+async function linkSoloTodo(result: ReadResult, url: string, target: string): Promise<void> {
   try {
-    const product = await findProduct(result.name, result.productType)
+    const context = contextFromParts({ name: result.name, url, store: result.store, brand: result.brand, specs: result.specs })
+    const product = await findProduct(result.name, result.productType, context)
     if (!product) return
     result.marketRef = `solotodo:${product.id}`
     if (!result.image) result.image = product.image
     if (result.price) return
-    const own = (await offersFor(product.id)).find((offer) => sameHost(offer.url, url))
+    const own = (await offersFor(product.id)).find((offer) => sameHost(offer.url, target) || sameHost(offer.url, url))
     if (own) {
       result.price = own.price
       result.normalPrice = own.normalPrice

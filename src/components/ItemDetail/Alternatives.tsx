@@ -18,7 +18,14 @@ export function Alternatives({ item }: { item: Item }) {
     if (item.name.trim().length < 4 || item.bought) return
     let alive = true
     setBusy(true)
-    searchProducts({ name: item.name, productType: item.productType })
+    searchProducts({
+      name: item.name,
+      productType: item.productType,
+      exact: true,
+      url: item.url,
+      store: item.store,
+      specs: item.specs,
+    })
       .then((result) => {
         if (!alive) return
         setOffers(pickAlternatives(result.offers, item.url, ownTotal))
@@ -32,13 +39,13 @@ export function Alternatives({ item }: { item: Item }) {
     return () => {
       alive = false
     }
-  }, [item.name, item.productType, item.url, item.bought, ownTotal])
+  }, [item.name, item.productType, item.url, item.store, item.specs, item.bought, ownTotal])
 
   if (!busy && !offers.length) return null
   return (
-    <section className="detail__section alt" aria-label="Alternativas más baratas">
+    <section className="detail__section alt" aria-label="Mismo producto más barato">
       <h3 className="detail__label alt__title">
-        <TrendingDown size={14} /> Alternativas más baratas
+        <TrendingDown size={14} /> Mismo producto más barato
         {busy ? <LoaderCircle size={13} className="spin" /> : null}
       </h3>
       {offers.length ? (
@@ -63,7 +70,7 @@ export function Alternatives({ item }: { item: Item }) {
           ))}
         </ul>
       ) : busy ? (
-        <p className="market__empty">Buscando alternativas similares…</p>
+        <p className="market__empty">Buscando el mismo producto en otras tiendas…</p>
       ) : null}
     </section>
   )

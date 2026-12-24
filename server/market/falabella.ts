@@ -78,6 +78,7 @@ export const falabella: Searcher = {
       return [{
         store: 'Falabella',
         title: [result.brand, result.displayName].filter(Boolean).join(' '),
+        brand: result.brand ?? '',
         price,
         normalPrice: normal,
         priceKind,

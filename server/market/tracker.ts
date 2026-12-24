@@ -1,7 +1,7 @@
 // server/market/tracker.ts
 import type { Db } from '../db/client.js'
 import { recordPrice } from '../db/items.js'
-import { recordOfferHistory, replaceOffers, saveError, saveReading, trackedItems } from '../db/tracking.js'
+import { recordOfferHistory, replaceOffers, saveCheck, saveError, saveReading, trackedItems } from '../db/tracking.js'
 import type { Reading, TrackedRow } from '../db/tracking.js'
 import { money } from '../notify/format.js'
 import { addNotice } from '../notify/notices.js'
@@ -9,6 +9,7 @@ import { notifyDates } from '../notify/reminders.js'
 import { checkTarget } from '../notify/target.js'
 import type { ProductType, Spec } from '../types.js'
 import { compare, hostOf } from './compare.js'
+import { contextFromParts } from './context.js'
 import { readProduct } from './reader.js'
 import type { Offer } from './types.js'
 
@@ -22,36 +23,58 @@ export interface RunSummary {
   warnings: number
 }
 
-type OwnReading = Omit<Reading, 'warning'> & { error: string }
+interface Reference { store: string; price: number }
+type OwnReading = Omit<Reading, 'warning'> & { error: string; referential?: Reference }
 
 function mergeSpecs(current: Spec[], found: Spec[]): Spec[] {
   const labels = new Set(current.map((spec) => spec.label))
   return [...current, ...found.filter((spec) => !labels.has(spec.label))].slice(0, 30)
 }
 
+function otherOffer(item: TrackedRow, offers: Offer[]): Offer | undefined {
+  return offers.find((offer) => offer.available && offer.price > 0 && hostOf(offer.url) !== hostOf(item.url))
+}
+
 async function ownReading(item: TrackedRow, offers: Offer[]): Promise<OwnReading> {
-  const own = offers.find((offer) => hostOf(offer.url) === hostOf(item.url))
-  if (!item.url) return { price: null, normalPrice: null, shipping: null, available: null, image: '', specs: [] as Spec[], marketRef: '', priceKind: 'unknown', priceLabel: '', error: '' }
+  const own = offers.find((offer) => offer.price > 0 && hostOf(offer.url) === hostOf(item.url))
+  const other = otherOffer(item, offers)
+  if (!item.url) return { price: null, normalPrice: null, shipping: null, available: null, image: '', specs: [] as Spec[], marketRef: '', priceKind: 'unknown', priceLabel: '', error: '', referential: other ? { store: other.store, price: other.price } : undefined }
   try {
     const read = await readProduct(item.url, item.name)
     const trusted = read.source === 'tienda' ? read.price : null
     const price = trusted ?? own?.price ?? (read.partial ? null : read.price)
     const condition = trusted !== null || !own ? read : own
-    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, shipping: read.shipping ?? own?.shipping ?? null, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef, priceKind: condition.priceKind ?? 'unknown', priceLabel: condition.priceLabel ?? '', error: '' }
+    return { price, normalPrice: trusted ? read.normalPrice : own?.normalPrice ?? read.normalPrice, shipping: read.shipping ?? own?.shipping ?? null, available: read.available, image: read.image, specs: read.specs, marketRef: read.marketRef, priceKind: condition.priceKind ?? 'unknown', priceLabel: condition.priceLabel ?? '', error: '', referential: !price && other ? { store: other.store, price: other.price } : undefined }
   } catch (error) {
-    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, shipping: own?.shipping ?? null, available: own ? true : null, image: '', specs: [], marketRef: '', priceKind: own?.priceKind ?? 'unknown', priceLabel: own?.priceLabel ?? '', error: error instanceof Error ? error.message : 'error' }
+    return { price: own?.price ?? null, normalPrice: own?.normalPrice ?? null, shipping: own?.shipping ?? null, available: own ? true : null, image: '', specs: [], marketRef: '', priceKind: own?.priceKind ?? 'unknown', priceLabel: own?.priceLabel ?? '', error: error instanceof Error ? error.message : 'error', referential: !own && other ? { store: other.store, price: other.price } : undefined }
   }
 }
 
+function itemContext(item: TrackedRow) {
+  return contextFromParts({ name: item.name, url: item.url, store: item.store, specs: (item.specs ?? []) as Spec[] })
+}
+
 async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise<void> {
-  const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref).catch(() => ({ offers: [], scores: [], marketRef: '', failed: ['comparador'] }))
+  const context = itemContext(item)
+  const comparison = await compare(item.name, item.product_type as ProductType, item.market_ref, context).catch(() => ({ offers: [], scores: [], marketRef: '', failed: ['comparador'] }))
   const offers = comparison.offers
   const failed = comparison.failed
   if (offers.length || !failed.length) await replaceOffers(db, item.id, offers, comparison.scores)
   if (offers.length) await recordOfferHistory(db, item.id, offers).catch(() => undefined)
   const reading = await ownReading(item, offers)
   const price = reading.price
-  if (!price) throw new Error(['sin_precio', ...failed, reading.error].filter(Boolean).join(': ').slice(0, 200))
+  if (!price) {
+    const reference = reading.referential
+    const known = item.price > 0
+    if (!reference && !known) throw new Error(['sin_precio', ...failed, reading.error].filter(Boolean).join(': ').slice(0, 200))
+    const detail = reference
+      ? `No se pudo leer tu tienda; precio referencial exacto en ${reference.store}: ${money(reference.price)}`
+      : 'No se pudo comprobar el precio esta vez; se conserva el último conocido'
+    const warning = [failed.length ? `Sin respuesta de: ${failed.join(', ')}` : '', detail].filter(Boolean).join('. ')
+    await saveCheck(db, item.id, warning, reading.marketRef || comparison.marketRef || '')
+    summary.warnings += 1
+    return
+  }
   const warning = [failed.length ? `Sin respuesta de: ${failed.join(', ')}` : '', reading.error ? 'Falló la lectura de la tienda propia' : ''].filter(Boolean).join('. ')
   await saveReading(db, item.id, {
     price: reading.price,

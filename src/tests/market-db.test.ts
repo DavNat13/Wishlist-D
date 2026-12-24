@@ -54,7 +54,7 @@ describe('ofertas', () => {
     await insertItem(db, id, buildItem({ name: 'Galaxy', price: 999990, url: 'https://www.falabella.com/p/1' }))
     await replaceOffers(db, id, [
       offer('Falabella', 700000, 'https://www.falabella.com/p/1'),
-      { ...offer('Lider', 799990, 'https://www.lider.cl/ip/1'), priceKind: 'card', priceLabel: 'Con tarjeta CMR', normalPrice: 899990 },
+      { ...offer('Lider', 799990, 'https://www.lider.cl/ip/1'), title: 'Galaxy', priceKind: 'card', priceLabel: 'Con tarjeta CMR', normalPrice: 899990 },
       { ...offer('Agotada', 500000, 'https://www.paris.cl/2'), available: false },
       offer('Paris', 899990, 'https://www.paris.cl/1'),
     ], [])

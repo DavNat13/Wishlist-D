@@ -106,7 +106,7 @@ export default function App() {
         onOpenItem={setDetailId}
       />
       {detail ? (
-        <ItemDetail item={detail} items={data.items} category={categories.find((category) => category.id === detail.categoryId)}
+        <ItemDetail item={detail} category={categories.find((category) => category.id === detail.categoryId)}
           onClose={() => setDetailId(null)} onEdit={edit} onToggleFavorite={actions.toggleFavorite}
           onToggleBought={askBought} onDelete={erase} onState={replace} />
       ) : null}

@@ -1,12 +1,14 @@
 // server/market/previewCompare.ts
 import type { PreviewCompare, ProductType } from '../types.js'
 import { compare, hostOf } from './compare.js'
+import type { ProductContext } from './context.js'
+import { contextFromParts } from './context.js'
 import type { ReadResult } from './reader.js'
 import { toOfferSummary } from './offerView.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 
-export async function compareOffers(name: string, type: ProductType, marketRef = ''): Promise<PreviewCompare> {
-  const result = await compare(name, type, marketRef)
+export async function compareOffers(name: string, type: ProductType, marketRef = '', context?: ProductContext): Promise<PreviewCompare> {
+  const result = await compare(name, type, marketRef, context)
   return {
     offers: result.offers.filter((offer) => offer.available).map(toOfferSummary),
     failed: result.failed,
@@ -28,7 +30,14 @@ function siteName(name: string, store: string): boolean {
 
 export async function applyReferential(result: ReadResult, url: string): Promise<void> {
   if (siteName(result.name, result.store)) return
-  const found = await compareOffers(result.name, result.productType, result.marketRef)
+  const context = contextFromParts({
+    name: result.name,
+    url,
+    store: result.store,
+    brand: result.brand,
+    specs: result.specs,
+  })
+  const found = await compareOffers(result.name, result.productType, result.marketRef, context)
   result.failed = found.failed
   if (!found.offers.length) return
   const best = found.offers.find((offer) => hostOf(offer.url) === hostOf(url)) ?? found.offers[0]

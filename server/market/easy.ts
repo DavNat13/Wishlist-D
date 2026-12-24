@@ -33,6 +33,7 @@ export const easy: Searcher = {
       return [{
         store: 'Easy',
         title: product.productName,
+        brand: product.brand ?? '',
         price,
         normalPrice,
         priceKind,

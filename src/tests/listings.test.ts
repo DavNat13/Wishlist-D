@@ -32,7 +32,7 @@ function offer(store: string, seller: string, title: string, price: number): Off
 }
 
 describe('bestPerSeller', () => {
-  it('deja una oferta por tienda y vendedor, prefiriendo el mismo color', () => {
+  it('deja una oferta por tienda y vendedor solo del producto exacto', () => {
     const name = 'Zapatilla Running Adidas Duramo Rc2 Hombre Azul'
     const result = bestPerSeller(name, [
       offer('Falabella', 'Falabella', 'Adidas Duramo RC2 Running Hombre Negro', 29990),
@@ -40,7 +40,17 @@ describe('bestPerSeller', () => {
       offer('Falabella', 'Falabella', 'Adidas Duramo RC2 Running Hombre Rosado', 29990),
       offer('Falabella', 'Adidas', 'Adidas Duramo RC2 Running Hombre Negro', 29990),
       offer('Paris', 'Paris', 'Zapatilla Running Duramo RC2 Mujer', 25990),
+      offer('Paris', 'Paris', 'Zapatilla Running Adidas Duramo RC2 Hombre Azul', 27990),
     ])
-    expect(result.map((entry) => `${entry.offer.store}/${entry.offer.seller}/${entry.offer.price}`)).toEqual(['Falabella/Adidas/29990', 'Falabella/Falabella/30990'])
+    expect(result.map((entry) => `${entry.offer.store}/${entry.offer.seller}/${entry.offer.price}`)).toEqual(['Paris/Paris/27990', 'Falabella/Falabella/30990'])
+  })
+
+  it('rechaza el mismo nombre de otra marca', () => {
+    const result = bestPerSeller(
+      'Primera Capa manga corta HeatGear® para hombre',
+      [offer('Falabella', 'Forus', 'SPALDING Primera Capa Hombre Manga Corta Negro', 19990)],
+      { brand: 'Under Armour', color: 'Negro', gender: 'Hombre' },
+    )
+    expect(result).toEqual([])
   })
 })

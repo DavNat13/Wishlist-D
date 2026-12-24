@@ -1,5 +1,6 @@
 // server/routes/itemFields.ts
 import { PRODUCT_TYPES } from '../../shared/productTypes.js'
+import { isPlaceholderName } from '../../shared/text.js'
 import type { Item, ProductType, Spec, SizeSystem } from '../types.js'
 
 const SYSTEMS: SizeSystem[] = ['top', 'pants', 'shoe', 'accessory', 'none']
@@ -65,8 +66,9 @@ export function buildItem(input: Record<string, unknown>): ItemInput {
   const productType = PRODUCT_TYPES.includes(input.productType as ProductType)
     ? (input.productType as ProductType)
     : 'other'
+  const rawName = text(input.name).trim().slice(0, 120)
   return {
-    name: text(input.name).trim().slice(0, 120),
+    name: isPlaceholderName(rawName) ? '' : rawName,
     price: num(input.price),
     shipping: optionalShipping(input.shipping),
     targetPrice: optionalPrice(input.targetPrice),

@@ -1,5 +1,6 @@
 // src/components/BulkAdd/processBulk.ts
 import { suggestedCategoryId } from '../../../shared/categories'
+import { isPlaceholderName } from '../../../shared/text'
 import { findDuplicateUrl } from '../../../shared/url'
 import { DuplicateError } from '../../lib/api'
 import type { ItemPayload } from '../../lib/api'
@@ -37,7 +38,12 @@ export async function processBulk(text: string, deps: Dependencies): Promise<Bul
       continue
     }
     const categories = data.settings.categories
-    const name = product.name.trim() || new URL(row.url).hostname
+    const name = isPlaceholderName(product.name) ? '' : product.name.trim()
+    if (!name || product.needsName) {
+      Object.assign(row, { status: 'error', message: 'Falta el nombre: la tienda bloqueó la lectura. Agrégalo desde el formulario.' })
+      publish()
+      continue
+    }
     const categoryId = suggestedCategoryId(categories, product.productType, name, row.url)
       ?? categories.find((category) => category.id === 'otros')?.id ?? categories[0]?.id ?? 'otros'
     let createdId: string | undefined

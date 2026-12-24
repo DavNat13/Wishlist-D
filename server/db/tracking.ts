@@ -7,6 +7,7 @@ export interface TrackedRow {
   id: string
   name: string
   url: string
+  store: string
   price: number
   shipping: number | null
   available: boolean | null
@@ -73,6 +74,15 @@ export async function saveReading(db: Db, id: string, reading: Reading): Promise
 
 export async function saveError(db: Db, id: string, message: string): Promise<void> {
   await db.query('update items set checked_at = now(), check_error = $2 where id = $1', [id, message.slice(0, 200)])
+}
+
+export async function saveCheck(db: Db, id: string, warning: string, marketRef: string): Promise<void> {
+  await db.query(
+    `update items set checked_at = now(), check_error = '', check_warning = $2,
+       market_ref = case when $3 = '' then market_ref else $3 end
+     where id = $1`,
+    [id, warning.slice(0, 200), marketRef],
+  )
 }
 
 export async function replaceOffers(db: Db, itemId: string, offers: Offer[], scores: number[]): Promise<void> {

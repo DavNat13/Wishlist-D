@@ -11,6 +11,7 @@ import { PriceStatsPanel } from './PriceStatsPanel'
 import { StoreMoves } from './StoreMoves'
 import './ItemMarket.css'
 import './ItemMarket.moves.css'
+import './ItemMarket.mobile.css'
 
 const RANGES = [30, 90, 365]
 
@@ -53,7 +54,12 @@ export function ItemMarket({ item, onState }: Props) {
       const { summary, state } = await refreshItem(item.id)
       onState(state)
       await load()
-      toast.push(summary.failed ? 'No pude leer la tienda esta vez' : summary.changed ? 'Precio actualizado' : 'Sin cambios de precio', summary.failed ? 'error' : 'success')
+      const message = summary.failed
+        ? 'No pude leer la tienda esta vez'
+        : summary.warnings
+          ? 'Revisión parcial: se conservó el último precio conocido'
+          : summary.changed ? 'Precio actualizado' : 'Sin cambios de precio'
+      toast.push(message, summary.failed ? 'error' : 'success')
     } catch {
       toast.push('No se pudo actualizar ahora', 'error')
     } finally {

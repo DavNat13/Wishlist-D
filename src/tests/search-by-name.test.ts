@@ -73,6 +73,23 @@ describe('búsqueda por nombre', () => {
     expect(result.failed).toEqual([])
   })
 
+  it('en modo exacto descarta ofertas de otra marca o producto', async () => {
+    compare.searchAll.mockResolvedValue({
+      offers: [
+        offer('Falabella', 'UNDER ARMOUR Primera capa MC HeatGear hombre Negro', 34990),
+        offer('Paris', 'SPALDING Primera Capa Hombre Manga Corta Negro', 19990),
+      ],
+      failed: [],
+    })
+    solo.supports.mockReturnValue(false)
+    const result = await searchByName('Primera Capa manga corta HeatGear® para hombre', 'other', {
+      exact: true,
+      context: { brand: 'Under Armour', color: 'Negro', gender: 'Hombre' },
+    })
+    expect(result.offers.map((entry) => entry.store)).toEqual(['Falabella'])
+    expect(compare.searchAll).toHaveBeenCalledWith(expect.stringContaining('under armour'), 'other')
+  })
+
   it('reutiliza la caché para la misma búsqueda', async () => {
     compare.searchAll.mockResolvedValue({ offers: [offer('Easy', 'Taladro', 10000)], failed: [] })
     solo.supports.mockReturnValue(false)

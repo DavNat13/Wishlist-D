@@ -9,7 +9,7 @@ const data: State = {
   settings: { currency: 'CLP', monthlyBudget: 0, theme: 'light', categories: [] },
 }
 const product: PreviewResult = {
-  name: '', price: 20, currency: 'USD', image: '', store: '',
+  name: 'Producto Demo', price: 20, currency: 'USD', image: '', store: 'Shop',
   sizeSystem: 'none', productType: 'other', specs: [], source: '', partial: false,
 }
 
@@ -22,7 +22,7 @@ describe('processBulk', () => {
       preview: async (url) => { calls.push(`preview:${url}`); return product },
       create: async (payload) => {
         calls.push(`create:${payload.url}`)
-        expect(payload.name).toBe('shop.cl')
+        expect(payload.name).toBe('Producto Demo')
         expect(payload.price).toBe(0)
         current = { ...current, items: [...current.items, { ...payload, id: String(current.items.length) } as Item] }
         return current
@@ -49,6 +49,22 @@ describe('processBulk', () => {
     expect(result.map((row) => row.status)).toEqual(['error', 'duplicate', 'error'])
     expect(result[0].message).toBe('No pude leer el link')
     expect(result[1].name).toBe('Existente')
+  })
+
+  it('rechaza links bloqueados o con nombre basura en vez de inventar el nombre', async () => {
+    const broken: PreviewResult = {
+      ...product, name: '', needsName: true, partial: true,
+    }
+    const garbage: PreviewResult = { ...product, name: 'Robot or human?' }
+    const result = await processBulk('https://shop.cl/blocked-a\nhttps://shop.cl/blocked-b', {
+      data,
+      preview: async (url) => (url.endsWith('/blocked-a') ? broken : garbage),
+      create: async () => { throw Error('No debe guardarse') },
+      onCompare: () => {},
+    })
+    expect(result.map((row) => row.status)).toEqual(['error', 'error'])
+    expect(result[0].message).toContain('Falta el nombre')
+    expect(result[1].message).toContain('Falta el nombre')
   })
 
   it('omite duplicados existentes antes de consultar preview', async () => {

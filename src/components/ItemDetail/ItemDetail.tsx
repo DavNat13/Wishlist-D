@@ -10,14 +10,13 @@ import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
 import { Alternatives } from './Alternatives'
 import { ItemDetailActions } from './ItemDetailActions'
 import { PriceSummary } from './PriceSummary'
-import { SpecCompare } from './SpecCompare'
 import './ItemDetail.css'
 import './ItemDetail.body.css'
 import './ItemDetail.media.css'
+import './ItemDetail.mobile.css'
 
 interface Props {
   item: Item
-  items?: Item[]
   category?: Category
   onClose: () => void
   onEdit: (item: Item) => void
@@ -29,7 +28,6 @@ interface Props {
 
 export function ItemDetail({
   item,
-  items,
   category,
   onClose,
   onEdit,
@@ -115,8 +113,6 @@ export function ItemDetail({
               </dl>
             </section>
           ) : null}
-
-          <SpecCompare item={item} items={items ?? []} />
 
           {item.notes ? (
             <section className="detail__section">

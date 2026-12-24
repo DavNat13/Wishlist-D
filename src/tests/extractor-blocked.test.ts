@@ -37,6 +37,21 @@ describe('preview cuando la tienda bloquea la lectura', () => {
   it('no inventa nombre cuando el link corto no trae slug', async () => {
     vi.mocked(fetchPage).mockRejectedValue(new BlockedPageError('https://www.mercadolibre.cl/gz/account-verification?go=https%3A%2F%2Fwww.mercadolibre.cl%2Fp%2FMLC65560106'))
     const result = await extractPreview('https://meli.la/2LG4Tww')
-    expect(result).toMatchObject({ name: '', price: null, store: 'Mercadolibre', partial: true })
+    expect(result).toMatchObject({ name: '', price: null, store: 'Mercadolibre', partial: true, needsName: true })
+  })
+
+  it('rescata el nombre desde el slug de Lider y descarta títulos placeholder', async () => {
+    const lider = 'https://www.lider.cl/ip/iPhone-18-Pro-Max-256GB-Glacier/00019595140957'
+    vi.mocked(fetchPage).mockRejectedValue(new BlockedPageError('https://www.lider.cl/blocked'))
+    const blocked = await extractPreview(lider)
+    expect(blocked).toMatchObject({
+      name: 'IPhone 18 Pro Max 256GB Glacier', price: null, store: 'Lider', partial: true, source: 'slug',
+    })
+    vi.mocked(fetchPage).mockResolvedValue({
+      html: '<html><head><title>Robot or human?</title></head><body></body></html>',
+      finalUrl: 'https://www.mercadolibre.cl/p/MLC65560106',
+    })
+    const placeholder = await extractPreview('https://www.mercadolibre.cl/p/MLC65560106')
+    expect(placeholder).toMatchObject({ name: '', needsName: true })
   })
 })

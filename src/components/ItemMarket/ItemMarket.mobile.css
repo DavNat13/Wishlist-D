@@ -1,0 +1,90 @@
+/* src/components/ItemMarket/ItemMarket.mobile.css */
+@media (max-width: 520px) {
+  .market__head {
+    flex-wrap: wrap;
+  }
+
+  .market__warn {
+    align-items: flex-start;
+  }
+
+  .market__warn svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .market .offers__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .market .offers__store {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: start;
+  }
+
+  .market .offers__store > span,
+  .market .offers__store small,
+  .alt .alt__info small,
+  .seller {
+    min-width: 0;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .market .offers__price {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 8px;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .market .offers__go {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .market .moves__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .market .moves__store {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .market .moves__prices {
+    grid-column: 1 / -1;
+  }
+
+  .alt .alt__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .alt .alt__price {
+    grid-column: 1;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .alt .alt__row > .icon-btn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .stats__item dd {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

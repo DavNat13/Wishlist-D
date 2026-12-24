@@ -1,6 +1,8 @@
 // server/market/match.ts
 import { normalize } from '../../shared/text.js'
-import { ACCESSORIES, GENERIC, GROUPS, STOP, VARIANTS, isPlainName } from './vocab.js'
+import type { ProductContext } from './context.js'
+import { brandKey } from './context.js'
+import { ACCESSORIES, COLORS, GENERIC, GROUPS, STOP, VARIANTS, colorKey, isPlainName } from './vocab.js'
 
 const UNITS = 'gb|tb|mb|mah|hz|mp|w|ml|l|kg|pulgadas|cm|mm|mt|m'
 const UNIT = new RegExp(`^(\\d+(?:[.,]\\d+)?)(${UNITS})$`)
@@ -29,14 +31,21 @@ function weightOf(word: string, unit: string | null): number {
   return GENERIC.has(word) ? 0.4 : 1
 }
 
-export function tokens(text: string): Token[] {
+const ALIASES: Record<string, string> = { mc: 'manga corta', ml: 'manga larga', ua: 'under armour' }
+
+function cleanWords(text: string): string[] {
   const cleaned = normalize(text)
     .replace(/\+/g, ' plus ')
     .replace(/["'()[\]/|,®™-]/g, ' ')
     .replace(/(\d)(ultra|plus|pro|max|mini|lite)\b/g, '$1 $2')
+  return joinUnits(cleaned.split(/\s+/).filter(Boolean))
+}
+
+export function tokens(text: string): Token[] {
+  const words = cleanWords(text).flatMap((word) => (ALIASES[word] ? ALIASES[word].split(' ') : [word]))
   const seen = new Set<string>()
   const list: Token[] = []
-  for (const word of joinUnits(cleaned.split(/\s+/).filter(Boolean))) {
+  for (const word of words) {
     if (STOP.has(word) || seen.has(word)) continue
     seen.add(word)
     const unit = UNIT.exec(word)?.[2] ?? null
@@ -84,9 +93,35 @@ function missing(from: Token[], into: Token[], test: (token: Token) => boolean):
   return from.filter((token) => test(token) && !has(into, token)).length
 }
 
-export function similarity(wanted: string, candidate: string): number {
-  const a = tokens(wanted)
-  const b = tokens(candidate)
+function colorsOf(list: Token[]): Set<string> {
+  return new Set(list.filter((token) => COLORS.has(token.value)).map((token) => colorKey(token.value)))
+}
+
+function colorPenalty(wanted: Token[], candidate: Token[], context?: ProductContext): number {
+  const mine = colorsOf(wanted)
+  const theirs = colorsOf(candidate)
+  if (!mine.size) return 0
+  if (theirs.size) return [...mine].some((color) => theirs.has(color)) ? 0 : 0.35
+  return context?.color ? 0.25 : 0
+}
+
+export function brandConflict(wanted?: string, candidate?: string): boolean {
+  if (!wanted || !candidate) return false
+  const a = brandKey(wanted)
+  const b = brandKey(candidate)
+  if (!a || !b) return false
+  return a !== b && !a.includes(b) && !b.includes(a)
+}
+
+function withContext(wanted: string, context?: ProductContext): string {
+  if (!context) return wanted
+  return [context.brand, wanted, context.color, context.gender].filter(Boolean).join(' ')
+}
+
+export function similarity(wanted: string, candidate: string, context?: ProductContext, candidateBrand?: string): number {
+  if (brandConflict(context?.brand, candidateBrand)) return 0
+  const a = tokens(withContext(wanted, context))
+  const b = tokens(`${candidateBrand ?? ''} ${candidate}`)
   if (!a.length || !b.length) return 0
   const core = tokens(candidate.replace(/\[[^\]]*\]/g, ' '))
   const anchored = core.some((token) => token.weight >= 2.5 && !VARIANTS.has(token.value) && has(a, token))
@@ -95,16 +130,21 @@ export function similarity(wanted: string, candidate: string): number {
   const isName = (token: Token) => isPlainName(token.value)
   const renamed = Math.min(missing(a, b, isName), missing(core, a, isName))
   const accessory = b.some((token) => ACCESSORIES.has(token.value)) && !a.some((token) => ACCESSORIES.has(token.value))
-  const penalty = 0.35 * (unitConflicts(a, b) + groupConflicts(a, b)) + 0.3 * variant + 0.2 * renamed
+  const penalty = 0.35 * (unitConflicts(a, b) + groupConflicts(a, b)) + 0.3 * variant + 0.2 * renamed + colorPenalty(a, b, context)
   return Math.max(0, Math.min(1, Number(((base - penalty) * (accessory ? 0.3 : 1)).toFixed(3))))
 }
 
 export const MATCH_THRESHOLD = 0.72
-
-export function searchQueries(name: string): string[] {
-  const list = tokens(name).filter((token) => /^[a-z0-9]+$/.test(token.value) && !GENERIC.has(token.value))
-  const words = list.filter((token) => !token.unit).map((token) => token.value)
-  const models = list.filter((token) => token.weight === 3).map((token) => token.value)
-  const queries = [words.slice(0, 4).join(' '), [...words.slice(0, 1), ...models].join(' '), words.slice(0, 2).join(' ')]
-  return [...new Set(queries.filter((query) => query.split(' ').length >= 2))].slice(0, 3)
+export function searchQueries(name: string, context?: ProductContext): string[] {
+  const usable = (token: Token) => /^[a-z0-9]+$/.test(token.value) && !GENERIC.has(token.value) && !token.unit
+  const hints = tokens([context?.brand, context?.color, context?.gender].filter(Boolean).join(' ')).filter(usable)
+  const models = tokens(name).filter((token) => token.weight >= 2.5 && usable(token))
+  const rest = tokens(name).filter(usable)
+  const seen = new Set<string>()
+  const words = [...hints, ...models, ...rest].map((token) => token.value).filter((word) => !seen.has(word) && seen.add(word))
+  if (words.length < 2) return []
+  const first = words.slice(0, 9).join(' ')
+  const core = [...new Set([...hints.slice(0, 4), ...models].map((token) => token.value))].join(' ')
+  const short = words.slice(0, 5).join(' ')
+  return [...new Set([first, core, short].filter((query) => query.split(' ').length >= 2))].slice(0, 3)
 }

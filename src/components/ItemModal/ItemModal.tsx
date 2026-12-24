@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { X } from 'lucide-react'
+import { isPlaceholderName } from '../../../shared/text'
 import type { NewCategory } from '../../lib/api'
 import type { Category } from '../../types'
 import { useScrollLock } from '../../hooks/useScrollLock'
@@ -36,8 +37,8 @@ export function ItemModal({ initial, categories, onClose, onSave, onBulk, onFind
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    if (!draft.name.trim()) {
-      state.setError('El artículo necesita un nombre')
+    if (!draft.name.trim() || isPlaceholderName(draft.name)) {
+      state.setError('El artículo necesita un nombre real')
       return
     }
     setBusy(true)
@@ -72,6 +73,9 @@ export function ItemModal({ initial, categories, onClose, onSave, onBulk, onFind
           name={draft.name}
           productType={draft.productType}
           marketRef={draft.marketRef}
+          url={draft.url}
+          store={draft.store}
+          specs={draft.specs}
           initial={state.previewOffers}
           onUse={(offer) => {
             state.set('price', offer.price)

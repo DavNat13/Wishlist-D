@@ -3,7 +3,8 @@ import { normalize } from '../../shared/text.js'
 import type { ProductType, SearchOffer, SearchResponse } from '../types.js'
 import { cached, marketKey } from './cache.js'
 import { searchAll } from './compare.js'
-import { similarity } from './match.js'
+import type { ProductContext } from './context.js'
+import { MATCH_THRESHOLD, searchQueries, similarity } from './match.js'
 import { toOfferSummary } from './offerView.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
 import { SOURCE_TIMEOUT_MS, withTimeout } from './timeout.js'
@@ -50,22 +51,34 @@ export function searchScore(query: string, title: string): number {
   return extra ? Number((mixed * 0.6).toFixed(3)) : mixed
 }
 
-async function soloOffers(name: string, type: ProductType): Promise<Offer[]> {
+async function soloOffers(name: string, type: ProductType, context?: ProductContext): Promise<Offer[]> {
   if (!supports(type)) return []
-  const product = await withTimeout(findProduct(name, type), SOURCE_TIMEOUT_MS, 'SoloTodo')
+  const product = await withTimeout(findProduct(name, type, context), SOURCE_TIMEOUT_MS, 'SoloTodo')
   if (!product) return []
   return withTimeout(offersFor(product.id), SOURCE_TIMEOUT_MS, 'SoloTodo')
 }
 
-async function run(name: string, type: ProductType): Promise<SearchResponse> {
-  const soloPromise = soloOffers(name, type)
+interface SearchOptions {
+  exact?: boolean
+  context?: ProductContext
+}
+
+function scoreOffer(name: string, offer: Offer, options: SearchOptions): number {
+  if (options.exact) return similarity(name, offer.title, options.context, offer.brand)
+  return searchScore(name, offer.title)
+}
+
+async function run(name: string, type: ProductType, options: SearchOptions): Promise<SearchResponse> {
+  const query = options.exact ? searchQueries(name, options.context)[0] ?? name : name
+  const soloPromise = soloOffers(name, type, options.context)
     .then((offers) => ({ offers, failed: [] as string[] }))
     .catch(() => ({ offers: [] as Offer[], failed: ['SoloTodo'] }))
-  const [web, solo] = await Promise.all([searchAll(name, type), soloPromise])
+  const [web, solo] = await Promise.all([searchAll(query, type), soloPromise])
   const failed = [...new Set([...web.failed, ...solo.failed])]
+  const minScore = options.exact ? MATCH_THRESHOLD : MIN_SCORE
   const scored = [...web.offers, ...solo.offers]
-    .map((offer) => ({ offer, score: searchScore(name, offer.title) }))
-    .filter((entry) => entry.score >= MIN_SCORE)
+    .map((offer) => ({ offer, score: scoreOffer(name, offer, options) }))
+    .filter((entry) => entry.score >= minScore)
     .sort((a, b) => b.score - a.score || a.offer.price - b.offer.price)
   const seen = new Set<string>()
   const offers: SearchOffer[] = []
@@ -79,7 +92,10 @@ async function run(name: string, type: ProductType): Promise<SearchResponse> {
   return { offers, failed }
 }
 
-export function searchByName(name: string, type: ProductType): Promise<SearchResponse> {
+export function searchByName(name: string, type: ProductType, options: SearchOptions = {}): Promise<SearchResponse> {
   const clean = name.trim().replace(/\s+/g, ' ').slice(0, 120)
-  return cached(`search|${marketKey(clean, type)}`, () => run(clean, type), (value) => value.offers.length > 0)
+  const context = options.context
+  const hint = [context?.brand, context?.color, context?.gender].filter(Boolean).join('|')
+  const mode = options.exact ? `exact|${hint}` : 'fuzzy'
+  return cached(`search|${marketKey(clean, type)}|${mode}`, () => run(clean, type, options), (value) => value.offers.length > 0)
 }

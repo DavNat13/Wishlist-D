@@ -6,6 +6,7 @@ export interface Offer {
   priceLabel?: string
   store: string
   title: string
+  brand?: string
   price: number
   normalPrice: number | null
   shipping?: number | null

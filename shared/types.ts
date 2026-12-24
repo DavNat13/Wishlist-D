@@ -130,6 +130,7 @@ export interface PreviewResult {
   specs: Spec[]
   source: string
   partial: boolean
+  needsName?: boolean
   normalPrice?: number | null
   available?: boolean | null
   shipping?: number | null

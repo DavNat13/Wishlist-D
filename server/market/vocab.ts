@@ -20,6 +20,15 @@ export const COLORS = new Set([
   'shadow', 'navy', 'coral', 'fluor', 'multicolor', 'transparente',
 ])
 
+const COLOR_FORMS: Record<string, string> = {
+  negra: 'negro', blanca: 'blanco', roja: 'rojo', rosada: 'rosado',
+  black: 'negro', white: 'blanco', gray: 'gris', grey: 'gris', blue: 'azul', red: 'rojo', green: 'verde', pink: 'rosado',
+}
+
+export function colorKey(color: string): string {
+  return COLOR_FORMS[color] ?? color
+}
+
 export const VARIANTS = new Set(['ultra', 'plus', 'pro', 'max', 'mini', 'lite', 'fe', 'slim', 'air', 'neo'])
 
 export const ACCESSORIES = new Set([

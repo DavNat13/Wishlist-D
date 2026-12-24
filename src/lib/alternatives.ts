@@ -15,6 +15,8 @@ export function hostOfUrl(url: string): string {
   }
 }
 
+const EXACT_SCORE = 0.72
+
 export function pickAlternatives(
   offers: SearchOffer[],
   ownUrl: string,
@@ -26,6 +28,7 @@ export function pickAlternatives(
   const out: AlternativeOffer[] = []
   for (const offer of offers) {
     if (!offer.price || offer.price <= 0) continue
+    if (offer.score < EXACT_SCORE) continue
     if (mine && hostOfUrl(offer.url) === mine) continue
     const key = offer.url || `${offer.store}|${offer.price}`
     if (seen.has(key)) continue

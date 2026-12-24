@@ -10,6 +10,7 @@ import { retail } from './retail.js'
 import { shopify } from './shopify.js'
 import { sodimac } from './sodimac.js'
 import { findProduct, offersFor, supports } from './solotodo.js'
+import type { ProductContext } from './context.js'
 import { SOURCE_TIMEOUT_MS, withTimeout } from './timeout.js'
 import type { Offer, Searcher, SourceReport } from './types.js'
 import { vtexStores } from './vtex.js'
@@ -47,10 +48,10 @@ export async function searchAll(query: string, type: ProductType): Promise<{ off
   return { offers: result.offers, failed: [...new Set([...failed, ...result.failed])] }
 }
 
-async function fromSoloTodo(name: string, type: ProductType, ref: string): Promise<Comparison | null> {
+async function fromSoloTodo(name: string, type: ProductType, ref: string, context?: ProductContext): Promise<Comparison | null> {
   const id = /^solotodo:(\d+)$/.exec(ref)?.[1]
   if (id) return { offers: await offersFor(Number(id)), scores: [], marketRef: ref, failed: [] }
-  const product = await findProduct(name, type)
+  const product = await findProduct(name, type, context)
   if (!product) return null
   const offers = await offersFor(product.id)
   return { offers, scores: offers.map(() => product.score), marketRef: `solotodo:${product.id}`, failed: [] }
@@ -63,10 +64,10 @@ function colorBonus(name: string, title: string): number {
   return wanted.some((color) => other.has(color)) ? 0.05 : 0
 }
 
-export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offer; score: number }> {
+export function bestPerSeller(name: string, found: Offer[], context?: ProductContext): Array<{ offer: Offer; score: number }> {
   const best = new Map<string, { offer: Offer; score: number; rank: number }>()
   for (const offer of found) {
-    const score = similarity(name, offer.title)
+    const score = similarity(name, offer.title, context, offer.brand)
     if (score < MATCH_THRESHOLD) continue
     const rank = score + colorBonus(name, offer.title)
     const key = `${offer.store}|${offer.seller ?? ''}`.toLowerCase()
@@ -76,11 +77,11 @@ export function bestPerSeller(name: string, found: Offer[]): Array<{ offer: Offe
   return [...best.values()].sort((a, b) => a.offer.price - b.offer.price).slice(0, 20)
 }
 
-async function fromSearch(name: string, type: ProductType, failed: string[]): Promise<Comparison> {
-  const query = searchQueries(name)[0] ?? name
+async function fromSearch(name: string, type: ProductType, failed: string[], context?: ProductContext): Promise<Comparison> {
+  const query = searchQueries(name, context)[0] ?? name
   const result = await searchAll(query, type)
   failed.push(...result.failed)
-  const scored = bestPerSeller(name, result.offers)
+  const scored = bestPerSeller(name, result.offers, context)
   return {
     offers: scored.map((entry) => entry.offer),
     scores: scored.map((entry) => entry.score),
@@ -89,22 +90,23 @@ async function fromSearch(name: string, type: ProductType, failed: string[]): Pr
   }
 }
 
-async function compareUncached(name: string, type: ProductType, ref: string): Promise<Comparison> {
+async function compareUncached(name: string, type: ProductType, ref: string, context?: ProductContext): Promise<Comparison> {
   const failed: string[] = []
   if (supports(type) || ref.startsWith('solotodo:')) {
     try {
-      const result = await fromSoloTodo(name, type, ref)
+      const result = await fromSoloTodo(name, type, ref, context)
       if (result?.offers.length) return { ...result, failed }
     } catch {
       failed.push('SoloTodo')
     }
   }
-  return fromSearch(name, type, failed)
+  return fromSearch(name, type, failed, context)
 }
 
-export async function compare(name: string, type: ProductType, ref = ''): Promise<Comparison> {
-  const key = `compare|${marketKey(name, type, ref)}`
-  const value = await cached(key, () => compareUncached(name, type, ref), (result) => result.offers.length > 0)
+export async function compare(name: string, type: ProductType, ref = '', context?: ProductContext): Promise<Comparison> {
+  const hint = [context?.brand, context?.color, context?.gender].filter(Boolean).join('|')
+  const key = `compare|${marketKey(name, type, ref)}|${hint}`
+  const value = await cached(key, () => compareUncached(name, type, ref, context), (result) => result.offers.length > 0)
   return { ...value, offers: [...value.offers], scores: [...value.scores], failed: [...value.failed] }
 }
 

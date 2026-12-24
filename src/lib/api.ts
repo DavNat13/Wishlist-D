@@ -1,7 +1,6 @@
 // src/lib/api.ts
-import type { Item, Notice, OfferView, PreviewCompare, PreviewResult, PricePoint, ProductType, SearchResponse, Settings, State } from '../types'
+import type { Item, Notice, OfferView, PreviewCompare, PreviewResult, PricePoint, ProductType, SearchResponse, Settings, Spec, State } from '../types'
 import { browserStorage, clearStateCache } from './cache'
-
 let offline = false
 export function setOffline(value: boolean): void { offline = value }
 function checkWrite(): void {
@@ -13,24 +12,20 @@ function checkAuth(response: Response): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('wl:auth-required'))
   throw new AuthError()
 }
-
 export class AuthError extends Error {
   constructor() {
     super('unauthorized')
   }
 }
-
 export class DuplicateError extends Error {
   constructor(public itemId: string, public itemName: string) {
     super('duplicate')
   }
 }
-
 export interface NewCategory {
   name: string
   color: string
 }
-
 export type ItemPayload = Partial<Item> & { newCategory?: NewCategory; allowDuplicate?: boolean }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -51,12 +46,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const getState = () => request<State>('/api/state')
-
 export const login = (pin: string, code: string) =>
   request<{ ok: boolean }>('/api/auth', { method: 'POST', body: JSON.stringify({ pin, code }) })
 
 export const getAuthConfig = () => request<{ totp: boolean }>('/api/auth/config')
-
 export interface SessionView {
   id: string
   createdAt: string
@@ -87,19 +80,26 @@ export const saveSettings = (patch: Partial<Settings>) =>
 export const preview = (url: string) =>
   request<PreviewResult>('/api/preview', { method: 'POST', body: JSON.stringify({ url }) })
 
-export const comparePreview = (input: { name: string; productType: ProductType; marketRef?: string }) =>
+export interface ProductHint {
+  url?: string
+  store?: string
+  specs?: Spec[]
+  brand?: string
+}
+
+export const comparePreview = (input: { name: string; productType: ProductType; marketRef?: string } & ProductHint) =>
   request<PreviewCompare>('/api/preview/compare', { method: 'POST', body: JSON.stringify(input) })
-export const searchProducts = (input: { name: string; productType?: ProductType }) =>
+export const searchProducts = (input: { name: string; productType?: ProductType; exact?: boolean } & ProductHint) =>
   request<SearchResponse>('/api/preview/search', { method: 'POST', body: JSON.stringify(input) })
 export const getHistory = (id: string) => request<PricePoint[]>(`/api/items/${id}/history`)
 
 export const getOffers = (id: string) => request<OfferView[]>(`/api/items/${id}/offers`)
 
+type RefreshResult = { summary: { changed: number; notices: number; failed: number; warnings?: number }; state: State }
 export const refreshItem = (id: string) =>
-  request<{ summary: { changed: number; notices: number; failed: number }; state: State }>(`/api/items/${id}/refresh`, { method: 'POST' })
-
+  request<RefreshResult>(`/api/items/${id}/refresh`, { method: 'POST' })
 export const compareItem = (id: string) =>
-  request<{ summary: { changed: number; notices: number; failed: number; warnings?: number }; state: State }>(`/api/items/${id}/compare`, { method: 'POST' })
+  request<RefreshResult>(`/api/items/${id}/compare`, { method: 'POST' })
 
 export interface NoticeList {
   notices: Notice[]

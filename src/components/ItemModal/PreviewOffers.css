@@ -42,4 +42,10 @@
   .offers__row--pick .offers__go {
     grid-row: 2;
   }
+
+  .offers__row--pick .offers__store small {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

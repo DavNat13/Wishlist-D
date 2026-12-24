@@ -35,7 +35,7 @@ Comparador de precios chileno integrado a una lista de deseos personal: el bot r
 - Tarjeta y detalle deben mostrar el precio más bajo encontrado entre tiendas (`lowestPrice`), la tienda del mejor precio, el despacho cuando existe dato real y el ahorro frente a la tienda propia.
 - "Pendientes" lista solo artículos no comprados; "Comprados" solo los comprados; "Ofertas" reúne pendientes con oferta más barata, descuento real frente a la mediana histórica o mínimo histórico.
 - Detección de descuentos inflados contra la mediana de 90 días, mínimo histórico explícito y sello "cerca del mínimo".
-- Alternativas más baratas en el detalle (búsqueda por nombre), historial por tienda con "quién bajó" y comparador de fichas técnicas entre artículos de la lista.
+- Mismo producto más barato en el detalle (coincidencia exacta por marca, modelo y atributos), historial por tienda con "quién bajó" y comparador de precios entre tiendas.
 - El despacho solo se muestra si viene del extractor (JSON-LD) o del campo manual; si falta no se inventa.
 - Búsqueda por nombre con puntaje de coincidencia (`searchScore`), filtro por tienda y orden por relevancia o precio total con despacho.
 - No inventar ofertas, testimonios, cifras ni logos; trabajos de diseño solo con datos reales o estados de ejemplo explícitos.

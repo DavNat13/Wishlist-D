@@ -107,43 +107,4 @@
   font-size: 13px;
 }
 
-@media (max-width: 860px) {
-  .detail {
-    padding: 0;
-    align-items: end;
-  }
 
-  .detail__panel {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: auto;
-    max-height: calc(100dvh - 12px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 20px 20px 0 0;
-    border-bottom: 0;
-  }
-
-  .detail__close {
-    position: sticky;
-    top: 10px;
-    flex-shrink: 0;
-    align-self: flex-end;
-    margin: 10px 10px -48px 0;
-  }
-
-  .detail__content {
-    min-height: auto;
-    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
-    overflow: visible;
-  }
-
-  .detail__head {
-    padding-right: 0;
-  }
-
-  .detail__title {
-    font-size: 20px;
-  }
-}

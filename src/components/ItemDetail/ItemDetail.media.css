@@ -50,14 +50,20 @@
 @media (max-width: 860px) {
   .detail__media {
     flex-shrink: 0;
-    height: clamp(200px, 34dvh, 300px);
-    padding: var(--space-4);
+    height: clamp(120px, 22dvh, 220px);
+    padding: var(--space-3);
     border-right: 0;
     border-bottom: 1px solid var(--border);
   }
 
   .detail__type {
-    left: var(--space-4);
-    bottom: var(--space-3);
+    left: var(--space-3);
+    bottom: var(--space-2);
+  }
+}
+
+@media (max-width: 860px) and (max-height: 520px) {
+  .detail__media {
+    height: 96px;
   }
 }

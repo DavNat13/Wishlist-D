@@ -1,5 +1,6 @@
 // src/components/ItemModal/useItemDraft.ts
 import { useEffect, useRef, useState } from 'react'
+import { isPlaceholderName } from '../../../shared/text'
 import { classifyProduct, sizeSystemFor } from '../../../shared/classifyProduct'
 import { categoryColor, inferredType, normalizeName, suggestedCategory, suggestedCategoryId } from '../../../shared/categories'
 import type { NewCategory } from '../../lib/api'
@@ -57,7 +58,8 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
   }
 
   function apply(result: PreviewResult) {
-    const nameForCategory = result.name.trim() || draft.name
+    const incomingName = isPlaceholderName(result.name) ? '' : result.name.trim()
+    const nameForCategory = incomingName || draft.name
     const type = inferredType(result.productType, nameForCategory, draft.url)
     const resolved = resolveCategory(categories, result.productType, nameForCategory, draft.url)
     const suggestion = suggestedCategory(type, nameForCategory)
@@ -71,7 +73,7 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
       const system = result.sizeSystem !== 'none' ? result.sizeSystem : sizeSystemFor(finalType, current.name)
       return {
         ...current,
-        name: result.name || current.name,
+        name: incomingName || current.name,
         price: isClp && !keepPrice ? result.price ?? current.price : current.price,
         shipping: result.shipping ?? current.shipping,
         image: result.image || current.image,
@@ -86,7 +88,11 @@ export function useItemDraft(initial: Draft, categories: Category[]) {
     })
     if (canChange) setPendingCategory(resolved?.pending ?? null)
     const messages: string[] = []
-    if (result.partial) messages.push('La tienda bloqueó la lectura. Usa Buscar por nombre o completa el precio y la imagen a mano.')
+    if (result.needsName || (!incomingName && result.partial)) {
+      messages.push('No pude obtener el nombre desde el link. Escríbelo o usa Buscar por nombre.')
+    } else if (result.partial) {
+      messages.push('La tienda bloqueó la lectura. Usa Buscar por nombre o completa el precio y la imagen a mano.')
+    }
     if (result.priceReferential) messages.push(`Precio referencial de ${result.referentialStore || result.store || 'otra tienda'}: no se pudo leer la tienda original.`)
     if (!isClp) messages.push(`El precio viene en ${result.currency}; escríbelo en CLP a mano.`)
     if (canChange && resolved?.pending) messages.push(`Se creará la categoría “${resolved.pending.name}” al guardar.`)

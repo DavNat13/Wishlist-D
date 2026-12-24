@@ -37,3 +37,11 @@ export function decodeEntities(text: string): string {
   }
   return current
 }
+
+const PLACEHOLDER = /^(robot or human\??|access denied|attention required|just a moment|access to this page has been denied|human verification|please verify you are a human|mercado libre|falabella(\.com)?|sodimac|tottus|paris|hites|lider|easy|abc|shopify|privacidad|sitio no disponible|error|not found|404|403|forbidden)$/i
+const PLACEHOLDER_START = /^(robot or human\??|access denied|attention required|just a moment|access to this page has been denied|human verification|please verify you are a human)(\s*[|·–-]|\s*$)/i
+
+export function isPlaceholderName(value: string): boolean {
+  const clean = value.replace(/\s+/g, ' ').trim()
+  return !clean || PLACEHOLDER.test(clean) || PLACEHOLDER_START.test(clean)
+}

@@ -27,6 +27,7 @@ export const sodimac: Searcher = {
       return [{
         store: 'Sodimac',
         title: [result.brand, result.displayName].filter(Boolean).join(' '),
+        brand: result.brand ?? '',
         price,
         normalPrice: normal,
         priceKind,

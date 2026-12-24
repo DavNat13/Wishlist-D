@@ -1,5 +1,7 @@
 // server/db/rows.ts
-import type { Category, Item, PriceKind, ProductType, SizeSystem, Spec, Theme } from '../types.js'
+import type { BestOffer, Category, Item, PriceKind, ProductType, SizeSystem, Spec, Theme } from '../types.js'
+import { contextFromParts } from '../market/context.js'
+import { MATCH_THRESHOLD, similarity } from '../market/match.js'
 
 export interface ItemRow {
   target_price: number | null
@@ -8,6 +10,7 @@ export interface ItemRow {
   price_kind: PriceKind
   price_label: string
   check_warning: string
+  best_title?: string | null
   best_price_kind?: PriceKind | null
   best_price_label?: string | null
   best_normal_price?: number | null
@@ -71,7 +74,28 @@ export function iso(value: Date | string | null): string | null {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
 }
 
+function parsedSpecs(value: Spec[] | string): Spec[] {
+  try {
+    return typeof value === 'string' ? (JSON.parse(value) as Spec[]) : value
+  } catch {
+    return []
+  }
+}
+
+function bestOffer(row: ItemRow, specs: Spec[]): BestOffer | null {
+  if (!row.best_store || !row.best_price || !row.best_url) return null
+  const context = contextFromParts({ name: row.name, url: row.url, store: row.store, specs })
+  if (row.best_title && similarity(row.name, row.best_title, context) < MATCH_THRESHOLD) return null
+  return {
+    store: row.best_store, price: Number(row.best_price), url: row.best_url,
+    priceKind: row.best_price_kind ?? 'unknown', priceLabel: row.best_price_label ?? '',
+    normalPrice: row.best_normal_price == null ? null : Number(row.best_normal_price),
+    shipping: row.best_shipping == null ? null : Number(row.best_shipping),
+  }
+}
+
 export function toItem(row: ItemRow): Item {
+  const specs = parsedSpecs(row.specs)
   return {
     id: row.id,
     name: row.name,
@@ -103,19 +127,14 @@ export function toItem(row: ItemRow): Item {
     sizeSystem: row.size_system as SizeSystem,
     size: row.size,
     productType: row.product_type as ProductType,
-    specs: typeof row.specs === 'string' ? (JSON.parse(row.specs) as Spec[]) : row.specs,
+    specs,
     tracking: row.tracking,
     checkedAt: iso(row.checked_at),
     checkError: row.check_error,
     normalPrice: row.normal_price === null || row.normal_price === undefined ? null : Number(row.normal_price),
     available: row.available ?? null,
     marketRef: row.market_ref ?? '',
-    bestOffer: row.best_store && row.best_price && row.best_url ? {
-      store: row.best_store, price: Number(row.best_price), url: row.best_url,
-      priceKind: row.best_price_kind ?? 'unknown', priceLabel: row.best_price_label ?? '',
-      normalPrice: row.best_normal_price == null ? null : Number(row.best_normal_price),
-      shipping: row.best_shipping == null ? null : Number(row.best_shipping),
-    } : null,
+    bestOffer: bestOffer(row, specs),
     createdAt: iso(row.created_at) ?? '',
     updatedAt: iso(row.updated_at) ?? '',
   }

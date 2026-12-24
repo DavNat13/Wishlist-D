@@ -4,7 +4,7 @@ import { ExternalLink, LoaderCircle } from 'lucide-react'
 import { priceBadge } from '../../../shared/priceLabels'
 import { comparePreview } from '../../lib/api'
 import { money } from '../../lib/format'
-import type { OfferSummary, ProductType } from '../../types'
+import type { OfferSummary, ProductType, Spec } from '../../types'
 import { SellerTag } from '../ItemMarket/SellerTag'
 import './PreviewOffers.css'
 
@@ -12,6 +12,9 @@ interface Props {
   name: string
   productType: ProductType
   marketRef: string
+  url?: string
+  store?: string
+  specs?: Spec[]
   initial?: OfferSummary[]
   onUse: (offer: OfferSummary) => void
 }
@@ -21,12 +24,14 @@ function failedLabel(names: string[]): string {
   return `${names.slice(0, 4).join(', ')} y ${names.length - 4} más`
 }
 
-export function PreviewOffers({ name, productType, marketRef, initial, onUse }: Props) {
+export function PreviewOffers({ name, productType, marketRef, url = '', store = '', specs = [], initial, onUse }: Props) {
   const [offers, setOffers] = useState<OfferSummary[]>(initial ?? [])
   const [failed, setFailed] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const latest = useRef(0)
-  const key = `${name.trim().toLowerCase()}|${productType}|${marketRef}`
+  const specKey = specs.filter((spec) => /^(marca|color|g[eé]nero)$/i.test(spec.label))
+    .map((spec) => `${spec.label}:${spec.value}`).join(',')
+  const key = `${name.trim().toLowerCase()}|${productType}|${marketRef}|${store}|${url}|${specKey}`
   const last = useRef('')
 
   useEffect(() => {
@@ -40,7 +45,7 @@ export function PreviewOffers({ name, productType, marketRef, initial, onUse }: 
       last.current = key
       const ticket = ++latest.current
       setBusy(true)
-      comparePreview({ name: trimmed, productType, marketRef })
+      comparePreview({ name: trimmed, productType, marketRef, url, store, specs })
         .then((result) => {
           if (ticket !== latest.current) return
           setOffers(result.offers)
@@ -54,7 +59,7 @@ export function PreviewOffers({ name, productType, marketRef, initial, onUse }: 
         })
     }, 500)
     return () => clearTimeout(timer)
-  }, [key, name, productType, marketRef])
+  }, [key, name, productType, marketRef, url, store, specs])
 
   if (name.trim().length < 4) return null
   return (

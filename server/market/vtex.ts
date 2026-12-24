@@ -50,6 +50,7 @@ async function searchStore(store: VtexStore, query: string): Promise<Offer[]> {
     return [{
       store: store.name,
       title: product.productName,
+      brand: product.brand ?? '',
       price: chosen.price,
       normalPrice,
       priceKind,

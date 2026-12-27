@@ -1,16 +1,13 @@
 // src/components/ItemMarket/ItemMarket.tsx
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
-import { getHistory, getOffers, refreshItem } from '../../lib/api'
+import { getHistory, refreshItem } from '../../lib/api'
 import { pointsInRange } from '../../../shared/priceVerdict'
 import { useToast } from '../../hooks/useToast'
-import type { Item, OfferView, PricePoint, State } from '../../types'
-import { OfferList } from './OfferList'
+import type { Item, PricePoint, State } from '../../types'
 import { PriceChart } from './PriceChart'
 import { PriceStatsPanel } from './PriceStatsPanel'
-import { StoreMoves } from './StoreMoves'
 import './ItemMarket.css'
-import './ItemMarket.moves.css'
 import './ItemMarket.mobile.css'
 
 const RANGES = [30, 90, 365]
@@ -32,14 +29,11 @@ function ago(iso: string | null): string {
 export function ItemMarket({ item, onState }: Props) {
   const toast = useToast()
   const [history, setHistory] = useState<PricePoint[]>([])
-  const [offers, setOffers] = useState<OfferView[]>([])
   const [busy, setBusy] = useState(false)
   const [range, setRange] = useState(90)
 
   const load = useCallback(async () => {
-    const [nextHistory, nextOffers] = await Promise.all([getHistory(item.id), getOffers(item.id)])
-    setHistory(nextHistory)
-    setOffers(nextOffers)
+    setHistory(await getHistory(item.id))
   }, [item.id])
 
   useEffect(() => {
@@ -70,7 +64,7 @@ export function ItemMarket({ item, onState }: Props) {
   return (
     <section className="detail__section market">
       <div className="market__head">
-        <h3 className="detail__label">Precio y comparación</h3>
+        <h3 className="detail__label">Historial de precios</h3>
         <button className="btn btn--sm" onClick={() => void refresh()} disabled={busy}>
           <RefreshCw size={14} className={busy ? 'spin' : ''} />
           {busy ? 'Buscando…' : 'Actualizar'}
@@ -107,9 +101,6 @@ export function ItemMarket({ item, onState }: Props) {
         insight={item.priceInsight}
         normalPrice={item.normalPrice ?? null}
       />
-      <StoreMoves offers={offers} />
-      <h4 className="market__sub">Otras tiendas</h4>
-      <OfferList offers={offers} price={item.price} ownUrl={item.url} itemName={item.name} ownShipping={item.shipping} />
     </section>
   )
 }

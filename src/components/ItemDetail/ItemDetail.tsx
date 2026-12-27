@@ -7,7 +7,6 @@ import { useScrollLock } from '../../hooks/useScrollLock'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ItemMarket } from '../ItemMarket/ItemMarket'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
-import { Alternatives } from './Alternatives'
 import { ItemDetailActions } from './ItemDetailActions'
 import { PriceSummary } from './PriceSummary'
 import './ItemDetail.css'
@@ -122,7 +121,6 @@ export function ItemDetail({
           ) : null}
 
           <ItemMarket item={item} onState={onState} />
-          <Alternatives item={item} />
 
           <ItemDetailActions
             item={item}

@@ -22,8 +22,9 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
 
-afterAll(() => {
+afterAll(async () => {
   server.close()
+  await (await getDb()).close()
 })
 
 function code(offset = 0): string {

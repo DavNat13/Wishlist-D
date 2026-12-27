@@ -36,7 +36,7 @@ const ALIASES: Record<string, string> = { mc: 'manga corta', ml: 'manga larga', 
 function cleanWords(text: string): string[] {
   const cleaned = normalize(text)
     .replace(/\+/g, ' plus ')
-    .replace(/["'()[\]/|,®™-]/g, ' ')
+    .replace(/["'()[\]/|,®™-]|(?<!\d)\.|\.(?!\d)/g, ' ')
     .replace(/(\d)(ultra|plus|pro|max|mini|lite)\b/g, '$1 $2')
   return joinUnits(cleaned.split(/\s+/).filter(Boolean))
 }

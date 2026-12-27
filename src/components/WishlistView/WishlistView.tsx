@@ -1,6 +1,9 @@
 // src/components/WishlistView/WishlistView.tsx
 import { useMemo } from 'react'
 import type { RefObject } from 'react'
+import { useCompare } from '../../hooks/useCompare'
+import { CompareBar } from '../Compare/CompareBar'
+import { CompareDialog } from '../Compare/CompareDialog'
 import { BudgetBar } from '../BudgetBar/BudgetBar'
 import { EmptyState } from '../EmptyState/EmptyState'
 import { FilterBar } from '../FilterBar/FilterBar'
@@ -48,6 +51,7 @@ export function WishlistView({
   onManage,
   onOpenItem,
 }: Props) {
+  const compare = useCompare(data.items)
   const filtered = useMemo(() => filterItems(data.items, filters), [data.items, filters])
   const deals = useMemo(() => dealItems(data.items).length, [data.items])
   const categories = data.settings.categories
@@ -107,14 +111,25 @@ export function WishlistView({
           <ItemGrid
             items={filtered}
             categories={categories}
+            compareIds={compare.ids}
             onOpen={onOpen}
             onToggleFavorite={onToggleFavorite}
             onToggleBought={onToggleBought}
+            onToggleCompare={compare.toggle}
             onEdit={onEdit}
             onDelete={onDelete}
           />
         )}
       </main>
+      <CompareBar items={compare.selected} onCompare={() => compare.setOpen(true)} onRemove={compare.remove} onClear={compare.clear} />
+      {compare.open ? (
+        <CompareDialog
+          items={compare.selected}
+          categories={categories}
+          onClose={() => compare.setOpen(false)}
+          onRemove={compare.remove}
+        />
+      ) : null}
     </>
   )
 }

@@ -1,7 +1,10 @@
 // src/tests/guard.test.ts
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchPage } from '../../server/extractor/fetchPage'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { describe, expect, it, vi } from 'vitest'
+import { fetchPage, follow } from '../../server/extractor/fetchPage'
 import { resolvePublic } from '../../server/extractor/guard'
+import { hopWithFetch } from '../../server/extractor/pinned'
 import { safeUrl } from '../../server/routes/itemFields'
 
 describe('resolvePublic', () => {
@@ -30,13 +33,33 @@ describe('resolvePublic', () => {
 })
 
 describe('fetchPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
   it('no sigue una redirección hacia la red interna', async () => {
-    const fake = vi.fn(async () => new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/admin' } }))
-    vi.stubGlobal('fetch', fake)
-    await expect(fetchPage('https://8.8.8.8/')).rejects.toThrow('host_not_allowed')
+    const fake = vi.fn(async () => ({ status: 302, location: 'http://127.0.0.1/admin', html: '' }))
+    await expect(follow('https://8.8.8.8/', fake, [])).rejects.toThrow('host_not_allowed')
     expect(fake).toHaveBeenCalledTimes(1)
+  })
+
+  it('conecta a la IP fijada sin volver a resolver el host', async () => {
+    let hostSeen = ''
+    const server = createServer((req, res) => {
+      hostSeen = req.headers.host ?? ''
+      res.writeHead(200, { 'Content-Type': 'text/html' })
+      res.end('<html>ok</html>')
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const port = (server.address() as AddressInfo).port
+    try {
+      const url = new URL(`http://no-existe.invalid:${port}/x`)
+      const hop = await hopWithFetch({ url, host: 'no-existe.invalid', address: '127.0.0.1', port })
+      expect(hop).toEqual({ status: 200, location: '', html: '<html>ok</html>' })
+      expect(hostSeen).toContain('no-existe.invalid')
+    } finally {
+      await new Promise((resolve) => server.close(resolve))
+    }
+  })
+
+  it('rechaza un destino privado directo', async () => {
+    await expect(fetchPage('https://127.0.0.1/')).rejects.toThrow('host_not_allowed')
   })
 })
 

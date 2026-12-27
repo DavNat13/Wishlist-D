@@ -56,7 +56,7 @@ Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibu
 <td valign="top">
 
 ### 🏪 Comparador de tiendas
-Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta y tiendas Shopify y Magento. También puedes buscar por nombre sin tener el link. Muestra el vendedor y distingue tienda oficial de marketplace.
+Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta y tiendas Shopify y Magento. Se despliega desde cada tarjeta del home (no desde el detalle), muestra el vendedor y distingue tienda oficial de marketplace.
 
 </td>
 <td valign="top">
@@ -70,7 +70,7 @@ Campana en la app y resumen por correo cuando un precio baja, vuelve el stock, a
 <td valign="top">
 
 ### 🧠 Coincidencia precisa
-Reconoce el mismo producto con nombres distintos usando códigos de modelo, capacidades, variantes (Ultra, Plus, Pro), género y accesorios. Si no está seguro, prefiere no comparar.
+Reconoce el mismo producto con nombres distintos usando códigos de modelo, capacidades, variantes (Ultra, Plus, Pro), género y accesorios. Si no está seguro, prefiere no comparar. Además, el comparador de productos pone hasta 4 artículos lado a lado con precio, ahorro, despacho, características y especificaciones técnicas, con filtro de solo diferencias.
 
 </td>
 <td valign="top">

@@ -13,6 +13,7 @@ interface Props {
   ownUrl: string
   itemName: string
   ownShipping?: number | null
+  limit?: number
 }
 
 function host(url: string): string {
@@ -23,14 +24,14 @@ function host(url: string): string {
   }
 }
 
-export function OfferList({ offers, price, ownUrl, itemName, ownShipping }: Props) {
+export function OfferList({ offers, price, ownUrl, itemName, ownShipping, limit = 8 }: Props) {
   const [all, setAll] = useState(false)
   if (!offers.length) {
-    return <p className="market__empty">Sin ofertas en otras tiendas todavía. Pulsa “Actualizar” para buscar.</p>
+    return <p className="market__empty">Sin ofertas en otras tiendas todavía.</p>
   }
   const mine = host(ownUrl)
   const ownTotal = totalOf(price, ownShipping)
-  const visible = all ? offers : offers.slice(0, 8)
+  const visible = all ? offers : offers.slice(0, limit)
   return (
     <>
     <ul className="offers">
@@ -79,7 +80,7 @@ export function OfferList({ offers, price, ownUrl, itemName, ownShipping }: Prop
         )
       })}
     </ul>
-    {offers.length > 8 ? (
+    {offers.length > limit ? (
       <button className="btn btn--sm offers__more" type="button" onClick={() => setAll(!all)}>
         {all ? 'Ver menos' : `Ver todas las tiendas (${offers.length})`}
       </button>

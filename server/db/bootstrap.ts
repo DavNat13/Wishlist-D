@@ -61,7 +61,7 @@ async function readLegacy(): Promise<State | null> {
 
 export async function bootstrap(db: Db): Promise<void> {
   if (!(await isEmpty(db))) return
-  const legacy = await readLegacy()
+  const legacy = process.env.NODE_ENV === 'test' ? null : await readLegacy()
   if (legacy) {
     const count = await importState(db, legacy)
     console.log(`Importé ${count} artículos desde data/wishlist.json a la base de datos.`)

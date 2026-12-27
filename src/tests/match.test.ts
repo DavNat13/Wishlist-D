@@ -11,6 +11,12 @@ describe('similarity', () => {
     expect(similarity('Notebook Gamer Victus 15 FB3027LA AMD Ryzen 7 16GB RAM 512GB SSD', 'HP Victus 15-fb3027la Ryzen 7 7445HS 16GB 512GB RTX 4050')).toBeGreaterThanOrEqual(MATCH_THRESHOLD)
   })
 
+  it('acepta la oferta de Lider con punto final y color en inglés', () => {
+    const context = { brand: 'Samsung', color: 'Black' }
+    expect(similarity(S25, 'Samsung Smartphone Galaxy S25 Ultra 5G 256GB Negro.', context, 'Samsung')).toBeGreaterThanOrEqual(MATCH_THRESHOLD)
+    expect(similarity('Galaxy S25 Ultra 256GB Negro', 'Samsung Galaxy S25 Ultra 256GB (Negro).', { color: 'Negro' })).toBeGreaterThanOrEqual(MATCH_THRESHOLD)
+  })
+
   it('rechaza otra capacidad u otro modelo', () => {
     expect(similarity(S25, 'Samsung Galaxy S25 Ultra 512GB Titanium Black')).toBeLessThan(MATCH_THRESHOLD)
     expect(similarity(S25, 'Samsung Galaxy S25+ 256GB Silver Shadow')).toBeLessThan(MATCH_THRESHOLD)

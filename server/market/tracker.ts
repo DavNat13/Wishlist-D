@@ -32,7 +32,9 @@ function mergeSpecs(current: Spec[], found: Spec[]): Spec[] {
 }
 
 function otherOffer(item: TrackedRow, offers: Offer[]): Offer | undefined {
-  return offers.find((offer) => offer.available && offer.price > 0 && hostOf(offer.url) !== hostOf(item.url))
+  return offers
+    .filter((offer) => offer.available && offer.price > 0 && hostOf(offer.url) !== hostOf(item.url))
+    .sort((a, b) => a.price - b.price)[0]
 }
 
 async function ownReading(item: TrackedRow, offers: Offer[]): Promise<OwnReading> {
@@ -89,27 +91,23 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
     warning,
   })
   if (warning) summary.warnings += 1
-  const bestOther = offers.filter((o) => o.available && hostOf(o.url) !== hostOf(item.url)).sort((a, b) => a.price - b.price)[0]
-  const targetBest = bestOther ? { store: bestOther.store, price: bestOther.price, url: bestOther.url } : null
+  const best = otherOffer(item, offers)
+  const targetBest = best ? { store: best.store, price: best.price, url: best.url } : null
   if (await checkTarget(db, item, price, targetBest)) summary.notices += 1
   if (price !== item.price) {
     summary.changed += 1
     await recordPrice(db, item.id, price, hostOf(item.url), 'bot')
-    const drop = price < item.price
+    const known = item.price > 0
+    const drop = known && price < item.price
     const diff = Math.abs(item.price - price)
-    if (await addNotice(db, {
-      itemId: item.id,
-      kind: drop ? 'price_drop' : 'price_rise',
-      title: `${item.name.slice(0, 80)} ${drop ? 'bajó' : 'subió'} a ${money(price)}`,
-      body: `Antes ${money(item.price)} (${drop ? '-' : '+'}${money(diff)}, ${Math.round((diff / item.price) * 100)}%).`,
-      url: item.url,
-    }, 1)) summary.notices += 1
+    const title = known ? `${item.name.slice(0, 80)} ${drop ? 'bajó' : 'subió'} a ${money(price)}` : `${item.name.slice(0, 80)}: precio inicial ${money(price)}`
+    const body = known ? `Antes ${money(item.price)} (${drop ? '-' : '+'}${money(diff)}, ${Math.round((diff / item.price) * 100)}%).` : `Antes no tenía precio registrado y ahora está a ${money(price)}.`
+    if (await addNotice(db, { itemId: item.id, kind: drop ? 'price_drop' : 'price_rise', title, body, url: item.url }, 1)) summary.notices += 1
   }
   if (item.available === false && reading.available === true) {
     if (await addNotice(db, { itemId: item.id, kind: 'back_in_stock', title: `${item.name.slice(0, 80)} volvió a tener stock`, body: '', url: item.url })) summary.notices += 1
   }
   const reference = price ?? item.price
-  const best = offers.find((offer) => offer.available && hostOf(offer.url) !== hostOf(item.url))
   if (best && reference && best.price < reference * (1 - BETTER_BY)) {
     const saved = reference - best.price
     if (await addNotice(db, {

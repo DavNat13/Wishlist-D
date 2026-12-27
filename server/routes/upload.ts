@@ -13,6 +13,16 @@ const MIME: Record<string, string> = {
 }
 const MAX_MB = 8
 
+export function sniffImage(data: Uint8Array): string | null {
+  const ascii = (start: number, end: number) => String.fromCharCode(...data.subarray(start, end))
+  if (data.length >= 8 && data[0] === 0x89 && ascii(1, 4) === 'PNG' && data[4] === 0x0d && data[5] === 0x0a && data[6] === 0x1a && data[7] === 0x0a) return 'image/png'
+  if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return 'image/jpeg'
+  if (data.length >= 6 && ['GIF87a', 'GIF89a'].includes(ascii(0, 6))) return 'image/gif'
+  if (data.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp'
+  if (data.length >= 12 && ascii(4, 8) === 'ftyp' && /^avi[sf]/.test(ascii(8, 12))) return 'image/avif'
+  return null
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_MB * 1024 * 1024 },
@@ -29,13 +39,14 @@ uploadRouter.post('/upload', (req, res, next) => {
       return
     }
     const file = req.file
-    if (!file) {
+    const mime = file ? sniffImage(file.buffer) : null
+    if (!file || !mime || mime !== file.mimetype) {
       res.status(400).json({ error: 'invalid_file' })
       return
     }
-    const name = `${randomUUID()}.${MIME[file.mimetype]}`
+    const name = `${randomUUID()}.${MIME[mime]}`
     getDb()
-      .then((db) => db.query('insert into images (id, mime, data) values ($1, $2, $3)', [name, file.mimetype, file.buffer]))
+      .then((db) => db.query('insert into images (id, mime, data) values ($1, $2, $3)', [name, mime, file.buffer]))
       .then(() => res.json({ path: `/uploads/${name}` }))
       .catch(next)
   })

@@ -9,6 +9,8 @@ import { summarySpecs } from '../../lib/specs'
 import type { Category, Item } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
+import { CardCompare } from './CardCompare'
+import { CardPick } from './CardPick'
 import { CardDeal } from './CardDeal'
 import { BuyBadge } from './BuyBadge'
 import { ItemCardActions } from './ItemCardActions'
@@ -26,6 +28,8 @@ interface Props {
   onToggleBought: (item: Item) => void
   onEdit: (item: Item) => void
   onDelete: (item: Item) => void
+  compared?: boolean
+  onToggleCompare?: (item: Item) => void
 }
 
 export function ItemCard({
@@ -36,6 +40,8 @@ export function ItemCard({
   onToggleBought,
   onEdit,
   onDelete,
+  compared,
+  onToggleCompare,
 }: Props) {
   const color = category?.color ?? 'var(--accent)'
   const days = daysUntil(item.targetDate)
@@ -54,7 +60,7 @@ export function ItemCard({
 
   return (
     <article
-      className={`card ${item.bought ? 'is-bought' : ''}`}
+      className={`card ${item.bought ? 'is-bought' : ''} ${compared ? 'is-compared' : ''}`}
       style={{ '--cat': color } as CSSProperties}
       role="button"
       tabIndex={0}
@@ -85,6 +91,7 @@ export function ItemCard({
         >
           <Star size={15} fill={item.favorite ? 'currentColor' : 'none'} />
         </button>
+        {onToggleCompare ? <CardPick name={item.name} selected={Boolean(compared)} onToggle={() => onToggleCompare(item)} /> : null}
         {item.bought ? (
           <span className="card__flag">
             <Check size={11} /> Comprado
@@ -124,6 +131,7 @@ export function ItemCard({
           ) : null}
         </div>
         <CardDeal item={item} />
+        <CardCompare item={item} />
       </div>
       <div className="card__actions">
         <span className="card__open">

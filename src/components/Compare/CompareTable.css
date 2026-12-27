@@ -1,0 +1,130 @@
+/* src/components/Compare/CompareTable.css */
+.compare__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.compare__table th,
+.compare__table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare__corner,
+.compare__table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 170px;
+  min-width: 150px;
+  background: var(--surface);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.compare__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--border);
+}
+
+.compare__corner {
+  z-index: 4;
+  background: var(--surface-2);
+}
+
+.compare__product {
+  position: relative;
+  min-width: 190px;
+  padding-top: 14px;
+}
+
+.compare__remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.compare__remove:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.compare__thumb {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.compare__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.compare__name {
+  display: block;
+  padding-right: 22px;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.compare__store {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.compare__group th {
+  padding-top: 16px;
+  padding-bottom: 6px;
+  background: var(--surface);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.compare__body tr.is-diff th:not([colspan]) {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.compare__body td.is-empty {
+  color: var(--muted);
+}
+
+.compare__body td.is-best {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  color: var(--success-text);
+  font-weight: 700;
+}

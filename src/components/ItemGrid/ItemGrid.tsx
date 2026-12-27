@@ -5,9 +5,11 @@ import { ItemCard } from '../ItemCard/ItemCard'
 interface Props {
   items: Item[]
   categories: Category[]
+  compareIds: string[]
   onOpen: (item: Item) => void
   onToggleFavorite: (item: Item) => void
   onToggleBought: (item: Item) => void
+  onToggleCompare: (item: Item) => void
   onEdit: (item: Item) => void
   onDelete: (item: Item) => void
 }
@@ -15,9 +17,11 @@ interface Props {
 export function ItemGrid({
   items,
   categories,
+  compareIds,
   onOpen,
   onToggleFavorite,
   onToggleBought,
+  onToggleCompare,
   onEdit,
   onDelete,
 }: Props) {
@@ -28,9 +32,11 @@ export function ItemGrid({
           key={item.id}
           item={item}
           category={categories.find((category) => category.id === item.categoryId)}
+          compared={compareIds.includes(item.id)}
           onOpen={onOpen}
           onToggleFavorite={onToggleFavorite}
           onToggleBought={onToggleBought}
+          onToggleCompare={onToggleCompare}
           onEdit={onEdit}
           onDelete={onDelete}
         />

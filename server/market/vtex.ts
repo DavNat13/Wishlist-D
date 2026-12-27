@@ -1,4 +1,5 @@
 // server/market/vtex.ts
+import type { ProductType } from '../types.js'
 import { getJson, toPrice } from './http.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 import { STORE_TIMEOUT_MS, withTimeout } from './timeout.js'
@@ -22,10 +23,12 @@ interface VtexStore {
   host: string
   name: string
   ownerIds: string[]
+  types?: ProductType[]
 }
 
 export const VTEX_STORES: VtexStore[] = [
-  { host: 'www.construplaza.cl', name: 'Construplaza', ownerIds: ['1'] },
+  { host: 'www.construplaza.cl', name: 'Construplaza', ownerIds: ['1'], types: ['other', 'appliance', 'accessory'] },
+  { host: 'www.asics.cl', name: 'Asics', ownerIds: ['1'], types: ['shoes', 'clothing', 'accessory'] },
 ]
 
 function bestSeller(sellers: VtexSeller[] = []) {
@@ -67,8 +70,9 @@ async function searchStore(store: VtexStore, query: string): Promise<Offer[]> {
 
 export const vtexStores: Searcher = {
   name: 'Tiendas VTEX',
-  async search(query, _type, report?: SourceReport) {
-    const results = await Promise.allSettled(VTEX_STORES.map(async (store) => {
+  async search(query, type, report?: SourceReport) {
+    const stores = VTEX_STORES.filter((store) => !store.types || store.types.includes(type))
+    const results = await Promise.allSettled(stores.map(async (store) => {
       try {
         return await withTimeout(searchStore(store, query), STORE_TIMEOUT_MS, store.name)
       } catch (error) {

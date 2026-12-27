@@ -59,5 +59,5 @@ it('listados y retail propagan descuento sin convertirlo en tarjeta', async () =
   })}</script>`
   vi.mocked(getHtml).mockResolvedValue(html)
   expect(listingsFrom(html, 'https://example.com')).toMatchObject([offer])
-  expect(await retail.search('producto', 'other')).toMatchObject([offer, offer])
+  expect(await retail.search('producto', 'other')).toMatchObject([offer, offer, offer, offer])
 })

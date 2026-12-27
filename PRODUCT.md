@@ -20,7 +20,7 @@ Guardar artículos que se quieren comprar con su precio, tienda, categoría y fi
 
 ## Positioning
 
-Comparador de precios chileno integrado a una lista de deseos personal: el bot revisa cuatro veces al día, conserva historial y ofertas por tienda (SoloTodo para tecnología; Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta, Shopify y Magento para el resto), y la tarjeta muestra directamente la mejor oferta encontrada. No hace scraping a Knasta ni elude bloqueos.
+Comparador de precios chileno integrado a una lista de deseos personal: el bot revisa cuatro veces al día, conserva historial y ofertas por tienda (SoloTodo para tecnología y electro; en paralelo y fusionadas por tienda: Falabella, Paris, Hites, Jumbo, Santa Isabel, Sodimac, Easy, ABC, Construplaza, Asics, Sparta, Shopify y Magento), y la tarjeta muestra directamente la mejor oferta encontrada. No hace scraping a Knasta ni elude bloqueos; Ripley, Lider, Tottus, Corona y Decathlon no se consultan como fuentes directas.
 
 ## Operating Context
 
@@ -36,6 +36,7 @@ Comparador de precios chileno integrado a una lista de deseos personal: el bot r
 - "Pendientes" lista solo artículos no comprados; "Comprados" solo los comprados; "Ofertas" reúne pendientes con oferta más barata, descuento real frente a la mediana histórica o mínimo histórico.
 - Detección de descuentos inflados contra la mediana de 90 días, mínimo histórico explícito y sello "cerca del mínimo".
 - Comparador de precios entre tiendas, "mismo producto más barato" e historial de "quién bajó" en las tarjetas del home (coincidencia exacta por marca, modelo y atributos), desplegable desde cada tarjeta. El detalle conserva el historial de precios del artículo.
+- Links de Mercado Libre, incluidos los de catálogo (`/p/MLC...`), se aceptan aunque la página bloquee la lectura: nombre desde el slug, especificaciones y ofertas exactas desde SoloTodo, y comparador de tiendas bajo demanda. Sin eludir antibots.
 - Comparador de productos lado a lado (hasta 4) desde las tarjetas del home: resumen, precio y compra, ahorro, despacho, objetivo, condición del precio y características/especificaciones técnicas, con filtro de solo diferencias.
 - El despacho solo se muestra si viene del extractor (JSON-LD) o del campo manual; si falta no se inventa.
 - Búsqueda por nombre con puntaje de coincidencia (`searchScore`), filtro por tienda y orden por relevancia o precio total con despacho.

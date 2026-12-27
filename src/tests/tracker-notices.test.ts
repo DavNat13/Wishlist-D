@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { importState } from '../../server/db/bootstrap'
 import { openDb } from '../../server/db/client'
 import type { Db } from '../../server/db/client'
-import { insertItem } from '../../server/db/items'
+import { getItem, insertItem } from '../../server/db/items'
+import { offersOf } from '../../server/db/tracking'
 import { buildItem } from '../../server/routes/itemFields'
 import { createSeed } from '../../server/store/seed'
 
@@ -78,5 +79,33 @@ describe('runTracker avisos', () => {
     const better = notices.find((notice) => notice.kind === 'better_offer')
     expect(better?.title).toContain('Ripley')
     expect(better?.title).toContain('700.000')
+  })
+
+  it('guarda especificaciones y ofertas aunque la tienda bloquee la lectura', async () => {
+    const id = await createItem('https://www.mercadolibre.cl/samsung-galaxy-s26-256gb-black/p/MLC65560106', 769990, 'Samsung Galaxy S26 256gb Black')
+    market.compare.mockResolvedValue({
+      offers: [offer('Lider', 769990, 'https://www.lider.cl/ip/Samsung-Galaxy-S26-256-GB-5G-Negro/1', 'Samsung Samsung Galaxy S26 256 GB 5G Negro')],
+      scores: [0.9], marketRef: 'solotodo:382346', failed: [],
+    })
+    market.readProduct.mockResolvedValue(reading({
+      price: null, source: 'slug', partial: true, store: 'Mercadolibre', brand: 'Samsung',
+      marketRef: 'solotodo:382346',
+      specs: [
+        { label: 'Marca', value: 'Samsung' },
+        { label: 'Modelo', value: 'Galaxy S26' },
+        { label: 'Almacenamiento', value: '256 GB' },
+      ],
+    }))
+    await runTracker(db, id)
+    const item = await getItem(db, id)
+    expect(item?.price).toBe(769990)
+    expect(item?.marketRef).toBe('solotodo:382346')
+    expect(item?.specs).toEqual(expect.arrayContaining([
+      { label: 'Marca', value: 'Samsung' },
+      { label: 'Modelo', value: 'Galaxy S26' },
+      { label: 'Almacenamiento', value: '256 GB' },
+    ]))
+    expect(item?.checkWarning).toContain('precio referencial exacto en Lider')
+    expect((await offersOf(db, id)).map((row) => row.store)).toEqual(['Lider'])
   })
 })

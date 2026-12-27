@@ -34,6 +34,11 @@ describe('resolvedor central de links', () => {
     expect(storeAlias('https://www.lider.cl/ip/x/1')).toBe('Lider')
   })
 
+  it('limpia el nombre en links de artículo de Mercado Libre', () => {
+    expect(nameFromUrl('https://articulo.mercadolibre.cl/MLC-1968315203-samsung-galaxy-s26-256gb-black-_JM')).toBe('Samsung Galaxy S26 256gb Black')
+    expect(nameFromUrl('https://www.mercadolibre.cl/MLC-1968315203-samsung-galaxy-s26-256gb-black-_JM')).toBe('Samsung Galaxy S26 256gb Black')
+  })
+
   it('no inventa nombre con un id de Mercado Libre ni con slugs basura', () => {
     expect(nameFromUrl('https://www.mercadolibre.cl/p/MLC65560106')).toBe('')
     expect(nameFromUrl('https://www.mercadolibre.cl/items/MLC65560106')).toBe('')

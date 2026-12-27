@@ -54,19 +54,10 @@ export interface Reading {
 
 export async function saveReading(db: Db, id: string, reading: Reading): Promise<void> {
   await db.query(
-    `update items set
-       price = coalesce($2, price),
-       normal_price = $3,
-       available = coalesce($4, available),
-       image = case when image = '' then $5 else image end,
-       specs = $6::jsonb,
-       market_ref = case when $7 = '' then market_ref else $7 end,
-       checked_at = now(),
-       check_error = '',
-       price_kind = $8,
-       price_label = $9,
-       check_warning = $10,
-       shipping = coalesce($11, shipping)
+    `update items set price = coalesce($2, price), normal_price = $3, available = coalesce($4, available),
+       image = case when image = '' then $5 else image end, specs = $6::jsonb,
+       market_ref = case when $7 = '' then market_ref else $7 end, checked_at = now(), check_error = '',
+       price_kind = $8, price_label = $9, check_warning = $10, shipping = coalesce($11, shipping)
      where id = $1`,
     [id, reading.price, reading.normalPrice, reading.available, reading.image, JSON.stringify(reading.specs), reading.marketRef, reading.priceKind, reading.priceLabel, (reading.warning ?? '').slice(0, 200), reading.shipping],
   )
@@ -76,12 +67,18 @@ export async function saveError(db: Db, id: string, message: string): Promise<vo
   await db.query('update items set checked_at = now(), check_error = $2 where id = $1', [id, message.slice(0, 200)])
 }
 
-export async function saveCheck(db: Db, id: string, warning: string, marketRef: string): Promise<void> {
+export async function saveCheck(
+  db: Db, id: string, warning: string, marketRef: string,
+  extra: { specs?: Spec[]; image?: string; available?: boolean | null } = {},
+): Promise<void> {
   await db.query(
     `update items set checked_at = now(), check_error = '', check_warning = $2,
-       market_ref = case when $3 = '' then market_ref else $3 end
+       market_ref = case when $3 = '' then market_ref else $3 end,
+       specs = coalesce($4::jsonb, specs),
+       image = case when image = '' then $5 else image end,
+       available = coalesce($6, available)
      where id = $1`,
-    [id, warning.slice(0, 200), marketRef],
+    [id, warning.slice(0, 200), marketRef, extra.specs ? JSON.stringify(extra.specs) : null, extra.image ?? '', extra.available ?? null],
   )
 }
 

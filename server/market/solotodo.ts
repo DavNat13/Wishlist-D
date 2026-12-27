@@ -1,9 +1,10 @@
 // server/market/solotodo.ts
-import type { ProductType } from '../types.js'
+import type { ProductType, Spec } from '../types.js'
 import { kindForDiscount, labelForKind } from './priceKind.js'
 import { getJson, toPrice } from './http.js'
 import type { ProductContext } from './context.js'
 import { MATCH_THRESHOLD, searchQueries, similarity } from './match.js'
+import { soloBrand, soloSpecs } from './soloSpecs.js'
 import type { Offer, Searcher } from './types.js'
 
 const API = 'https://publicapi.solotodo.com'
@@ -17,12 +18,24 @@ const CATEGORIES: Partial<Record<ProductType, string[]>> = {
   audio: ['Audífonos y Headsets', 'Equipos de audio'],
   console: ['Consolas'],
   smartwatch: ['Wearables'],
-  appliance: ['Refrigeradores', 'Lavadoras y Secadoras', 'Hornos y Microondas', 'Aspiradoras', 'Lavavajillas', 'Air fryers', 'Hervidores'],
-  accessory: ['Perfumes, Colonias y Fragancias', 'Accesorios'],
+  appliance: ['Refrigeradores', 'Lavadoras y Secadoras', 'Hornos y Microondas', 'Aspiradoras', 'Lavavajillas', 'Air fryers', 'Hervidores', 'Cafeteras', 'Licuadoras', 'Batidoras', 'Cocinas y encimeras', 'Estufas', 'Ventiladores', 'Planchas', 'Ollas eléctricas', 'Parrillas eléctricas', 'Tostadores', 'Sandwicheras y wafleras', 'Robots de cocina', 'Preparadores de alimentos', 'Exprimidores y sacajugos', 'Calefones', 'Aire Acondicionado Split', 'Aire Acondicionado Portátil', 'Aire Acondicionado Comercial', 'Dispositivos para el cabello'],
+  accessory: ['Perfumes, Colonias y Fragancias', 'Accesorios', 'Termos'],
 }
 
 interface Named { id: number; name: string }
-interface ProductHit extends Named { picture_url: string }
+interface ProductHit extends Named {
+  picture_url: string
+  brand?: { name?: string } | null
+  specs?: Record<string, unknown> | null
+}
+interface FoundProduct {
+  id: number
+  name: string
+  image: string
+  score: number
+  brand: string
+  specs: Spec[]
+}
 interface Entity {
   store_id: number
   external_url: string
@@ -59,14 +72,31 @@ async function categoryFilter(names: string[] | undefined): Promise<string> {
   return names.map((name) => ids.get(name)).filter(Boolean).map((id) => `&categories=${id}`).join('')
 }
 
-export async function findProduct(query: string, type: ProductType, context?: ProductContext): Promise<{ id: number; name: string; image: string; score: number } | null> {
+async function hitData(hit: ProductHit): Promise<{ raw: Record<string, unknown> | null; brand: string }> {
+  const brand = hit.brand?.name ?? ''
+  if (hit.specs && Object.keys(hit.specs).length) return { raw: hit.specs, brand }
+  try {
+    const detail = await getJson<ProductHit>(`${API}/products/${hit.id}/`)
+    return { raw: detail.specs ?? null, brand: brand || detail.brand?.name || '' }
+  } catch {
+    return { raw: null, brand }
+  }
+}
+
+export async function findProduct(query: string, type: ProductType, context?: ProductContext): Promise<FoundProduct | null> {
   const filter = await categoryFilter(CATEGORIES[type])
   for (const search of searchQueries(query, context)) {
     const url = `${API}/products/?search=${encodeURIComponent(search)}&page_size=12${filter}`
     const { results } = await getJson<{ results: ProductHit[] }>(url)
     const ranked = results.map((hit) => ({ hit, score: similarity(query, hit.name, context) })).sort((a, b) => b.score - a.score)
     const best = ranked[0]
-    if (best && best.score >= MATCH_THRESHOLD) return { id: best.hit.id, name: best.hit.name, image: best.hit.picture_url, score: best.score }
+    if (!best || best.score < MATCH_THRESHOLD) continue
+    const { raw, brand } = await hitData(best.hit)
+    const brandName = soloBrand(raw, brand)
+    return {
+      id: best.hit.id, name: best.hit.name, image: best.hit.picture_url, score: best.score,
+      brand: brandName, specs: soloSpecs(raw, type, best.hit.name, brandName),
+    }
   }
   return null
 }

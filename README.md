@@ -42,7 +42,7 @@
 <td width="50%" valign="top">
 
 ### 🔗 Autorrelleno inteligente
-Pega un link y listo: nombre, precio, precio normal, foto, marca y ficha técnica. Lectores específicos para Falabella y Shopify, más un lector genérico basado en JSON-LD, OpenGraph y microdatos.
+Pega un link y listo: nombre, precio, precio normal, foto, marca y ficha técnica. Lectores específicos para Falabella y Shopify, más un lector genérico basado en JSON-LD, OpenGraph y microdatos. Los links de Mercado Libre, incluido el formato de catálogo `/p/MLC...`, también se aceptan cuando la tienda bloquea la lectura: el nombre sale del slug y las especificaciones y ofertas exactas se completan con SoloTodo, sin eludir bloqueos.
 
 </td>
 <td width="50%" valign="top">
@@ -56,7 +56,7 @@ Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibu
 <td valign="top">
 
 ### 🏪 Comparador de tiendas
-Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo, además de Falabella, Paris, Hites, Sodimac, Easy, ABC, Construplaza, Sparta y tiendas Shopify y Magento. Se despliega desde cada tarjeta del home (no desde el detalle), muestra el vendedor y distingue tienda oficial de marketplace.
+Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo y, en paralelo, en tiendas directas: Falabella, Paris, Hites, Jumbo, Santa Isabel, Sodimac, Easy, ABC, Construplaza, Asics y tiendas Shopify (Under Armour, Columbia, Doite, Lippi, Rockford, Havaianas, entre otras) y Magento. Las ofertas se unen y deduplican por tienda, dejando la más barata. Se despliega desde cada tarjeta del home (no desde el detalle), muestra el vendedor y distingue tienda oficial de marketplace.
 
 </td>
 <td valign="top">
@@ -95,7 +95,7 @@ flowchart LR
     C & D & E --> F[Ficha del producto]
     F --> G{¿Tecnología, electro o perfume?}
     G -->|Sí| H[(SoloTodo · 370+ tiendas)]
-    G -->|No| I[Falabella · Paris · Hites · Sparta · Shopify]
+    G -->|No| I[Falabella · Paris · Hites · Jumbo · Santa Isabel · Sparta · Shopify]
     H & I --> J[Coincidencia por modelo y variante]
     J --> K[Mejor oferta por tienda y vendedor]
     K --> L([Gráfico · comparación · avisos])
@@ -262,7 +262,7 @@ Wishlist-D/
 
 ## 🤝 Uso responsable de datos
 
-El comparador usa APIs públicas (SoloTodo, Shopify, Magento, VTEX) y páginas públicas de producto, con pausas entre consultas, timeouts, reintentos moderados y sin eludir protecciones anti-bots. Las tiendas que bloquean el acceso automatizado (Ripley, Lider, Corona, Decathlon, Nike, Adidas, entre otras) no se consultan como fuentes directas; las ofertas de Mercado Libre se cubren a través de SoloTodo. Los resultados se guardan en caché por nombre y se informa qué fuentes no respondieron.
+El comparador usa APIs públicas (SoloTodo, Shopify, Magento, VTEX) y páginas públicas de producto, con pausas entre consultas, timeouts, reintentos moderados y sin eludir protecciones anti-bots. Las tiendas que bloquean el acceso automatizado (Ripley, Lider, Tottus, Corona, Decathlon, Nike, Adidas, entre otras) no se consultan como fuentes directas; Ripley no tiene ofertas activas en SoloTodo desde 2020 y Decathlon no figura en SoloTodo, por lo que quedan fuera; las ofertas de Mercado Libre y de Lider se cubren a través de SoloTodo. Los resultados se guardan en caché por nombre y se informa qué fuentes no respondieron.
 
 <br />
 

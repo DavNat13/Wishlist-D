@@ -13,14 +13,18 @@ export const SHOPIFY_STORES: Array<{ host: string; name: string; types: ProductT
   { host: 'www.mountainhardwear.cl', name: 'Mountain Hardwear', types: ['clothing', 'accessory'] },
   { host: 'www.merrell.cl', name: 'Merrell', types: ['shoes', 'clothing'] },
   { host: 'www.salomon.cl', name: 'Salomon', types: ['shoes', 'clothing'] },
-  { host: 'www.brooks.cl', name: 'Brooks', types: ['shoes', 'clothing'] },
+  { host: 'www.bsoul.com', name: "B'Soul", types: ['shoes', 'clothing', 'accessory'] },
   { host: 'www.vans.cl', name: 'Vans', types: ['shoes', 'clothing', 'accessory'] },
   { host: 'www.crocs.cl', name: 'Crocs', types: ['shoes'] },
-  { host: 'www.puma.com', name: 'Puma', types: ['shoes', 'clothing', 'accessory'] },
   { host: 'www.everlast.cl', name: 'Everlast', types: ['clothing', 'accessory'] },
   { host: 'www.bamers.cl', name: 'Bamers', types: ['shoes', 'clothing'] },
   { host: 'www.ellus.cl', name: 'Ellus', types: ['clothing'] },
   { host: 'www.silkperfumes.cl', name: 'Silk Perfumes', types: ['accessory'] },
+  { host: 'www.columbiachile.cl', name: 'Columbia', types: ['clothing', 'shoes', 'accessory'] },
+  { host: 'www.rockford.cl', name: 'Rockford', types: ['clothing', 'shoes', 'accessory'] },
+  { host: 'www.hushpuppies.cl', name: 'Hush Puppies', types: ['shoes', 'accessory'] },
+  { host: 'www.havaianas.cl', name: 'Havaianas', types: ['shoes', 'accessory'] },
+  { host: 'www.dockers.cl', name: 'Dockers', types: ['clothing', 'shoes', 'accessory'] },
 ]
 
 interface ShopifyProduct {

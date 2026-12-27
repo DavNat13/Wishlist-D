@@ -21,6 +21,14 @@ export const RETAIL_STORES: RetailStore[] = [
     name: 'Hites',
     search: (query) => `https://www.hites.com/busqueda?q=${encodeURIComponent(query)}`,
   },
+  {
+    name: 'Jumbo',
+    search: (query) => `https://www.jumbo.cl/busqueda?ft=${encodeURIComponent(query)}`,
+  },
+  {
+    name: 'Santa Isabel',
+    search: (query) => `https://www.santaisabel.cl/busqueda?ft=${encodeURIComponent(query)}`,
+  },
 ]
 
 async function searchStore(store: RetailStore, query: string): Promise<Offer[]> {

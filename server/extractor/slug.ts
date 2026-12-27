@@ -19,6 +19,10 @@ function nameFromPath(raw: string): string {
     return candidate
       .split('-')
       .filter(Boolean)
+      .filter((word) => {
+        const lower = word.toLowerCase()
+        return lower !== 'mlc' && !/^\d{6,}$/.test(lower) && !/^_?jm$/.test(lower)
+      })
       .map((word) => (ACRONYMS.has(word.toLowerCase())
         ? word.toUpperCase()
         : word.charAt(0).toUpperCase() + word.slice(1)))

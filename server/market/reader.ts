@@ -93,6 +93,14 @@ async function linkSoloTodo(result: ReadResult, url: string, target: string): Pr
     if (!product) return
     result.marketRef = `solotodo:${product.id}`
     if (!result.image) result.image = product.image
+    const solo = product.specs ?? []
+    if (solo.length) {
+      result.specs = buildSpecs(result.productType, [
+        Object.fromEntries(result.specs.map((spec) => [spec.label, spec.value])),
+        Object.fromEntries(solo.map((spec) => [spec.label, spec.value])),
+      ])
+    }
+    if (!result.brand) result.brand = product.brand ?? result.specs.find((spec) => spec.label === 'Marca')?.value ?? ''
     if (result.price) return
     const own = (await offersFor(product.id)).find((offer) => sameHost(offer.url, target) || sameHost(offer.url, url))
     if (own) {

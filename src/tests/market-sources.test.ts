@@ -94,6 +94,7 @@ describe('fallas por tienda y timeouts', () => {
   it('retail informa solo la tienda que falló', async () => {
     vi.mocked(getHtml).mockImplementation(async (url) => {
       if (String(url).includes('paris.cl')) throw new Error('http_403')
+      if (/jumbo\.cl|santaisabel\.cl/.test(String(url))) return '<html></html>'
       return listing
     })
     const failed: string[] = []

@@ -73,7 +73,9 @@ async function checkItem(db: Db, item: TrackedRow, summary: RunSummary): Promise
       ? `No se pudo leer tu tienda; precio referencial exacto en ${reference.store}: ${money(reference.price)}`
       : 'No se pudo comprobar el precio esta vez; se conserva el último conocido'
     const warning = [failed.length ? `Sin respuesta de: ${failed.join(', ')}` : '', detail].filter(Boolean).join('. ')
-    await saveCheck(db, item.id, warning, reading.marketRef || comparison.marketRef || '')
+    await saveCheck(db, item.id, warning, reading.marketRef || comparison.marketRef || '', {
+      specs: mergeSpecs(item.specs, reading.specs), image: reading.image, available: reading.available,
+    })
     summary.warnings += 1
     return
   }

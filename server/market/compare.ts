@@ -6,6 +6,7 @@ import { easy } from './easy.js'
 import { falabella } from './falabella.js'
 import { MATCH_THRESHOLD, searchQueries, similarity, tokens } from './match.js'
 import { magento } from './magento.js'
+import { mergeComparisons } from './mergeOffers.js'
 import { retail } from './retail.js'
 import { shopify } from './shopify.js'
 import { sodimac } from './sodimac.js'
@@ -77,30 +78,28 @@ export function bestPerSeller(name: string, found: Offer[], context?: ProductCon
   return [...best.values()].sort((a, b) => a.offer.price - b.offer.price).slice(0, 20)
 }
 
-async function fromSearch(name: string, type: ProductType, failed: string[], context?: ProductContext): Promise<Comparison> {
+async function fromSearch(name: string, type: ProductType, context?: ProductContext): Promise<Comparison> {
   const query = searchQueries(name, context)[0] ?? name
   const result = await searchAll(query, type)
-  failed.push(...result.failed)
   const scored = bestPerSeller(name, result.offers, context)
   return {
     offers: scored.map((entry) => entry.offer),
     scores: scored.map((entry) => entry.score),
     marketRef: '',
-    failed: [...new Set(failed)],
+    failed: result.failed,
   }
 }
 
+const EMPTY: Comparison = { offers: [], scores: [], marketRef: '', failed: ['comparador'] }
+
 async function compareUncached(name: string, type: ProductType, ref: string, context?: ProductContext): Promise<Comparison> {
   const failed: string[] = []
-  if (supports(type) || ref.startsWith('solotodo:')) {
-    try {
-      const result = await fromSoloTodo(name, type, ref, context)
-      if (result?.offers.length) return { ...result, failed }
-    } catch {
-      failed.push('SoloTodo')
-    }
-  }
-  return fromSearch(name, type, failed, context)
+  const soloPromise = supports(type) || ref.startsWith('solotodo:')
+    ? fromSoloTodo(name, type, ref, context).catch(() => { failed.push('SoloTodo'); return null })
+    : Promise.resolve(null)
+  const webPromise = fromSearch(name, type, context).catch(() => { failed.push('comparador'); return EMPTY })
+  const [solo, web] = await Promise.all([soloPromise, webPromise])
+  return mergeComparisons(solo, web, failed)
 }
 
 export async function compare(name: string, type: ProductType, ref = '', context?: ProductContext): Promise<Comparison> {

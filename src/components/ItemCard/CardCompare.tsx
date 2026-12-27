@@ -1,11 +1,12 @@
 // src/components/ItemCard/CardCompare.tsx
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, ExternalLink, LoaderCircle, TrendingDown } from 'lucide-react'
-import { getOffers, searchProducts } from '../../lib/api'
+import { comparePreview, getOffers, searchProducts } from '../../lib/api'
 import { pickAlternatives } from '../../lib/alternatives'
 import type { AlternativeOffer } from '../../lib/alternatives'
 import { money } from '../../lib/format'
 import { totalOf } from '../../lib/lowestPrice'
+import { mergeOffers } from '../../lib/storeOffers'
 import type { Item, OfferView } from '../../types'
 import { OfferList } from '../ItemMarket/OfferList'
 import { StoreMoves } from '../ItemMarket/StoreMoves'
@@ -16,39 +17,55 @@ import './CardCompare.mobile.css'
 
 export function CardCompare({ item }: { item: Item }) {
   const [open, setOpen] = useState(false)
-  const [loaded, setLoaded] = useState(false)
   const [offers, setOffers] = useState<OfferView[]>([])
   const [alts, setAlts] = useState<AlternativeOffer[]>([])
   const [busyOffers, setBusyOffers] = useState(false)
   const [busyAlts, setBusyAlts] = useState(false)
+  const [searched, setSearched] = useState(false)
+  const requested = useRef('')
+  const ticket = useRef(0)
   const ownTotal = totalOf(item.price, item.shipping)
+  const loadKey = `${open}|${item.id}|${item.checkedAt ?? ''}|${item.marketRef ?? ''}|${item.bestOffer?.url ?? ''}|${item.bestOffer?.price ?? ''}`
 
   useEffect(() => {
-    if (!open || loaded || item.bought) return
-    setLoaded(true)
+    if (!open || item.bought || loadKey === requested.current) return
+    requested.current = loadKey
+    const current = ++ticket.current
+    setSearched(false)
     setBusyOffers(true)
-    getOffers(item.id)
-      .then(setOffers)
-      .catch(() => setOffers([]))
-      .finally(() => setBusyOffers(false))
-    if (item.name.trim().length < 4) return
+    const hints = { name: item.name, productType: item.productType, url: item.url, store: item.store, specs: item.specs }
+    const found = item.name.trim().length >= 4
+      ? comparePreview({ ...hints, marketRef: item.marketRef }).then((result) => result.offers).catch(() => [])
+      : Promise.resolve([])
+    Promise.all([getOffers(item.id).catch(() => []), found])
+      .then(([stored, preview]) => {
+        if (current === ticket.current) setOffers(mergeOffers(stored, preview))
+      })
+      .finally(() => {
+        if (current !== ticket.current) return
+        setBusyOffers(false)
+        setSearched(true)
+      })
+    if (item.name.trim().length < 4) {
+      setAlts([])
+      return
+    }
     setBusyAlts(true)
-    searchProducts({
-      name: item.name,
-      productType: item.productType,
-      exact: true,
-      url: item.url,
-      store: item.store,
-      specs: item.specs,
-    })
-      .then((result) => setAlts(pickAlternatives(result.offers, item.url, ownTotal)))
-      .catch(() => setAlts([]))
-      .finally(() => setBusyAlts(false))
-  }, [open, loaded, item, ownTotal])
+    searchProducts({ ...hints, exact: true })
+      .then((result) => {
+        if (current === ticket.current) setAlts(pickAlternatives(result.offers, item.url, ownTotal))
+      })
+      .catch(() => {
+        if (current === ticket.current) setAlts([])
+      })
+      .finally(() => {
+        if (current === ticket.current) setBusyAlts(false)
+      })
+  }, [open, item, ownTotal, loadKey])
 
   if (item.bought) return null
   const busy = busyOffers || busyAlts
-  const empty = loaded && !busy && !offers.length && !alts.length
+  const empty = searched && !busy && !offers.length && !alts.length
 
   return (
     <div className="card__compare">

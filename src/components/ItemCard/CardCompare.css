@@ -5,39 +5,29 @@
   border-top: 1px solid var(--border);
 }
 
-.card__compare-btn {
-  display: flex;
-  width: 100%;
+.card__compare-label {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--accent);
-  font: inherit;
   font-size: 12px;
   font-weight: 650;
-  text-align: left;
-  cursor: pointer;
 }
 
-.card__compare-btn > span {
+.card__compare--detail {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.card__compare--detail .card__compare-heading {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.card__compare-btn:hover {
-  color: var(--accent-hover);
-}
-
-.card__compare-btn svg:last-child {
-  transition: transform var(--transition);
-}
-
-.card__compare-btn.is-open svg:last-child {
-  transform: rotate(180deg);
+.card__compare--detail .card__compare-panel {
+  margin-top: 0;
 }
 
 .card__compare-panel {
@@ -132,5 +122,3 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
-

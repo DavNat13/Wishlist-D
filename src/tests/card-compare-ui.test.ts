@@ -24,16 +24,25 @@ const item = (partial: Partial<Item> = {}): Item => ({
   priceLabel: '', checkWarning: '', priceStats: null, ...partial,
 })
 
-describe('comparador en las tarjetas del home', () => {
-  it('muestra el botón de comparar tiendas en la tarjeta', () => {
+describe('comparador en las tarjetas del home y en el detalle', () => {
+  it('muestra el comparador automático dentro de la tarjeta, sin botón que lo despliegue', () => {
     const html = renderToStaticMarkup(h(ItemCard, {
       item: item(), onOpen: noop, onToggleFavorite: noop, onToggleBought: noop, onEdit: noop, onDelete: noop,
     }))
-    expect(html).toContain('Comparar tiendas')
-    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('Comparador de precios')
+    expect(html).toContain('Buscando en otras tiendas')
+    expect(html).not.toContain('aria-expanded')
+    expect(html).not.toContain('card__compare-btn')
   })
 
-  it('no muestra el comparador ni las otras tiendas dentro del detalle', () => {
+  it('oculta el comparador en tarjetas compradas', () => {
+    const html = renderToStaticMarkup(h(ItemCard, {
+      item: item({ bought: true }), onOpen: noop, onToggleFavorite: noop, onToggleBought: noop, onEdit: noop, onDelete: noop,
+    }))
+    expect(html).not.toContain('Comparador de precios')
+  })
+
+  it('muestra el comparador de precios dentro del detalle', () => {
     const html = renderToStaticMarkup(h(ToastProvider, {
       children: h(ItemDetail, {
         item: item({ checkWarning: 'Sin respuesta de: Multitiendas' }), onClose: noop, onEdit: noop,
@@ -42,9 +51,9 @@ describe('comparador en las tarjetas del home', () => {
     }))
     expect(html).toContain('Historial de precios')
     expect(html).toContain('Revisión parcial')
-    expect(html).not.toContain('Precio y comparación')
-    expect(html).not.toContain('Otras tiendas')
-    expect(html).not.toContain('Mismo producto más barato')
+    expect(html).toContain('Comparador de precios')
+    expect(html).toContain('Buscando en otras tiendas')
+    expect(html).toContain('card__compare--detail')
   })
 
   it('limita las ofertas visibles en la tarjeta y permite abrir el resto', () => {

@@ -5,6 +5,7 @@ import { dateLabel, daysUntil, money } from '../../lib/format'
 import type { Category, Item, State } from '../../types'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
+import { CardCompare } from '../ItemCard/CardCompare'
 import { ItemMarket } from '../ItemMarket/ItemMarket'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
 import { ItemDetailActions } from './ItemDetailActions'
@@ -98,6 +99,8 @@ export function ItemDetail({
               {item.bought ? 'Comprado' : 'Pendiente'}
             </span>
           </div>
+
+          <CardCompare item={item} variant="detail" />
 
           {item.specs.length ? (
             <section className="detail__section">

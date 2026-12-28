@@ -56,7 +56,7 @@ Un bot revisa cada artículo cuatro veces al día, guarda el historial y lo dibu
 <td valign="top">
 
 ### 🏪 Comparador de tiendas
-Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo y, en paralelo, en tiendas directas: Falabella, Paris, Hites, Jumbo, Santa Isabel, Sodimac, Easy, ABC, Construplaza, Asics y tiendas Shopify (Under Armour, Columbia, Doite, Lippi, Rockford, Havaianas, entre otras) y Magento. Las ofertas se unen y deduplican por tienda, dejando la más barata. El comparador se carga y muestra automáticamente dentro de cada tarjeta del home y también en el detalle del producto; distingue tienda oficial de marketplace y muestra el vendedor.
+Busca el mismo producto en **más de 370 tiendas** mediante la API pública de SoloTodo y, en paralelo, en tiendas directas: Falabella, Paris, Hites, Jumbo, Santa Isabel, Sodimac, Easy, ABC, Construplaza, Asics y tiendas Shopify (Under Armour, Columbia, Doite, Lippi, Rockford, Havaianas, entre otras) y Magento. Las ofertas se unen y deduplican por tienda, dejando la más barata. El comparador se carga y muestra automáticamente dentro del detalle del producto (no en las tarjetas del home); distingue tienda oficial de marketplace y muestra el vendedor.
 
 </td>
 <td valign="top">

@@ -9,7 +9,6 @@ import { summarySpecs } from '../../lib/specs'
 import type { Category, Item } from '../../types'
 import { CategoryIcon } from '../CategoryIcon/CategoryIcon'
 import { ProductTypeIcon } from '../ProductTypeIcon/ProductTypeIcon'
-import { CardCompare } from './CardCompare'
 import { CardPick } from './CardPick'
 import { CardDeal } from './CardDeal'
 import { BuyBadge } from './BuyBadge'
@@ -131,7 +130,6 @@ export function ItemCard({
           ) : null}
         </div>
         <CardDeal item={item} />
-        <CardCompare item={item} />
       </div>
       <div className="card__actions">
         <span className="card__open">

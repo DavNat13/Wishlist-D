@@ -15,44 +15,19 @@ import '../ItemMarket/ItemMarket.moves.css'
 import './CardCompare.css'
 import './CardCompare.mobile.css'
 
-interface Props {
-  item: Item
-  variant?: 'card' | 'detail'
-}
-
-export function CardCompare({ item, variant = 'card' }: Props) {
-  const hidden = item.bought && variant !== 'detail'
+export function CardCompare({ item }: { item: Item }) {
   const [offers, setOffers] = useState<OfferView[]>([])
   const [alts, setAlts] = useState<AlternativeOffer[]>([])
   const [busyOffers, setBusyOffers] = useState(true)
   const [busyAlts, setBusyAlts] = useState(false)
   const [searched, setSearched] = useState(false)
-  const [visible, setVisible] = useState(variant === 'detail')
-  const rootRef = useRef<HTMLDivElement>(null)
   const requested = useRef('')
   const ticket = useRef(0)
   const ownTotal = totalOf(item.price, item.shipping)
   const loadKey = `${item.id}|${item.checkedAt ?? ''}|${item.marketRef ?? ''}|${item.bestOffer?.url ?? ''}|${item.bestOffer?.price ?? ''}`
 
   useEffect(() => {
-    if (visible || hidden) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
-    const node = rootRef.current
-    if (!node) return
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return
-      setVisible(true)
-      observer.disconnect()
-    }, { rootMargin: '240px 0px' })
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [visible, hidden])
-
-  useEffect(() => {
-    if (!visible || hidden || loadKey === requested.current) return
+    if (loadKey === requested.current) return
     requested.current = loadKey
     const current = ++ticket.current
     const named = item.name.trim().length >= 4
@@ -87,24 +62,13 @@ export function CardCompare({ item, variant = 'card' }: Props) {
       .finally(() => {
         if (current === ticket.current) setBusyAlts(false)
       })
-  }, [visible, hidden, item, ownTotal, loadKey])
+  }, [item, ownTotal, loadKey])
 
-  if (hidden) return null
-  const detail = variant === 'detail'
   const busy = busyOffers || busyAlts
   const empty = searched && !busy && !offers.length && !alts.length
   return (
-    <div
-      ref={rootRef}
-      className={detail ? 'detail__section card__compare card__compare--detail' : 'card__compare'}
-      id={`compare-${item.id}`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {detail ? (
-        <h3 className="detail__label card__compare-heading"><ArrowLeftRight size={13} /> Comparador de precios</h3>
-      ) : (
-        <span className="card__compare-label"><ArrowLeftRight size={13} /> Comparador de precios</span>
-      )}
+    <div className="detail__section card__compare" id={`compare-${item.id}`}>
+      <h3 className="detail__label card__compare-heading"><ArrowLeftRight size={13} /> Comparador de precios</h3>
       <div className="card__compare-panel">
         {busy && !offers.length && !alts.length ? (
           <p className="card__compare-status">

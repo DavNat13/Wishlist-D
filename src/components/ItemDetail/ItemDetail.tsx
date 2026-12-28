@@ -100,7 +100,7 @@ export function ItemDetail({
             </span>
           </div>
 
-          <CardCompare item={item} variant="detail" />
+          <CardCompare item={item} />
 
           {item.specs.length ? (
             <section className="detail__section">
